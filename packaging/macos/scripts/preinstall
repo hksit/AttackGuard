@@ -1,0 +1,4 @@
+#!/bin/sh
+# Stop a running copy before upgrading.
+launchctl bootout system/com.attackguard.agent 2>/dev/null || true
+exit 0

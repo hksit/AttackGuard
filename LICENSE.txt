@@ -1,0 +1,30 @@
+ATTACKGUARD END USER LICENSE AGREEMENT  (TEMPLATE - HAVE A LAWYER REVIEW BEFORE RELEASE)
+
+Copyright (c) 2026 [YOUR COMPANY NAME]. All rights reserved.
+
+1. LICENSE. [YOUR COMPANY NAME] ("Licensor") grants you a non-exclusive, non-transferable license to
+   install and use AttackGuard ("Software") on the number of computers covered by your purchased
+   license, only to monitor and protect computers and networks that you own or are authorized to administer.
+
+2. RESTRICTIONS. You may not resell, sublicense, rent or redistribute the Software, or remove
+   copyright notices, except as allowed by applicable law.
+
+3. DATA. The Software processes log data on your computers. It does not send data to Licensor.
+   Alerts are sent only to the email or webhook destinations you configure.
+
+4. NO GUARANTEE OF PROTECTION. The Software helps detect and respond to some attacks. It cannot
+   detect or prevent every attack and does not replace other security measures (updates, antivirus,
+   backups, multi-factor authentication).
+
+5. AUTOMATIC BLOCKING. If you enable automatic blocking, the Software changes firewall rules on your
+   computer. You are responsible for configuring the allowlist so that legitimate access is not blocked.
+
+6. DISCLAIMER. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, TO THE EXTENT PERMITTED BY LAW.
+
+7. LIMITATION OF LIABILITY. TO THE EXTENT PERMITTED BY LAW, LICENSOR IS NOT LIABLE FOR INDIRECT,
+   INCIDENTAL OR CONSEQUENTIAL DAMAGES, OR FOR DAMAGES BEYOND THE AMOUNT YOU PAID FOR THE SOFTWARE.
+
+8. THIRD-PARTY COMPONENTS. The Software includes third-party components under their own licenses,
+   listed in THIRD-PARTY-NOTICES.txt.
+
+9. GOVERNING LAW. [COUNTRY / STATE].

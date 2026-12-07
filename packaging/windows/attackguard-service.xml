@@ -1,0 +1,21 @@
+<!-- WinSW service definition. attackguard-service.exe (WinSW, MIT license) runs attackguard.exe as a Windows service. -->
+<service>
+  <id>AttackGuard</id>
+  <name>AttackGuard</name>
+  <description>Detects, tracks and blocks attacks on this computer (logins, port scans, web attacks, tampering).</description>
+  <executable>%BASE%\attackguard.exe</executable>
+  <arguments>watch</arguments>
+  <env name="ATTACKGUARD_CONFIG" value="%ProgramData%\AttackGuard\attackguard.json"/>
+  <workingdirectory>%ProgramData%\AttackGuard</workingdirectory>
+  <startmode>Automatic</startmode>
+  <delayedAutoStart>true</delayedAutoStart>
+  <onfailure action="restart" delay="10 sec"/>
+  <onfailure action="restart" delay="60 sec"/>
+  <resetfailure>1 hour</resetfailure>
+  <stoptimeout>15 sec</stoptimeout>
+  <logpath>%ProgramData%\AttackGuard\logs</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>5</keepFiles>
+  </log>
+</service>

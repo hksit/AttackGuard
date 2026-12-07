@@ -1,0 +1,22 @@
+[Unit]
+Description=AttackGuard attack detection and protection
+Documentation=file:///opt/attackguard/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=ATTACKGUARD_CONFIG=/etc/attackguard/attackguard.json
+EnvironmentFile=-/etc/attackguard/attackguard.env
+ExecStart=/opt/attackguard/attackguard watch
+WorkingDirectory=/var/lib/attackguard
+Restart=on-failure
+RestartSec=10
+# root is needed to read auth logs and (in auto mode) change the firewall
+User=root
+NoNewPrivileges=yes
+ProtectHome=read-only
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

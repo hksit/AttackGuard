@@ -1,0 +1,16 @@
+AttackGuard includes the following third-party software:
+
+1. Python runtime (bundled by PyInstaller)
+   Python Software Foundation License Version 2 - https://docs.python.org/3/license.html
+   Copyright (c) 2001-2026 Python Software Foundation. All rights reserved.
+
+2. PyInstaller bootloader
+   GPL 2.0 with the PyInstaller bootloader exception, which allows use in commercial,
+   closed-source programs - https://github.com/pyinstaller/pyinstaller/blob/develop/COPYING.txt
+
+3. WinSW 2.12.0 (Windows only, installed as attackguard-service.exe)
+   MIT License - Copyright (c) 2008-2020 Kohsuke Kawaguchi, Sun Microsystems, Inc., CloudBees, Inc.,
+   Oleg Nenashev and other contributors - https://github.com/winsw/winsw
+
+4. OpenSSL / SQLite / libffi and other libraries bundled with the Python runtime are covered by
+   their own permissive licenses (Apache 2.0 / public domain / MIT).

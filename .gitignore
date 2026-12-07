@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+dist/
+build/
+*.db
+alerts.jsonl
+blocklist-commands.txt
+hardening-latest.json
+hardening-report.html
+hardening-undo.json
+dashboard.token
+attackguard.json
+packaging/windows/WinSW-x64.exe
+packaging/windows/version_info.generated.txt
+packaging/attackguard.generated.spec

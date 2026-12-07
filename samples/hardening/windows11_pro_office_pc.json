@@ -1,0 +1,235 @@
+{
+ "os": {
+  "caption": "Microsoft Windows 11 Pro",
+  "build": 26100,
+  "ubr": 7171,
+  "edition": "Professional",
+  "display_version": "24H2",
+  "product_type": 1,
+  "domain_joined": false,
+  "hostname": "OFFICE-PC01"
+ },
+ "last_hotfix": "2026-10-15",
+ "last_security_update": "2026-10-15",
+ "wuauserv_start": "Manual",
+ "wu_no_auto_update": null,
+ "apps": [
+  {
+   "name": "Google Chrome",
+   "version": "142.0"
+  },
+  {
+   "name": "Microsoft 365 Apps for business - en-us",
+   "version": "16.0"
+  },
+  {
+   "name": "Adobe Acrobat Reader (64-bit)",
+   "version": "25.001"
+  },
+  {
+   "name": "Java 8 Update 401",
+   "version": "8.0.4010"
+  },
+  {
+   "name": "7-Zip 24.08",
+   "version": "24.08"
+  }
+ ],
+ "office_c2r": {
+  "products": "O365BusinessRetail",
+  "version": "16.0.19127.20000",
+  "updates_enabled": "True",
+  "channel": null
+ },
+ "office_policies": [
+  {
+   "hive": "HKLM",
+   "app": "word",
+   "vbawarnings": null,
+   "block_internet": null,
+   "packager_prompt": null
+  },
+  {
+   "hive": "HKLM",
+   "app": "excel",
+   "vbawarnings": null,
+   "block_internet": null,
+   "packager_prompt": null
+  },
+  {
+   "hive": "HKLM",
+   "app": "powerpoint",
+   "vbawarnings": null,
+   "block_internet": null,
+   "packager_prompt": null
+  },
+  {
+   "hive": "HKLM",
+   "app": "common",
+   "macro_scan": null
+  }
+ ],
+ "defender": {
+  "installed": true,
+  "realtime": true,
+  "am_service": true,
+  "tamper": true,
+  "sig_updated": "2026-12-06",
+  "pua": 1,
+  "network_protection": 0,
+  "cloud": 2,
+  "asr_ids": [],
+  "asr_actions": []
+ },
+ "third_party_av": [
+  "Windows Defender"
+ ],
+ "applocker": [],
+ "appidsvc": "Stopped",
+ "deviceguard": {
+  "vbs_status": 2,
+  "services_running": [
+   2
+  ],
+  "ci_kernel": 0,
+  "ci_user": 0
+ },
+ "wdac_policies": [],
+ "smart_app_control": 0,
+ "vuln_driver_blocklist": null,
+ "lsa": {
+  "run_as_ppl": 2,
+  "lm_compat": null,
+  "no_lm_hash": 1,
+  "restrict_anonymous": 0,
+  "restrict_anonymous_sam": 1,
+  "everyone_anon": 0
+ },
+ "wdigest": null,
+ "cached_logons": "10",
+ "remote_cred_guard": {
+  "restricted_admin": null,
+  "allow_protected": null
+ },
+ "hvci": 1,
+ "uac": {
+  "enable_lua": 1,
+  "admin_prompt": 5,
+  "local_account_token_filter": null,
+  "inactivity_timeout": null
+ },
+ "local_admins": [
+  {
+   "name": "OFFICE-PC01\\Administrator"
+  },
+  {
+   "name": "OFFICE-PC01\\reception"
+  }
+ ],
+ "local_users": [
+  {
+   "name": "Administrator",
+   "sid": "S-1-5-21-1-2-3-500",
+   "enabled": false,
+   "last_logon": null
+  },
+  {
+   "name": "Guest",
+   "sid": "S-1-5-21-1-2-3-501",
+   "enabled": false,
+   "last_logon": null
+  },
+  {
+   "name": "reception",
+   "sid": "S-1-5-21-1-2-3-1001",
+   "enabled": true,
+   "last_logon": "2026-12-06"
+  },
+  {
+   "name": "olduser",
+   "sid": "S-1-5-21-1-2-3-1002",
+   "enabled": true,
+   "last_logon": "2026-07-01"
+  }
+ ],
+ "laps": {
+  "windows_laps": null,
+  "windows_laps_gpo": null,
+  "legacy": null
+ },
+ "whfb": null,
+ "features": {
+  "Internet-Explorer-Optional-amd64": "NotPresent",
+  "MicrosoftWindowsPowerShellV2Root": "Disabled",
+  "MicrosoftWindowsPowerShellV2": "NotPresent",
+  "NetFx3": "Enabled",
+  "SMB1Protocol": "Disabled"
+ },
+ "ps_lockdown": null,
+ "ps_logging": {
+  "script_block": null,
+  "module": null,
+  "transcription": null
+ },
+ "cmdline_logging": null,
+ "auditpol": {
+  "Logon": "Success and Failure",
+  "Account Lockout": "Success",
+  "User Account Management": "Success",
+  "Security Group Management": "Success",
+  "Audit Policy Change": "Success",
+  "Sensitive Privilege Use": "No Auditing",
+  "Process Creation": "No Auditing"
+ },
+ "security_log_max_mb": 20,
+ "browsers": {
+  "edge_policy_count": 0,
+  "chrome_policy_count": 0,
+  "edge_forcelist": [],
+  "chrome_forcelist": []
+ },
+ "pdf": {},
+ "llmnr": null,
+ "smb": {
+  "server_signing": 1,
+  "client_signing": 0,
+  "smb1_server": false
+ },
+ "autorun": {
+  "no_drive_type": 145,
+  "no_autorun": null
+ },
+ "firewall": [
+  {
+   "name": "Domain",
+   "enabled": true
+  },
+  {
+   "name": "Private",
+   "enabled": true
+  },
+  {
+   "name": "Public",
+   "enabled": true
+  }
+ ],
+ "rdp": {
+  "deny": 1,
+  "nla": 1
+ },
+ "secure_boot": true,
+ "bitlocker": {
+  "protection": "On",
+  "method": "XtsAes128"
+ },
+ "net_accounts": {
+  "Minimum password length": "0",
+  "Lockout threshold": "10"
+ },
+ "backup": {
+  "wbadmin_last": null,
+  "shadow_copies": 2,
+  "file_history": "Stopped"
+ },
+ "backup_agents": []
+}

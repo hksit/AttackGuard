@@ -1,0 +1,42 @@
+{
+ "version": "15.6.1",
+ "hostname": "Reception-Mac",
+ "su": {
+  "AutomaticCheckEnabled": true,
+  "AutomaticDownload": true,
+  "AutomaticallyInstallMacOSUpdates": false,
+  "CriticalUpdateInstall": true,
+  "ConfigDataInstall": true,
+  "managed": {}
+ },
+ "recommended_updates": [
+  "macOS Sequoia 15.7.2"
+ ],
+ "last_update_check": "2026-12-05",
+ "appstore_auto": true,
+ "sip": "System Integrity Protection status: enabled.",
+ "gatekeeper": "assessments enabled",
+ "filevault": "FileVault is On.",
+ "firewall": "Firewall is disabled. (State = 0)",
+ "stealth": "Firewall stealth mode is off",
+ "admins": [
+  "root",
+  "sarah",
+  "itadmin"
+ ],
+ "guest": false,
+ "autologin": null,
+ "remote_login": "Remote Login: On",
+ "screensharing": false,
+ "ard": false,
+ "nopasswd": [],
+ "tm_latest": "",
+ "tm_dest": "No destinations configured",
+ "backup_apps": [],
+ "mdm": "MDM enrollment: No",
+ "office": false,
+ "office_macros": {},
+ "browser_policy": [],
+ "screenlock": "screenLock delay is immediate",
+ "sharing_smb": false
+}

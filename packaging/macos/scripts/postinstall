@@ -1,0 +1,16 @@
+#!/bin/sh
+# Runs as root after the .pkg copies /usr/local/attackguard and the LaunchDaemon.
+APP=/usr/local/attackguard
+DATA="/Library/Application Support/AttackGuard"
+mkdir -p /usr/local/bin "$DATA" /Library/Logs/AttackGuard /etc/pf.anchors
+chmod 700 "$DATA"
+ln -sf "$APP/attackguard" /usr/local/bin/attackguard
+cp "$APP/pf-anchor.conf" /etc/pf.anchors/attackguard 2>/dev/null || true
+"$APP/attackguard" init --system
+"$APP/attackguard" baseline >/dev/null 2>&1 || true
+"$APP/attackguard" harden >/dev/null 2>&1 || true
+chown root:wheel /Library/LaunchDaemons/com.attackguard.agent.plist
+chmod 644 /Library/LaunchDaemons/com.attackguard.agent.plist
+launchctl bootstrap system /Library/LaunchDaemons/com.attackguard.agent.plist 2>/dev/null || \
+  launchctl kickstart -k system/com.attackguard.agent
+exit 0

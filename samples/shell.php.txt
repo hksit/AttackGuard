@@ -1,0 +1,1 @@
+<?php /* harmless placeholder used by the AttackGuard demo to simulate a new web shell file */ ?>

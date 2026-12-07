@@ -1,0 +1,17 @@
+2026-12-07 08:35:00.123456+0000  macbook sshd-session[2201]: Failed password for root from 141.98.11.23 port 60000 ssh2
+2026-12-07 08:35:02.123456+0000  macbook sshd-session[2201]: Failed password for admin from 141.98.11.23 port 60001 ssh2
+2026-12-07 08:35:04.123456+0000  macbook sshd-session[2201]: Failed password for root from 141.98.11.23 port 60002 ssh2
+2026-12-07 08:35:06.123456+0000  macbook sshd-session[2201]: Failed password for admin from 141.98.11.23 port 60003 ssh2
+2026-12-07 08:35:08.123456+0000  macbook sshd-session[2201]: Failed password for root from 141.98.11.23 port 60004 ssh2
+2026-12-07 08:35:10.123456+0000  macbook sshd-session[2201]: Failed password for admin from 141.98.11.23 port 60005 ssh2
+2026-12-07 08:36:00.000000+0000  macbook socketfilterfw[312]: Deny nc data in from 92.63.197.153:44440 to port 22 proto=6
+2026-12-07 08:36:01.000000+0000  macbook socketfilterfw[312]: Deny nc data in from 92.63.197.153:44441 to port 80 proto=6
+2026-12-07 08:36:02.000000+0000  macbook socketfilterfw[312]: Deny nc data in from 92.63.197.153:44442 to port 445 proto=6
+2026-12-07 08:36:03.000000+0000  macbook socketfilterfw[312]: Deny nc data in from 92.63.197.153:44443 to port 548 proto=6
+2026-12-07 08:36:04.000000+0000  macbook socketfilterfw[312]: Deny nc data in from 92.63.197.153:44444 to port 5900 proto=6
+2026-12-07 08:36:05.000000+0000  macbook socketfilterfw[312]: Deny nc data in from 92.63.197.153:44445 to port 3283 proto=6
+2026-12-07 08:36:06.000000+0000  macbook socketfilterfw[312]: Deny nc data in from 92.63.197.153:44446 to port 88 proto=6
+2026-12-07 08:36:07.000000+0000  macbook socketfilterfw[312]: Deny nc data in from 92.63.197.153:44447 to port 631 proto=6
+2026-12-07 08:36:08.000000+0000  macbook socketfilterfw[312]: Deny nc data in from 92.63.197.153:44448 to port 5000 proto=6
+2026-12-07 08:36:09.000000+0000  macbook socketfilterfw[312]: Deny nc data in from 92.63.197.153:44449 to port 7000 proto=6
+2026-12-07 08:36:10.000000+0000  macbook socketfilterfw[312]: Deny nc data in from 92.63.197.153:444410 to port 8080 proto=6
