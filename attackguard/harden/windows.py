@@ -68,8 +68,13 @@ AD_BLOCKERS = {"ddkjiahejlhfcafbddmgiahcphecmpfh", "cjpalhdlnbpafiamejdnhcphjbke
 
 def collect():
     ps = os.path.join(HERE, "windows_collect.ps1")
-    r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps],
-                       capture_output=True, text=True, timeout=600, encoding="utf-8", errors="replace")
+    try:
+        r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", ps],
+                           capture_output=True, text=True, timeout=300, encoding="utf-8", errors="replace",
+                           stdin=subprocess.DEVNULL)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError("collecting Windows settings took longer than 5 minutes; try again, or run "
+                           "'attackguard harden --facts FILE' with a saved collection")
     out = r.stdout.strip()
     if not out.startswith("{"):
         raise RuntimeError(f"could not collect Windows settings (run as Administrator): {r.stderr.strip()[:300]}")

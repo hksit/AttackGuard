@@ -124,9 +124,13 @@ $f.whfb = RegVal 'HKLM\SOFTWARE\Policies\Microsoft\PassportForWork' 'Enabled'
 
 # ---------- Features
 $feat = [ordered]@{}
+# One fast CIM query instead of Get-WindowsOptionalFeature (DISM), which can take minutes per feature on servers.
+$states = @{ 1 = 'Enabled'; 2 = 'Disabled'; 3 = 'NotPresent' }
+$installed = @{}
+Get-CimInstance Win32_OptionalFeature | ForEach-Object { $installed[$_.Name] = $_.InstallState }
 foreach ($n in 'Internet-Explorer-Optional-amd64', 'MicrosoftWindowsPowerShellV2Root', 'MicrosoftWindowsPowerShellV2', 'NetFx3', 'SMB1Protocol') {
-  $o = Get-WindowsOptionalFeature -Online -FeatureName $n
-  $feat[$n] = if ($o) { $o.State.ToString() } else { 'NotPresent' }
+  $st = $installed[$n]
+  $feat[$n] = if ($st -and $states.ContainsKey([int]$st)) { $states[[int]$st] } else { 'NotPresent' }
 }
 $f.features = $feat
 $f.ps_lockdown = [Environment]::GetEnvironmentVariable('__PSLockdownPolicy', 'Machine')

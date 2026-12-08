@@ -62,14 +62,16 @@ jobs:
           sudo dpkg -i dist/attackguard_*_amd64.deb
           attackguard --version
           sleep 5 && systemctl is-active attackguard
-          curl -sf http://127.0.0.1:8088/api/data
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8088/api/data)" = 401
+          T=$(sudo cat /var/lib/attackguard/dashboard.token)
+          curl -sf -H "Cookie: ag_session=$T" http://127.0.0.1:8088/api/data
           sudo dpkg --purge attackguard
           test ! -e /opt/attackguard && test ! -e /etc/attackguard
 
   macos:
     needs: test
     strategy:
-      matrix: { os: [macos-14, macos-15-intel] }   # arm64 (Apple Silicon), x86_64 (Intel)
+      matrix: { os: [macos-15, macos-15-intel] }   # arm64 (Apple Silicon), x86_64 (Intel)
     runs-on: ${{ matrix.os }}
     env:
       MACOS_SIGN_IDENTITY: ${{ secrets.MACOS_APP_IDENTITY }}
@@ -121,6 +123,7 @@ jobs:
       - run: packaging\windows\build-windows.ps1
       - run: dist\attackguard\attackguard.exe demo --out $env:TEMP\demo
       - run: dist\attackguard\attackguard.exe harden
+        timeout-minutes: 10
       - name: install / uninstall test
         run: |
           $setup = (Get-ChildItem dist\AttackGuard-*-setup.exe).FullName
