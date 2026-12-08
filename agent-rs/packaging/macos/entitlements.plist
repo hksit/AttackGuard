@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Endpoint Security is a restricted entitlement: Apple must grant it to the Developer ID team
+     (request at developer.apple.com/contact/request/system-extension/), and the signed app bundle must embed a
+     provisioning profile that includes it. Without it the agent falls back to polling. -->
+<plist version="1.0">
+<dict>
+  <key>com.apple.developer.endpoint-security.client</key>
+  <true/>
+</dict>
+</plist>

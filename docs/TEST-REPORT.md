@@ -189,3 +189,110 @@ results below come from run [48041721564](https://github.com/hksit/AttackGuard/a
 | Windows fixes (registry, ASR, auditpol) on a real PC | Manual: apply `--fix safe`, run `harden`, then `--undo`, on a test PC |
 | Load test (very large logs) | Planned |
 | Independent penetration test of the dashboard and installers | Recommended before sale |
+
+---
+
+## 8. AttackGuard Pro agent 0.3.0 (paid edition, Rust)
+
+**Date:** 8 December 2026 · **Build:** `agent-rs/` on branch `claude/project-thread-5wo6hr` · Guide: [PRO-AGENT.md](PRO-AGENT.md)
+· Raw logs: `docs/evidence/pro-agent-2026-12-08/`
+
+### 8.1 Summary
+
+| Area | Result |
+|---|---|
+| Unit tests (18): entropy, encryption and tamper detection of the journal, licence signature / expiry / grace / forgery, ransomware rules (mass encryption, extension renames, decoys, allowlisted backup tool, normal editing not flagged), backup-wipe commands, tamper rule, isolation rules, process-tree kill, token parsing, password and signed-manifest checks | **Pass** on Linux, Windows, macOS (CI) |
+| Free tier (no licence): ransomware simulation detected and alerted, **not** killed | **Pass** (Linux, Windows, macOS) |
+| Pro licence: ransomware simulation stopped (fake encryptor killed) | **Pass** on all 5 builds. Dummy files encrypted before the kill, out of 60: Linux 6 to 10 (fanotify), Windows 12 to 14 (ETW), macOS 21 to 32 (fs_usage fallback, no Apple entitlement yet) |
+| Pro: backup-wipe command (`vssadmin delete shadows`) killed | **Pass** Linux, Windows, macOS |
+| Pro: write to a decoy file killed; write to the agent's settings killed | **Pass** Linux, Windows, macOS |
+| Windows service: installed as LocalSystem, running; an administrator's `sc stop` is refused; uninstall removes it | **Pass** |
+| Alerts stored encrypted (no plain text in the file), hash chain verifies; a deleted line is detected | **Pass** |
+| File lock: locked licence file cannot be changed, even by root / an administrator; wrong password refused | **Pass** Linux, Windows, macOS |
+| Machine isolation: only the console address and port reachable, release restores the network | **Pass** Linux (nftables, separate network namespace), Windows (Windows Firewall, 5-second test). macOS pf isolation not yet run (would cut the build machine off) |
+| Real AttackGuard Console (PR 1, commit f52a3c5): mTLS enrolment, forged CA fingerprint refused, alert ingested, console-driven isolate and release | **Pass** (Linux) |
+| Only one agent may run per data folder | **Pass** (a second copy refuses to start) |
+
+### 8.2 Live tests on Linux (Ubuntu 24.04, kernel 6.18, root)
+
+`tests/live/unix.sh`: free tier, then a Pro licence issued with the development key, then the simulation,
+backup-wipe, decoy and tamper tests, the encrypted journal and the file lock. Every check passed.
+
+![Free tier detects but does not stop](images/31-pro-free-tier.png)
+![Pro stops the ransomware simulation](images/30-pro-ransomware-stopped.png)
+![Backup wipe, decoy, tamper; journal; lock](images/34-pro-tamper.png)
+
+### 8.3 Isolation and the console
+
+`tests/live/isolation-netns.sh` runs the agent in its own network namespace with a fake console on
+10.77.0.1:8443 and another web server on :9000. Isolated: console 200, other 000 (blocked); released: both 200.
+
+`tests/live/console-e2e.sh` runs the real Python console from PR 1 and the Rust agent: enrolment over mTLS,
+a token with a wrong CA fingerprint is refused ("possible interception. Not enrolled."), the ransomware alert
+arrives in the console database as `pro_ransomware`/critical, the console's isolate request is applied within
+one check-in and reported back as "isolated since ...", and release restores access.
+
+![Isolation](images/32-pro-isolation.png)
+![Pro agent with the AttackGuard Console](images/33-pro-console-e2e.png)
+
+### 8.4 Windows and macOS (GitHub Actions)
+
+Final pipeline run in section 8.5. Notes:
+
+- **Windows (ETW)**: the Kernel-Process, Kernel-File and Kernel-Network ETW providers start without a driver;
+  the simulation was stopped after 13 to 14 files, and the backup-wipe and decoy writer were killed (exit code
+  `0xC0DEDEAD`, set by the agent).
+- **macOS without Apple's Endpoint Security entitlement** (the CI runners and any unsigned build): the agent
+  falls back to polling plus `fs_usage` tracing (built into macOS) to find the exact process, and that passed
+  every test, but it is slower: 21 to 32 of 60 dummy files were encrypted before the kill, against 6 to 14 on
+  Linux and Windows. If it cannot be sure which process wrote the files, it **alerts but does not kill**. This rule was added after the first macOS run, where
+  guessing by "biggest disk writer" blamed Spotlight (`mds_stores`) and killed it (defect P1 below).
+
+### 8.5 Pipeline result
+
+GitHub Actions run [48068335717](https://github.com/hksit/AttackGuard/actions/runs/48068335717) on commit
+f705170: **all 5 jobs passed** (Windows Server x86_64, macOS 15 Apple Silicon and Intel, Linux x86_64 and
+arm64 static builds). Each job ran the 18 unit tests, the hardened release build, the live protection test,
+and install/uninstall as a service; Linux also ran the isolation test. Signing steps report "NOT signed"
+because no certificates are configured yet. Full logs: `docs/evidence/pro-agent-2026-12-08/ci-run-48068335717/`.
+
+A second run on the same commit, and later runs, still failed now and then (defects P10 to P13: timing
+races in the macOS and Windows file sensors, and a crash when output was cut short). After those fixes, both
+runs on commit 2e35493 passed all 5 jobs: run
+[48073668528](https://github.com/hksit/AttackGuard/actions/runs/48073668528) (logs in
+`docs/evidence/pro-agent-2026-12-08/ci-run-48073668528/`, 13 to 16 checks passed per job and none failed)
+and run [48073656712](https://github.com/hksit/AttackGuard/actions/runs/48073656712). Dummy files encrypted
+before the kill in run 48073668528: Linux 6 and 8, Windows 14, macOS 28 and 29.
+
+![All operating systems](images/35-pro-ci-all-os.png)
+
+Six earlier runs failed while the Windows and macOS sensors were being fixed; those failures are defects P1 and
+P3 to P6 below.
+
+### 8.6 Defects found and fixed while testing the Pro agent
+
+| # | Defect | Fix |
+|---|---|---|
+| P1 | **macOS polling sensor killed the wrong process** (Spotlight `mds_stores`) because it guessed the writer from disk activity | A guessed process is never killed (alert only); macOS processes under `/System/`, `/usr/libexec/`, `/sbin/` are never killed; `fs_usage` used for exact attribution |
+| P2 | Two agents started on the same data folder forked the alert journal's hash chain (`verify-journal` reported it, correctly) | Single-instance lock |
+| P3 | Windows: locking files with "deny write" also denied reading them (generic rights include SYNCHRONIZE), so every command failed with "Access is denied" after `protect lock` | Lock by giving ownership to SYSTEM and read-only access to Administrators; unlock takes ownership back after the password |
+| P4 | Windows: overwriting a file (Set-Content) was not seen as a write, because the cached write is issued later by the system | Create events with overwrite/supersede disposition count as writes |
+| P5 | Windows: extra debug output written into the agent's own log folder fed back into the file sensor and stalled it | Debug output removed from the file sensor |
+| P6 | macOS paths reported as `/private/tmp/...` did not match folder settings written as `/tmp/...` | Folder settings are resolved to their real path at start |
+| P8 | Windows: a file change was sometimes blamed on the cache manager (System) or a scanner, which cannot be killed | The first user-mode writer owns the change |
+| P9 | macOS: after an agent restart the `fs_usage` tracer could not start because the old one was still running (only one trace at a time) | The tracer is stopped on exit and restarted until it runs |
+| P10 | macOS (found in a second pipeline run on the same commit, run 48068327207): the decoy-file test failed once. The `fs_usage` output arrived after the folder scan, so the change was reported as "unknown process", and that process was still in its quiet period from the previous test, so no alert was raised. Log: [macos-arm64-FAILED.log](evidence/pro-agent-2026-12-08/ci-run-48068327207/macos-arm64-FAILED.log) | The scanner now waits up to 3 seconds for the tracer to name the writer before reporting "unknown", and a decoy change always alerts, even during a quiet period (new unit test `decoy_alerts_even_while_unknown_writer_is_quiet`). Re-tested in the pipeline, see 8.5 |
+| P11 | Windows (run 48069643566, a commit that changed only documents): the decoy-file test failed once. The agent reported a write only when Windows sent the file's final Close event, and for a cached file that can come many seconds after the program closed it. Log: [windows-x86_64-FAILED.log](evidence/pro-agent-2026-12-08/ci-run-48069643566/windows-x86_64-FAILED.log) | Writes are now reported at Cleanup, the moment the writing program closes its handle, with Close kept as a backstop. Re-tested in the pipeline, see 8.5 |
+| P12 | macOS (run 48070729093): the settings-tamper test failed once with no alert. `fs_usage` names threads, not processes, so the agent's own writes in its data folder (status file) were not recognised as its own; when the tracer had not yet shown the tester's write, the folder-level guess picked the agent itself, which it never kills. Log: [macos-x86_64-FAILED.log](evidence/pro-agent-2026-12-08/ci-run-48070729093/macos-x86_64-FAILED.log) | The agent's own threads are now ignored by the tracer and can never be returned as the writer. Re-tested in the pipeline, see 8.5 |
+| P13 | macOS (run 48072542465, install/uninstall step; all live tests passed): `attackguard-pro status | head -20` crashed with "failed printing to stdout: Broken pipe" when the status grew past 20 lines. Log: [macos-x86_64-FAILED.log](evidence/pro-agent-2026-12-08/ci-run-48072542465/macos-x86_64-FAILED.log) | The tool now stops quietly when its output pipe closes, like other command-line tools; the pipeline step no longer cuts the output |
+| P7 | The test's backup-wipe command line was also in the test runner's own shell, which the agent correctly killed | Test scripts moved to files |
+
+### 8.7 Not yet tested (Pro)
+
+| Item | How |
+|---|---|
+| macOS with the Endpoint Security entitlement | Needs Apple to grant the entitlement and a signed build |
+| Windows 10/11 desktops with real user activity (false positives from OneDrive, backup tools, compilers) | Pilot on staff PCs for 2 weeks with `ransomware.kill` off, review alerts, then turn on |
+| Real ransomware samples | In an isolated lab only, by a security tester |
+| Signed releases (Authenticode, Developer ID, release manifest) | Needs the certificates (see PRO-AGENT.md) |
+| Performance on busy file servers | Planned |

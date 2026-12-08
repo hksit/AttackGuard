@@ -1,0 +1,23 @@
+$ cargo test --locked
+     Running unittests src/lib.rs (target/debug/deps/attackguard_pro-e42526f1af3dc802)
+test console::tests::token_and_url_parsing ... ok
+test detect::tests::decoy_and_rename_and_backup_killers ... ok
+test detect::tests::allowlisted_backup_tool_is_not_flagged ... ok
+test detect::tests::mass_encryption_is_flagged ... ok
+test crypto::tests::seal_open_roundtrip_and_tamper ... ok
+test detect::tests::tamper_with_agent_files ... ok
+test isolate::tests::complement_excludes_console_only ... ok
+test isolate::tests::status_text ... ok
+test isolate::tests::nft_ruleset_allows_only_console ... ok
+test entropy::tests::entropy_bounds ... ok
+test journal::tests::append_read_verify_and_detect_tamper ... ok
+test license::tests::embedded_key_verifies_dev_licences ... ok
+test sensors::linux::tests::proc_net_parse ... ok
+test tamper::tests::maintenance_window ... ok
+test license::tests::valid_expired_grace_and_forged ... ok
+test detect::tests::normal_editing_is_not_flagged ... ok
+test respond::tests::refuses_critical_and_kills_tree ... ok
+test tamper::tests::password_and_manifest ... ok
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.24s
+     Running unittests src/bin/ag-license.rs (target/debug/deps/ag_license-988349adfeb5a659)
+     Running unittests src/main.rs (target/debug/deps/attackguard_pro-73a7be3677630a5b)

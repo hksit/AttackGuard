@@ -1,0 +1,132 @@
+# AttackGuard Pro agent (Rust, paid tier): unit tests, hardened release builds and live protection tests on
+# Linux, Windows and macOS. Runs on every push/PR that touches agent-rs/ and can be started by hand.
+# Optional secrets (signing; the build works without them and says what is missing):
+#   AG_LICENSE_PUBKEY (variable)       vendor licence public key (hex). Without it the DEV key is embedded.
+#   AG_RELEASE_SIGNING_KEY             vendor key (hex) used to write attackguard-pro.manifest.json
+#   WINDOWS_CERT_PFX_BASE64, WINDOWS_CERT_PASSWORD     Authenticode code-signing certificate
+#   APPLE_DEVELOPER_ID, APPLE_CERT_P12_BASE64, APPLE_CERT_PASSWORD, APPLE_ID, APPLE_TEAM_ID, APPLE_APP_PASSWORD
+name: pro-agent
+on:
+  workflow_dispatch:
+  push:
+    paths: ["agent-rs/**", ".github/workflows/pro-agent.yml"]
+  pull_request:
+    paths: ["agent-rs/**", ".github/workflows/pro-agent.yml"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  AG_LICENSE_PUBKEY: ${{ vars.AG_LICENSE_PUBKEY }}
+
+defaults:
+  run:
+    working-directory: agent-rs
+
+jobs:
+  build-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, target: x86_64-unknown-linux-musl, name: linux-x86_64 }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl, name: linux-arm64 }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, name: windows-x86_64 }
+          - { os: macos-15, target: aarch64-apple-darwin, name: macos-arm64 }
+          - { os: macos-15-intel, target: x86_64-apple-darwin, name: macos-x86_64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust toolchain
+        shell: bash
+        run: |
+          rustup update stable --no-self-update && rustup default stable
+          rustup target add ${{ matrix.target }}
+          rustc --version
+      - name: musl tools
+        if: contains(matrix.target, 'musl')
+        run: sudo apt-get update -q && sudo apt-get install -y -q musl-tools nftables
+      - name: Unit tests
+        shell: bash
+        run: cargo test --locked
+      - name: Release build (hardened)
+        shell: bash
+        run: |
+          cargo build --release --locked --target ${{ matrix.target }}
+          mkdir -p ../dist
+          cp target/${{ matrix.target }}/release/attackguard-pro* target/${{ matrix.target }}/release/ag-license* ../dist/ 2>/dev/null || true
+          rm -f ../dist/*.d ../dist/*.pdb
+          ls -l ../dist
+      - name: Dev-key guard
+        shell: bash
+        run: |
+          if [ -z "$AG_LICENSE_PUBKEY" ]; then
+            echo "::warning::AG_LICENSE_PUBKEY is not set: this build trusts the DEVELOPMENT licence key. Do not give it to customers."
+          fi
+      - name: Sign release manifest
+        if: env.SIGNKEY != ''
+        shell: bash
+        env: { SIGNKEY: "${{ secrets.AG_RELEASE_SIGNING_KEY }}" }
+        run: |
+          printf '%s' "$SIGNKEY" > "$RUNNER_TEMP/release.key"
+          ../dist/ag-license sign-release --key "$RUNNER_TEMP/release.key" --binary ../dist/attackguard-pro$([ "$RUNNER_OS" = Windows ] && echo .exe)
+          rm -f "$RUNNER_TEMP/release.key"
+      - name: Authenticode signing (Windows)
+        if: runner.os == 'Windows' && env.PFX != ''
+        shell: pwsh
+        env: { PFX: "${{ secrets.WINDOWS_CERT_PFX_BASE64 }}", PFXPW: "${{ secrets.WINDOWS_CERT_PASSWORD }}" }
+        run: .\packaging\windows\sign.ps1 -Files ..\dist\attackguard-pro.exe -PfxBase64 $env:PFX -Password $env:PFXPW
+      - name: Developer ID signing + notarisation (macOS)
+        if: runner.os == 'macOS' && env.DEVID != ''
+        env:
+          DEVID: ${{ secrets.APPLE_DEVELOPER_ID }}
+          P12: ${{ secrets.APPLE_CERT_P12_BASE64 }}
+          P12PW: ${{ secrets.APPLE_CERT_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          APPPW: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: packaging/macos/sign-notarize.sh ../dist/attackguard-pro
+      - name: Signing status
+        shell: bash
+        run: |
+          echo "Authenticode (Windows): ${{ secrets.WINDOWS_CERT_PFX_BASE64 != '' && 'signed' || 'NOT signed - no certificate secret' }}"
+          echo "Developer ID (macOS):   ${{ secrets.APPLE_DEVELOPER_ID != '' && 'signed' || 'NOT signed - no Apple Developer ID secret' }}"
+          echo "Release manifest:       ${{ secrets.AG_RELEASE_SIGNING_KEY != '' && 'signed' || 'NOT signed - no AG_RELEASE_SIGNING_KEY secret' }}"
+
+      - name: fs_usage check (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          sudo /usr/bin/fs_usage -w -f filesys > /tmp/fsu.txt 2>&1 & P=$!
+          sleep 2; echo hello > /tmp/fsu-probe.txt; sleep 2; sudo kill $P || true; sleep 1
+          wc -l /tmp/fsu.txt; head -5 /tmp/fsu.txt; grep fsu-probe /tmp/fsu.txt | head -5
+      - name: Live protection test (Linux/macOS, root)
+        if: runner.os != 'Windows'
+        env: { ATTACKGUARD_PRO_DEBUG: "1" }
+        run: sudo -E bash tests/live/unix.sh ../dist 2>&1 | tee ../dist/live-test-${{ matrix.name }}.log; exit ${PIPESTATUS[0]}
+      - name: Live isolation test (Linux, network namespace)
+        if: runner.os == 'Linux'
+        run: sudo bash tests/live/isolation-netns.sh ../dist 2>&1 | tee ../dist/isolation-test-${{ matrix.name }}.log; exit ${PIPESTATUS[0]}
+      - name: Live protection test (Windows, administrator, ETW)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          .\tests\live\windows.ps1 -Bin ..\dist *>&1 | Tee-Object ..\dist\live-test-${{ matrix.name }}.log
+          exit $LASTEXITCODE
+      - name: Install / uninstall as a service
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            ../dist/attackguard-pro.exe install && sleep 5 && sc.exe query AttackGuardPro
+            if sc.exe stop AttackGuardPro; then echo "FAIL: an administrator could stop the service"; exit 1; else echo "PASS: an administrator cannot stop the service (only SYSTEM / the uninstaller)"; fi
+            ../dist/attackguard-pro.exe uninstall --purge
+            if sc.exe query AttackGuardPro; then echo "FAIL: service still there"; exit 1; else echo "PASS: service removed"; fi
+          else
+            sudo ../dist/attackguard-pro install && sleep 5
+            if [ "$RUNNER_OS" = Linux ]; then systemctl status attackguard-pro --no-pager | head -5; else sudo launchctl print system/com.attackguard.pro | head -8; fi
+            sudo ../dist/attackguard-pro status
+            sudo ../dist/attackguard-pro uninstall --purge
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "attackguard-pro-${{ matrix.name }}", path: "dist/" }
