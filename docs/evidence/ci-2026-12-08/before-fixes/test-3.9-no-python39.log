@@ -1,0 +1,137 @@
+﻿2026-12-08T09:35:34.1290199Z Current runner version: '2.338.2'
+2026-12-08T09:35:34.1311773Z ##[group]Runner Image Provisioner
+2026-12-08T09:35:34.1312494Z Hosted Compute Agent
+2026-12-08T09:35:34.1312980Z Version: 20261111.635
+2026-12-08T09:35:34.1313945Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-08T09:35:34.1314566Z Build Date: 2026-11-11T01:49:01Z
+2026-12-08T09:35:34.1315111Z Worker ID: {1469618a-34bb-4b0c-b335-499e4e87a660}
+2026-12-08T09:35:34.1315871Z Region: eastus2
+2026-12-08T09:35:34.1316325Z Cloud: Azure
+2026-12-08T09:35:34.1316820Z ##[endgroup]
+2026-12-08T09:35:34.1317969Z ##[group]Operating System
+2026-12-08T09:35:34.1318538Z Ubuntu
+2026-12-08T09:35:34.1319068Z 26.04.1
+2026-12-08T09:35:34.1319517Z LTS
+2026-12-08T09:35:34.1319982Z ##[endgroup]
+2026-12-08T09:35:34.1320430Z ##[group]Runner Image
+2026-12-08T09:35:34.1320917Z Image: ubuntu-26.04
+2026-12-08T09:35:34.1321530Z Version: 20261129.15.1
+2026-12-08T09:35:34.1322756Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-08T09:35:34.1324203Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-08T09:35:34.1325565Z ##[endgroup]
+2026-12-08T09:35:34.1326572Z ##[group]GITHUB_TOKEN Permissions
+2026-12-08T09:35:34.1329294Z Contents: write
+2026-12-08T09:35:34.1329793Z Metadata: read
+2026-12-08T09:35:34.1330478Z ##[endgroup]
+2026-12-08T09:35:34.1333307Z Secret source: Actions
+2026-12-08T09:35:34.1334293Z Cache mode: write
+2026-12-08T09:35:34.1335036Z Prepare workflow directory
+2026-12-08T09:35:34.1616565Z Prepare all required actions
+2026-12-08T09:35:34.1690625Z Getting action download info
+2026-12-08T09:35:34.3622667Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-08T09:35:34.4691001Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-08T09:35:34.6491553Z Complete job name: test (3.9)
+2026-12-08T09:35:34.7682365Z ##[group]Run actions/checkout@v4
+2026-12-08T09:35:34.7683086Z with:
+2026-12-08T09:35:34.7683460Z   repository: hksit/AttackGuard
+2026-12-08T09:35:34.7686698Z   token: ***
+2026-12-08T09:35:34.7687069Z   ssh-strict: true
+2026-12-08T09:35:34.7687437Z   ssh-user: git
+2026-12-08T09:35:34.7687808Z   persist-credentials: true
+2026-12-08T09:35:34.7688209Z   clean: true
+2026-12-08T09:35:34.7688579Z   sparse-checkout-cone-mode: true
+2026-12-08T09:35:34.7689006Z   fetch-depth: 1
+2026-12-08T09:35:34.7689356Z   fetch-tags: false
+2026-12-08T09:35:34.7689718Z   show-progress: true
+2026-12-08T09:35:34.7690080Z   lfs: false
+2026-12-08T09:35:34.7690418Z   submodules: false
+2026-12-08T09:35:34.7690784Z   set-safe-directory: true
+2026-12-08T09:35:34.7691188Z   allow-unsafe-pr-checkout: false
+2026-12-08T09:35:34.7691782Z ##[endgroup]
+2026-12-08T09:35:35.0223772Z Syncing repository: hksit/AttackGuard
+2026-12-08T09:35:35.0226167Z ##[group]Getting Git version info
+2026-12-08T09:35:35.0227423Z Working directory is '/home/runner/work/AttackGuard/AttackGuard'
+2026-12-08T09:35:35.0229154Z [command]/usr/bin/git version
+2026-12-08T09:35:35.0230317Z git version 2.56.1
+2026-12-08T09:35:35.0247533Z ##[endgroup]
+2026-12-08T09:35:35.0260781Z Temporarily overriding HOME='/home/runner/work/_temp/4a0c8be6-2cd6-495e-8b73-b8498d7a1def' before making global git config changes
+2026-12-08T09:35:35.0262971Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T09:35:35.0266711Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AttackGuard/AttackGuard
+2026-12-08T09:35:35.0328257Z Deleting the contents of '/home/runner/work/AttackGuard/AttackGuard'
+2026-12-08T09:35:35.0330672Z ##[group]Initializing the repository
+2026-12-08T09:35:35.0334823Z [command]/usr/bin/git init /home/runner/work/AttackGuard/AttackGuard
+2026-12-08T09:35:35.0428845Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-08T09:35:35.0430503Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-08T09:35:35.0432191Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-08T09:35:35.0433288Z hint: call:
+2026-12-08T09:35:35.0434055Z hint:
+2026-12-08T09:35:35.0434821Z hint: 	git config --global init.defaultBranch <name>
+2026-12-08T09:35:35.0435715Z hint:
+2026-12-08T09:35:35.0436557Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-08T09:35:35.0437887Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-08T09:35:35.0439027Z hint:
+2026-12-08T09:35:35.0439637Z hint: 	git branch -m <name>
+2026-12-08T09:35:35.0440343Z hint:
+2026-12-08T09:35:35.0441246Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-08T09:35:35.0442736Z Initialized empty Git repository in /home/runner/work/AttackGuard/AttackGuard/.git/
+2026-12-08T09:35:35.0449538Z [command]/usr/bin/git remote add origin https://github.com/hksit/AttackGuard
+2026-12-08T09:35:35.0518444Z ##[endgroup]
+2026-12-08T09:35:35.0519886Z ##[group]Disabling automatic garbage collection
+2026-12-08T09:35:35.0520710Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-08T09:35:35.0551205Z ##[endgroup]
+2026-12-08T09:35:35.0559090Z ##[group]Setting up auth
+2026-12-08T09:35:35.0565266Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T09:35:35.0598700Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T09:35:35.1088883Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T09:35:35.1125231Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T09:35:35.1374340Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-08T09:35:35.1405835Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-08T09:35:35.1657811Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-08T09:35:35.1692845Z ##[endgroup]
+2026-12-08T09:35:35.1694195Z ##[group]Fetching the repository
+2026-12-08T09:35:35.1701564Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +9c56e97cf272ac74782462b0a64cca055636673f:refs/remotes/origin/main
+2026-12-08T09:35:35.4881105Z From https://github.com/hksit/AttackGuard
+2026-12-08T09:35:35.4882013Z  * [new ref]         9c56e97cf272ac74782462b0a64cca055636673f -> origin/main
+2026-12-08T09:35:35.4884238Z ##[endgroup]
+2026-12-08T09:35:35.4884983Z ##[group]Determining the checkout info
+2026-12-08T09:35:35.4886647Z ##[endgroup]
+2026-12-08T09:35:35.4892135Z [command]/usr/bin/git sparse-checkout disable
+2026-12-08T09:35:35.4939017Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-08T09:35:35.4965310Z ##[group]Checking out the ref
+2026-12-08T09:35:35.4968367Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-08T09:35:35.5259273Z Switched to a new branch 'main'
+2026-12-08T09:35:35.5264015Z branch 'main' set up to track 'origin/main'.
+2026-12-08T09:35:35.5269639Z ##[endgroup]
+2026-12-08T09:35:35.5308090Z [command]/usr/bin/git log -1 --format=%H
+2026-12-08T09:35:35.5329826Z 9c56e97cf272ac74782462b0a64cca055636673f
+2026-12-08T09:35:35.5626639Z ##[group]Run actions/setup-python@v5
+2026-12-08T09:35:35.5627360Z with:
+2026-12-08T09:35:35.5627831Z   python-version: 3.9
+2026-12-08T09:35:35.5628391Z   check-latest: false
+2026-12-08T09:35:35.5635807Z   token: ***
+2026-12-08T09:35:35.5636319Z   update-environment: true
+2026-12-08T09:35:35.5636946Z   allow-prereleases: false
+2026-12-08T09:35:35.5637557Z   freethreaded: false
+2026-12-08T09:35:35.5638283Z ##[endgroup]
+2026-12-08T09:35:35.6721968Z ##[group]Installed versions
+2026-12-08T09:35:35.6799379Z Version 3.9 was not found in the local cache
+2026-12-08T09:35:35.6950520Z (node:2182) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T09:35:35.6952907Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T09:35:36.4668353Z ##[error]The version '3.9' with architecture 'x64' was not found for Ubuntu 26.04.
+The list of all available versions can be found here: https://raw.githubusercontent.com/actions/python-versions/main/versions-manifest.json
+2026-12-08T09:35:36.5033016Z Post job cleanup.
+2026-12-08T09:35:36.5741751Z [command]/usr/bin/git version
+2026-12-08T09:35:36.5779657Z git version 2.56.1
+2026-12-08T09:35:36.5809856Z Temporarily overriding HOME='/home/runner/work/_temp/512e148f-db37-4714-a883-c175335bdd8a' before making global git config changes
+2026-12-08T09:35:36.5813415Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T09:35:36.5816544Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AttackGuard/AttackGuard
+2026-12-08T09:35:36.5848850Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T09:35:36.5879141Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T09:35:36.6156925Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T09:35:36.6185314Z http.https://github.com/.extraheader
+2026-12-08T09:35:36.6195435Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-08T09:35:36.6238495Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T09:35:36.6501276Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-08T09:35:36.6536998Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-08T09:35:36.6950603Z Cleaning up orphan processes
+2026-12-08T09:35:36.7424322Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

@@ -250,6 +250,14 @@ def cmd_open(args):
     _open_url(f"http://{d.get('host', '127.0.0.1')}:{d.get('port', 8088)}/" + (f"?token={token}" if token else ""))
 
 
+def load_facts(path):
+    """Read a saved settings collection. Windows PowerShell 5.1 '>' writes UTF-16, newer shells UTF-8."""
+    with open(path, "rb") as f:
+        raw = f.read()
+    text = raw.decode("utf-16") if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else raw.decode("utf-8-sig")
+    return json.loads(text)
+
+
 def cmd_harden(args):
     from .harden import fix as fixmod
     from .harden.report import text
@@ -280,8 +288,7 @@ def cmd_harden(args):
         return
     if args.facts:  # evaluate facts collected on another machine (e.g. windows_collect.ps1 output)
         from .harden import linux, macos, windows
-        with open(args.facts, encoding="utf-8-sig") as f:
-            facts = json.load(f)
+        facts = load_facts(args.facts)
         mod = {"windows": windows, "linux": linux, "macos": macos}[args.platform]
         rep = mod.evaluate(facts).to_dict()
     else:

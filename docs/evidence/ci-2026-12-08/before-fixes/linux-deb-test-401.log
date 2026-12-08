@@ -1,0 +1,73 @@
+﻿2026-12-08T09:38:10.2315521Z Current runner version: '2.338.2'
+2026-12-08T09:38:10.2343599Z ##[group]Runner Image Provisioner
+2026-12-08T09:38:10.2344479Z Hosted Compute Agent
+2026-12-08T09:38:10.2345127Z Version: 20261111.635
+2026-12-08T09:38:10.2345771Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-08T09:38:10.2346750Z Build Date: 2026-11-11T01:49:01Z
+2026-12-08T09:38:10.2347452Z Worker ID: {5337d9bd-9377-4ee5-bbf2-a26d648ad512}
+2026-12-08T09:38:10.2348130Z Region: us-east-1
+2026-12-08T09:38:10.2348745Z Cloud: AWS
+2026-12-08T09:38:10.2349252Z ##[endgroup]
+2026-12-08T09:38:10.2350877Z ##[group]Operating System
+2026-12-08T09:38:10.2351678Z Ubuntu
+2026-12-08T09:38:10.2352164Z 24.04.5
+2026-12-08T09:38:10.2352726Z LTS
+2026-12-08T09:38:10.2353436Z ##[endgroup]
+2026-12-08T09:38:10.2354026Z ##[group]Runner Image
+2026-12-08T09:38:10.2354606Z Image: ubuntu-24.04
+2026-12-08T09:38:10.2355202Z Version: 20261129.29.1
+2026-12-08T09:38:10.2356592Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-08T09:38:10.2358177Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-08T09:38:10.2359126Z ##[endgroup]
+2026-12-08T09:38:10.2360311Z ##[group]GITHUB_TOKEN Permissions
+2026-12-08T09:38:10.2362629Z Contents: write
+2026-12-08T09:38:10.2363530Z Metadata: read
+2026-12-08T09:38:10.2364077Z ##[endgroup]
+2026-12-08T09:38:10.2366430Z Secret source: Actions
+2026-12-08T09:38:10.2367370Z Cache mode: write
+2026-12-08T09:38:10.2368296Z Prepare workflow directory
+2026-12-08T09:38:10.2707779Z Prepare all required actions
+2026-12-08T09:38:10.2785391Z Getting action download info
+2026-12-08T09:38:10.4787126Z Download action repository 'actions/download-artifact@v4' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+2026-12-08T09:38:12.3833559Z Complete job name: linux-deb-test
+2026-12-08T09:38:12.4442724Z ##[group]Run actions/download-artifact@v4
+2026-12-08T09:38:12.4443889Z with:
+2026-12-08T09:38:12.4444397Z   name: linux-ubuntu-24.04
+2026-12-08T09:38:12.4444889Z   path: dist
+2026-12-08T09:38:12.4445343Z   merge-multiple: false
+2026-12-08T09:38:12.4445820Z   repository: hksit/AttackGuard
+2026-12-08T09:38:12.4446311Z   run-id: 48031115608
+2026-12-08T09:38:12.4446866Z ##[endgroup]
+2026-12-08T09:38:15.7670297Z Downloading single artifact
+2026-12-08T09:38:15.8190782Z (node:2019) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T09:38:15.8191552Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T09:38:15.9890305Z Preparing to download the following artifacts:
+2026-12-08T09:38:15.9891335Z - linux-ubuntu-24.04 (ID: 16153113439, Size: 25587200, Expected Digest: sha256:683bd45fec1a19fe7b66339f474e7f1dd2ae4c1c450ff2b4b77d4eedbc061af7)
+2026-12-08T09:38:16.2363124Z Redirecting to blob download url: https://productionresultssa32.blob.core.windows.net/actions-results/3f43bc46-e325-8e17-a6b3-54e55cfa38a0/workflow-job-run-4edb3f48-acce-5307-af9f-54b722c930ea/artifacts/11e90316feaea8ad0070ba52481e3b8361d8ffc110108bd751c7531e30a21b68.zip
+2026-12-08T09:38:16.2364326Z Starting download of artifact to: /home/runner/work/AttackGuard/AttackGuard/dist
+2026-12-08T09:38:16.3469324Z (node:2019) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-08T09:38:16.6694437Z SHA256 digest of downloaded artifact is 683bd45fec1a19fe7b66339f474e7f1dd2ae4c1c450ff2b4b77d4eedbc061af7
+2026-12-08T09:38:16.6695789Z Artifact download completed successfully.
+2026-12-08T09:38:16.6696244Z Total of 1 artifact(s) downloaded
+2026-12-08T09:38:16.6699523Z Download artifact has finished successfully
+2026-12-08T09:38:16.6879567Z ##[group]Run sudo dpkg -i dist/attackguard_*_amd64.deb
+2026-12-08T09:38:16.6880163Z [36;1msudo dpkg -i dist/attackguard_*_amd64.deb[0m
+2026-12-08T09:38:16.6880522Z [36;1mattackguard --version[0m
+2026-12-08T09:38:16.6880837Z [36;1msleep 5 && systemctl is-active attackguard[0m
+2026-12-08T09:38:16.6881424Z [36;1mcurl -sf http://127.0.0.1:8088/api/data[0m
+2026-12-08T09:38:16.6881734Z [36;1msudo dpkg --purge attackguard[0m
+2026-12-08T09:38:16.6882094Z [36;1mtest ! -e /opt/attackguard && test ! -e /etc/attackguard[0m
+2026-12-08T09:38:17.3802380Z shell: /usr/bin/bash -e {0}
+2026-12-08T09:38:17.3803182Z ##[endgroup]
+2026-12-08T09:38:17.4794990Z Selecting previously unselected package attackguard.
+2026-12-08T09:38:23.7430635Z (Reading database ... 216822 files and directories currently installed.)
+2026-12-08T09:38:23.7475808Z Preparing to unpack .../attackguard_0.2.0_amd64.deb ...
+2026-12-08T09:38:23.7499095Z Unpacking attackguard (0.2.0) ...
+2026-12-08T09:38:24.0886772Z Setting up attackguard (0.2.0) ...
+2026-12-08T09:38:24.1594095Z Wrote /etc/attackguard/attackguard.json for linux. Edit 'sources' and 'alerts', then run: attackguard baseline && attackguard scan
+2026-12-08T09:38:36.6612259Z AttackGuard installed. Config: /etc/attackguard/attackguard.json  Dashboard: sudo attackguard open   ASD check: sudo attackguard harden
+2026-12-08T09:38:36.7534255Z 0.2.0
+2026-12-08T09:38:41.8058471Z active
+2026-12-08T09:38:41.8127637Z ##[error]Process completed with exit code 22.
+2026-12-08T09:38:41.8218859Z Cleaning up orphan processes
+2026-12-08T09:38:41.8505360Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/download-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

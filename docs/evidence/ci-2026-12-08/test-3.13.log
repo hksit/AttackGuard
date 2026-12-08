@@ -1,0 +1,199 @@
+﻿2026-12-08T10:38:10.1501709Z Current runner version: '2.338.2'
+2026-12-08T10:38:10.1527415Z ##[group]Runner Image Provisioner
+2026-12-08T10:38:10.1528209Z Hosted Compute Agent
+2026-12-08T10:38:10.1529025Z Version: 20261111.635
+2026-12-08T10:38:10.1529626Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-08T10:38:10.1530298Z Build Date: 2026-11-11T01:49:01Z
+2026-12-08T10:38:10.1530960Z Worker ID: {9eb22837-ed1d-46a9-8f65-a44b8f0ff52c}
+2026-12-08T10:38:10.1531586Z Region: westus
+2026-12-08T10:38:10.1532083Z Cloud: Azure
+2026-12-08T10:38:10.1532571Z ##[endgroup]
+2026-12-08T10:38:10.1534398Z ##[group]Operating System
+2026-12-08T10:38:10.1535043Z Ubuntu
+2026-12-08T10:38:10.1535513Z 24.04.5
+2026-12-08T10:38:10.1535969Z LTS
+2026-12-08T10:38:10.1536457Z ##[endgroup]
+2026-12-08T10:38:10.1536955Z ##[group]Runner Image
+2026-12-08T10:38:10.1537500Z Image: ubuntu-24.04
+2026-12-08T10:38:10.1538010Z Version: 20261129.29.1
+2026-12-08T10:38:10.1539326Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-08T10:38:10.1540770Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-08T10:38:10.1541654Z ##[endgroup]
+2026-12-08T10:38:10.1542741Z ##[group]GITHUB_TOKEN Permissions
+2026-12-08T10:38:10.1545381Z Contents: write
+2026-12-08T10:38:10.1545924Z Metadata: read
+2026-12-08T10:38:10.1546484Z ##[endgroup]
+2026-12-08T10:38:10.1548925Z Secret source: Actions
+2026-12-08T10:38:10.1549822Z Cache mode: write
+2026-12-08T10:38:10.1550560Z Prepare workflow directory
+2026-12-08T10:38:10.1887467Z Prepare all required actions
+2026-12-08T10:38:10.1992412Z Getting action download info
+2026-12-08T10:38:10.5336650Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-08T10:38:10.6206904Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-08T10:38:10.7801582Z Complete job name: test (3.13)
+2026-12-08T10:38:10.8576054Z ##[group]Run actions/checkout@v4
+2026-12-08T10:38:10.8577331Z with:
+2026-12-08T10:38:10.8577869Z   repository: hksit/AttackGuard
+2026-12-08T10:38:10.8581978Z   token: ***
+2026-12-08T10:38:10.8582413Z   ssh-strict: true
+2026-12-08T10:38:10.8582936Z   ssh-user: git
+2026-12-08T10:38:10.8583411Z   persist-credentials: true
+2026-12-08T10:38:10.8583931Z   clean: true
+2026-12-08T10:38:10.8584421Z   sparse-checkout-cone-mode: true
+2026-12-08T10:38:10.8584987Z   fetch-depth: 1
+2026-12-08T10:38:10.8585475Z   fetch-tags: false
+2026-12-08T10:38:10.8585986Z   show-progress: true
+2026-12-08T10:38:10.8586456Z   lfs: false
+2026-12-08T10:38:10.8586930Z   submodules: false
+2026-12-08T10:38:10.8587404Z   set-safe-directory: true
+2026-12-08T10:38:10.8587955Z   allow-unsafe-pr-checkout: false
+2026-12-08T10:38:10.8588932Z ##[endgroup]
+2026-12-08T10:38:11.1177742Z Syncing repository: hksit/AttackGuard
+2026-12-08T10:38:11.1181939Z ##[group]Getting Git version info
+2026-12-08T10:38:11.1183735Z Working directory is '/home/runner/work/AttackGuard/AttackGuard'
+2026-12-08T10:38:11.1186259Z [command]/usr/bin/git version
+2026-12-08T10:38:11.1187416Z git version 2.56.1
+2026-12-08T10:38:11.1191421Z ##[endgroup]
+2026-12-08T10:38:11.1197939Z Temporarily overriding HOME='/home/runner/work/_temp/845c46c0-e53a-41cd-9f53-46aab492505c' before making global git config changes
+2026-12-08T10:38:11.1200995Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T10:38:11.1203470Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AttackGuard/AttackGuard
+2026-12-08T10:38:11.1231067Z Deleting the contents of '/home/runner/work/AttackGuard/AttackGuard'
+2026-12-08T10:38:11.1261572Z ##[group]Initializing the repository
+2026-12-08T10:38:11.1268534Z [command]/usr/bin/git init /home/runner/work/AttackGuard/AttackGuard
+2026-12-08T10:38:11.1374603Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-08T10:38:11.1376123Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-08T10:38:11.1377400Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-08T10:38:11.1379098Z hint: call:
+2026-12-08T10:38:11.1379963Z hint:
+2026-12-08T10:38:11.1380912Z hint: 	git config --global init.defaultBranch <name>
+2026-12-08T10:38:11.1381610Z hint:
+2026-12-08T10:38:11.1382239Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-08T10:38:11.1383237Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-08T10:38:11.1384028Z hint:
+2026-12-08T10:38:11.1384487Z hint: 	git branch -m <name>
+2026-12-08T10:38:11.1385007Z hint:
+2026-12-08T10:38:11.1385676Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-08T10:38:11.1387000Z Initialized empty Git repository in /home/runner/work/AttackGuard/AttackGuard/.git/
+2026-12-08T10:38:11.1400563Z [command]/usr/bin/git remote add origin https://github.com/hksit/AttackGuard
+2026-12-08T10:38:11.1466261Z ##[endgroup]
+2026-12-08T10:38:11.1469862Z ##[group]Disabling automatic garbage collection
+2026-12-08T10:38:11.1482694Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-08T10:38:11.1516213Z ##[endgroup]
+2026-12-08T10:38:11.1517980Z ##[group]Setting up auth
+2026-12-08T10:38:11.1527392Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T10:38:11.1577536Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T10:38:11.1940334Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T10:38:11.1988486Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T10:38:11.2250283Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-08T10:38:11.2286786Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-08T10:38:11.2495627Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-08T10:38:11.2541272Z ##[endgroup]
+2026-12-08T10:38:11.2542171Z ##[group]Fetching the repository
+2026-12-08T10:38:11.2558273Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c4e3d483582b54435593dd599a9ef70afdd794de:refs/remotes/origin/main
+2026-12-08T10:38:11.8207341Z From https://github.com/hksit/AttackGuard
+2026-12-08T10:38:11.8209446Z  * [new ref]         c4e3d483582b54435593dd599a9ef70afdd794de -> origin/main
+2026-12-08T10:38:11.8213115Z ##[endgroup]
+2026-12-08T10:38:11.8220929Z ##[group]Determining the checkout info
+2026-12-08T10:38:11.8222873Z ##[endgroup]
+2026-12-08T10:38:11.8223921Z [command]/usr/bin/git sparse-checkout disable
+2026-12-08T10:38:11.8274857Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-08T10:38:11.8305118Z ##[group]Checking out the ref
+2026-12-08T10:38:11.8317530Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-08T10:38:11.8546958Z Switched to a new branch 'main'
+2026-12-08T10:38:11.8552532Z branch 'main' set up to track 'origin/main'.
+2026-12-08T10:38:11.8563899Z ##[endgroup]
+2026-12-08T10:38:11.8601597Z [command]/usr/bin/git log -1 --format=%H
+2026-12-08T10:38:11.8627083Z c4e3d483582b54435593dd599a9ef70afdd794de
+2026-12-08T10:38:11.8971693Z ##[group]Run actions/setup-python@v5
+2026-12-08T10:38:11.8972668Z with:
+2026-12-08T10:38:11.8973311Z   python-version: 3.13
+2026-12-08T10:38:11.8974074Z   check-latest: false
+2026-12-08T10:38:11.8983258Z   token: ***
+2026-12-08T10:38:11.8983954Z   update-environment: true
+2026-12-08T10:38:11.8984788Z   allow-prereleases: false
+2026-12-08T10:38:11.8985590Z   freethreaded: false
+2026-12-08T10:38:11.8986497Z ##[endgroup]
+2026-12-08T10:38:12.0345008Z ##[group]Installed versions
+2026-12-08T10:38:12.0431122Z (node:2326) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T10:38:12.0434937Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T10:38:12.0437155Z Successfully set up CPython (3.13.18)
+2026-12-08T10:38:12.0439624Z ##[endgroup]
+2026-12-08T10:38:12.0603294Z ##[group]Run python -m unittest discover -s tests -v
+2026-12-08T10:38:12.0604587Z [36;1mpython -m unittest discover -s tests -v[0m
+2026-12-08T10:38:12.0652235Z shell: /usr/bin/bash -e {0}
+2026-12-08T10:38:12.0653739Z env:
+2026-12-08T10:38:12.0655217Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-08T10:38:12.0657530Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-08T10:38:12.0660067Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-08T10:38:12.0662025Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-08T10:38:12.0664211Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-08T10:38:12.0666329Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-08T10:38:12.0668951Z ##[endgroup]
+2026-12-08T10:38:12.3440218Z test_allowlist (test_attackguard.Detection.test_allowlist) ... ok
+2026-12-08T10:38:12.3443090Z test_below_threshold_quiet (test_attackguard.Detection.test_below_threshold_quiet) ... ok
+2026-12-08T10:38:12.3445877Z test_bruteforce_then_success (test_attackguard.Detection.test_bruteforce_then_success) ... ok
+2026-12-08T10:38:12.3448291Z test_portscan (test_attackguard.Detection.test_portscan) ... ok
+2026-12-08T10:38:12.3451746Z test_web (test_attackguard.Detection.test_web) ... ok
+2026-12-08T10:38:12.3539793Z test_change_detected (test_attackguard.Integrity.test_change_detected) ... /home/runner/work/AttackGuard/AttackGuard/tests/test_attackguard.py:106: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpzugrgh97/f.conf' mode='w' encoding='UTF-8'>
+2026-12-08T10:38:12.3545820Z   open(p, "w").write("a")
+2026-12-08T10:38:12.3548107Z ResourceWarning: Enable tracemalloc to get the object allocation traceback
+2026-12-08T10:38:12.3646805Z /home/runner/work/AttackGuard/AttackGuard/tests/test_attackguard.py:110: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpzugrgh97/f.conf' mode='w' encoding='UTF-8'>
+2026-12-08T10:38:12.3652178Z   open(p, "w").write("b")
+2026-12-08T10:38:12.3654357Z ResourceWarning: Enable tracemalloc to get the object allocation traceback
+2026-12-08T10:38:12.3656893Z ok
+2026-12-08T10:38:12.3664687Z test_firewalls (test_attackguard.Parsers.test_firewalls) ... ok
+2026-12-08T10:38:12.3666822Z test_ssh (test_attackguard.Parsers.test_ssh) ... ok
+2026-12-08T10:38:12.3729769Z test_web (test_attackguard.Parsers.test_web) ... <frozen importlib._bootstrap>:488: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fee457dcd60>
+2026-12-08T10:38:12.3732855Z ResourceWarning: Enable tracemalloc to get the object allocation traceback
+2026-12-08T10:38:12.3774910Z ok
+2026-12-08T10:38:12.3778775Z test_windows_xml (test_attackguard.Parsers.test_windows_xml) ... ok
+2026-12-08T10:38:12.3781010Z test_year_rollover (test_attackguard.Parsers.test_year_rollover) ... ok
+2026-12-08T10:38:12.3782830Z test_commands_each_os (test_attackguard.Protect.test_commands_each_os) ... ok
+2026-12-08T10:38:12.3837387Z test_never_blocks_private_or_allowlisted (test_attackguard.Protect.test_never_blocks_private_or_allowlisted) ... ok
+2026-12-08T10:38:12.9269713Z test_token_required (test_harden.DashboardLogin.test_token_required) ... /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed <socket.socket fd=5, family=2, type=1, proto=0, laddr=('127.0.0.1', 41575)>
+2026-12-08T10:38:12.9274335Z   if method() is not None:
+2026-12-08T10:38:12.9275988Z ResourceWarning: Enable tracemalloc to get the object allocation traceback
+2026-12-08T10:38:12.9278109Z ok
+2026-12-08T10:38:12.9280732Z test_file_change_is_undone (test_harden.FixJournal.test_file_change_is_undone) ... ok
+2026-12-08T10:38:12.9282997Z test_levels (test_harden.Maturity.test_levels) ... ok
+2026-12-08T10:38:12.9285941Z test_linux_eol_and_sysctl (test_harden.OtherPlatforms.test_linux_eol_and_sysctl) ... ok
+2026-12-08T10:38:12.9291519Z test_macos (test_harden.OtherPlatforms.test_macos) ... ok
+2026-12-08T10:38:12.9313539Z test_asr_rules (test_harden.WindowsChecks.test_asr_rules) ... ok
+2026-12-08T10:38:12.9328439Z test_enterprise_24h2_still_supported (test_harden.WindowsChecks.test_enterprise_24h2_still_supported) ... ok
+2026-12-08T10:38:12.9336349Z test_eol_windows_detected (test_harden.WindowsChecks.test_eol_windows_detected) ... ok
+2026-12-08T10:38:12.9784181Z test_fix_ids_exist (test_harden.WindowsChecks.test_fix_ids_exist) ... /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/dataclasses.py:1372: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fee457dd210>
+2026-12-08T10:38:12.9789163Z   return tuple(f for f in fields.values() if f._field_type is _FIELD)
+2026-12-08T10:38:12.9791646Z ResourceWarning: Enable tracemalloc to get the object allocation traceback
+2026-12-08T10:38:12.9795315Z /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/dataclasses.py:1372: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fee457dec50>
+2026-12-08T10:38:12.9799125Z   return tuple(f for f in fields.values() if f._field_type is _FIELD)
+2026-12-08T10:38:12.9801420Z ResourceWarning: Enable tracemalloc to get the object allocation traceback
+2026-12-08T10:38:12.9803528Z ok
+2026-12-08T10:38:12.9805955Z test_macros_fail_without_policy_and_pass_with (test_harden.WindowsChecks.test_macros_fail_without_policy_and_pass_with) ... ok
+2026-12-08T10:38:12.9816396Z test_patch_age (test_harden.WindowsChecks.test_patch_age) ... ok
+2026-12-08T10:38:12.9827339Z test_reports_render (test_harden.WindowsChecks.test_reports_render) ... ok
+2026-12-08T10:38:12.9835439Z test_stale_account_and_password_policy (test_harden.WindowsChecks.test_stale_account_and_password_policy) ... ok
+2026-12-08T10:38:12.9837479Z 
+2026-12-08T10:38:12.9838278Z ----------------------------------------------------------------------
+2026-12-08T10:38:12.9840213Z Ran 26 tests in 0.640s
+2026-12-08T10:38:12.9840920Z 
+2026-12-08T10:38:12.9841358Z OK
+2026-12-08T10:38:12.9842754Z AttackGuard dashboard: http://127.0.0.1:0/
+2026-12-08T10:38:13.0193199Z Post job cleanup.
+2026-12-08T10:38:13.1445111Z (node:2342) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T10:38:13.1447713Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T10:38:13.1842723Z Post job cleanup.
+2026-12-08T10:38:13.2821792Z [command]/usr/bin/git version
+2026-12-08T10:38:13.2869874Z git version 2.56.1
+2026-12-08T10:38:13.2942412Z Temporarily overriding HOME='/home/runner/work/_temp/63941992-9544-49e8-879d-4219aab5298e' before making global git config changes
+2026-12-08T10:38:13.2947514Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T10:38:13.2951833Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AttackGuard/AttackGuard
+2026-12-08T10:38:13.2970864Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T10:38:13.3010832Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T10:38:13.3317976Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T10:38:13.3364345Z http.https://github.com/.extraheader
+2026-12-08T10:38:13.3373764Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-08T10:38:13.3416163Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T10:38:13.3671836Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-08T10:38:13.3712612Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-08T10:38:13.4139486Z Cleaning up orphan processes
+2026-12-08T10:38:13.4589606Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

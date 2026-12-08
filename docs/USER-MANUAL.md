@@ -279,6 +279,8 @@ Hardening fixes stay in place, because they protect you. Run `attackguard harden
 | Port 8088 already used | Change `dashboard.port` in the settings file and restart the service. |
 | A legitimate address was blocked | `attackguard unblock <ip>`, then add it to `allowlist`. |
 | Too many alerts for one IP | Alerts for the same attacker and rule are grouped for 15 minutes (`alert_cooldown_seconds`). |
+| `attackguard harden` says "collecting Windows settings took longer than 5 minutes" | Something on this PC answered too slowly (often a backup or security tool). Run it again. To see which part is slow, open PowerShell as Administrator and run `$env:ATTACKGUARD_TRACE=1; attackguard harden`: each section prints the time it started. Send that output to support. |
+| Check a Windows PC without installing AttackGuard on it | On that PC, as Administrator: `powershell -ExecutionPolicy Bypass -File windows_collect.ps1 > facts.json` (the script is `C:\Program Files\AttackGuard\_internal\attackguard\harden\windows_collect.ps1` on a PC with AttackGuard). Copy `facts.json` to a computer with AttackGuard and run `attackguard harden --facts facts.json --platform windows --html report.html`. |
 
 ## 12. Privacy and security
 
