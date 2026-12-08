@@ -193,11 +193,27 @@ $f.net_accounts = $acc
 
 # ---------- Backups
 Step 'Backups'
+# Runs a program with no console input and a time limit; returns its output, or $null if it was too slow.
+function RunLimited($exe, $arguments, $seconds) {
+  try {
+    $psi = New-Object System.Diagnostics.ProcessStartInfo $exe, $arguments
+    $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true
+    $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true; $psi.RedirectStandardInput = $true
+    $p = [System.Diagnostics.Process]::Start($psi)
+    $p.StandardInput.Close()
+    $out = $p.StandardOutput.ReadToEndAsync(); $null = $p.StandardError.ReadToEndAsync()
+    if (-not $p.WaitForExit($seconds * 1000)) { try { $p.Kill() } catch {}; return $null }
+    return $out.Result
+  } catch { return $null }
+}
 $f.backup = [ordered]@{
-  wbadmin_last = $null; shadow_copies = @(Get-CimInstance Win32_ShadowCopy).Count
+  wbadmin_last = $null; shadow_copies = @(Get-CimInstance Win32_ShadowCopy -OperationTimeoutSec 60).Count
   file_history = (Get-Service fhsvc).Status.ToString() }
-$wb = wbadmin get versions 2>$null | Select-String 'Backup time:' | Select-Object -Last 1
-if ($wb) { $f.backup.wbadmin_last = ($wb.ToString() -replace '.*Backup time:\s*', '') }
+# wbadmin can wait forever on machines without Windows Server Backup configured, so it gets 60 seconds.
+if (Get-Service wbengine) {
+  $wb = (RunLimited "$env:windir\System32\wbadmin.exe" 'get versions' 60) -split "`r?`n" | Select-String 'Backup time:' | Select-Object -Last 1
+  if ($wb) { $f.backup.wbadmin_last = ($wb.ToString() -replace '.*Backup time:\s*', '') }
+}
 $f.backup_agents = @($apps | Where-Object { $_.name -match 'Veeam|Acronis|Backup Exec|Commvault|Datto|Carbonite|Backblaze|Rubrik|Cohesity|Arcserve|MSP360|CloudBerry|Druva|Nakivo|Altaro|Macrium' } | ForEach-Object { $_.name })
 
 Step 'done'
