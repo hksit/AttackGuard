@@ -285,7 +285,7 @@ AttackGuard adds to antivirus/EDR, patching, MFA and backups. It does not replac
 
 ---
 
-## 13. AttackGuard Pro (paid edition)
+## 14. AttackGuard Pro (paid edition)
 
 AttackGuard comes in two editions that work together:
 
@@ -303,7 +303,7 @@ can see it working before paying. Full details: [PRO-AGENT.md](PRO-AGENT.md).
 
 ![Pro agent stops a ransomware simulation](images/30-pro-ransomware-stopped.png)
 
-### 13.1 Upgrade a machine from Standard to Pro
+### 14.1 Upgrade a machine from Standard to Pro
 
 1. Keep AttackGuard Standard installed and connected to your console (section on the console: `attackguard agent enroll`).
 2. Copy the Pro agent for that OS to the machine (`attackguard-pro` / `attackguard-pro.exe`) and the licence file you received (`licence.json`).
@@ -321,7 +321,7 @@ can see it working before paying. Full details: [PRO-AGENT.md](PRO-AGENT.md).
 5. Check it: `attackguard-pro status` shows `"tier": "pro"`, the sensors in use and the console connection.
    In the console the machine's **Edition** column now says **Standard + Pro**.
 
-### 13.2 Prove it works (safe ransomware test)
+### 14.2 Prove it works (safe ransomware test)
 
 Run this on the machine, as Administrator/root, into a folder the agent protects (by default every user's
 folders: `C:\Users`, `/Users`, `/home`):
@@ -338,7 +338,7 @@ them. It only touches the files it created, and deletes them afterwards. Expecte
 `PASS: the agent stopped the encryptor after 6 of 60 files.` and a critical alert "Ransomware behaviour stopped"
 in `attackguard-pro alerts` and in the console. Without a licence you see `NOT STOPPED` and the alert says "detected".
 
-### 13.3 Everyday commands
+### 14.3 Everyday commands
 
 | Task | Command |
 |---|---|
@@ -354,7 +354,7 @@ in `attackguard-pro alerts` and in the console. Without a licence you see `NOT S
 
 `config.json` is in `C:\ProgramData\AttackGuardPro`, `/var/lib/attackguard-pro` or `/Library/Application Support/AttackGuardPro`.
 
-### 13.4 What happens on an alert
+### 14.4 What happens on an alert
 
 | Alert | What it means | What the agent did (with licence) | What you do |
 |---|---|---|---|
@@ -364,7 +364,7 @@ in `attackguard-pro alerts` and in the console. Without a licence you see `NOT S
 | ... connected to a known-bad address | A program connected to an address on the console's threat list | Alert only | Find out what the program is; isolate if unknown. |
 | AttackGuard Pro binary was modified | The agent file does not match the signed release | Alert only | Reinstall from the official download. |
 
-### 13.5 Limits you should know
+### 14.5 Limits you should know
 
 - Pro stops ransomware **after** it has encrypted a handful of files (8 to 14 of 60 in tests on Windows and Linux, about 20 on macOS); keep backups.
 - An administrator or root user with enough effort can still disable any agent that has no kernel driver,
