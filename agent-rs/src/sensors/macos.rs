@@ -194,7 +194,9 @@ pub fn fs_usage_attributor(cfg: &Config) -> Option<(super::poll::Attributor, Str
                     else {
                         continue;
                     };
-                    if pid == me {
+                    // the number is a thread id, so our own writes (status, journal) are found by thread; they
+                    // must never be used to attribute someone else's change in the same folder
+                    if pid == me || (pname.starts_with("attackguard-pro") && owns_thread(me, pid as u64)) {
                         continue;
                     }
                     let now = Instant::now();
@@ -256,7 +258,7 @@ pub fn fs_usage_attributor(cfg: &Config) -> Option<(super::poll::Attributor, Str
                 p.parent()
                     .and_then(|d| dirs.lock().unwrap().get(d).filter(|e| fresh(e)).cloned())
             })?;
-        resolve_pid(hit.0, &hit.1)
+        resolve_pid(hit.0, &hit.1).filter(|pid| *pid != me)
     });
     Some((attr, "files: fs_usage write tracing for exact process attribution (no Endpoint Security entitlement)".into()))
 }
