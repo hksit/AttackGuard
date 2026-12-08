@@ -1,10 +1,14 @@
-# Builds all installers. Run manually (Actions > release > Run workflow) or push a tag like v0.1.0.
+# Builds and install-tests all installers on every push to main (download them from the run's "Artifacts").
+# To publish: GitHub > Releases > "Draft a new release" > tag e.g. v0.2.0 > Publish. The installers are then
+# built again and attached to that release automatically.
 # Signing secrets (optional until you have certificates): see packaging/RELEASE-CHECKLIST.md
 name: release
 on:
   workflow_dispatch:
   push:
-    tags: ["v*"]
+    branches: [main]
+  release:
+    types: [published]
 
 permissions:
   contents: write
@@ -130,7 +134,7 @@ jobs:
         with: { name: windows, path: "dist/*-setup.exe" }
 
   publish:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'release'
     needs: [linux, linux-deb-test, macos, windows]
     runs-on: ubuntu-latest
     steps:
@@ -138,4 +142,4 @@ jobs:
         with: { path: out, merge-multiple: true }
       - run: cd out && sha256sum * > SHA256SUMS.txt
       - uses: softprops/action-gh-release@v2
-        with: { draft: true, files: "out/*" }
+        with: { tag_name: "${{ github.event.release.tag_name }}", files: "out/*" }
