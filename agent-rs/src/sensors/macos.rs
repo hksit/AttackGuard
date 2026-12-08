@@ -101,6 +101,7 @@ pub fn fs_usage_attributor(cfg: &Config) -> Option<(super::poll::Attributor, Str
         .spawn()
         .ok()?;
     let out = child.stdout.take()?;
+    FS_USAGE_PID.store(child.id(), std::sync::atomic::Ordering::SeqCst);
     type Seen = HashMap<PathBuf, (u32, String, Instant)>;
     let files: Arc<Mutex<Seen>> = Default::default();
     let dirs: Arc<Mutex<Seen>> = Default::default();
@@ -196,4 +197,15 @@ fn owns_thread(pid: u32, tid: u64) -> bool {
         libc::proc_pidinfo(pid as i32, PROC_PIDLISTTHREADIDS, 0, buf.as_mut_ptr() as *mut libc::c_void, (buf.len() * 8) as i32)
     };
     n > 0 && buf[..(n as usize / 8).min(buf.len())].contains(&tid)
+}
+
+static FS_USAGE_PID: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+
+/// Stop the fs_usage tracer (only one kernel trace may run at a time, so a leftover one would block the
+/// next agent start).
+pub fn stop() {
+    let pid = FS_USAGE_PID.swap(0, std::sync::atomic::Ordering::SeqCst);
+    if pid != 0 {
+        unsafe { libc::kill(pid as i32, libc::SIGTERM) };
+    }
 }

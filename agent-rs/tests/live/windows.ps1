@@ -12,6 +12,7 @@ $script:Fail = 0
 function Step($t) { Write-Host ""; Write-Host "=== $t" }
 function Check($name, $ok) { if ($ok) { Write-Host "PASS: $name" } else { Write-Host "FAIL: $name"; $script:Fail = 1 } }
 $Exe = Join-Path $Bin "attackguard-pro.exe"
+$env:ATTACKGUARD_PRO_DEBUG = "1"   # prints ETW events for the agent's own settings files only
 function Start-Agent($secs, $tag) {
   $log = "$env:ATTACKGUARD_PRO_DATA\agent-$tag.log"
   $p = Start-Process -FilePath $Exe -ArgumentList "run","--protect",$Prot,"--seconds",$secs -RedirectStandardError $log -RedirectStandardOutput "$log.out" -PassThru -WindowStyle Hidden
@@ -67,7 +68,7 @@ Check "decoy writer killed" (Run-Victim "Add-Content -LiteralPath '$($decoy.Full
 Step "2d. Pro: tampering with the agent's settings is stopped"
 Check "tampering process killed" (Run-Victim "Set-Content -LiteralPath '$env:ATTACKGUARD_PRO_DATA\config.json' '{}'; Start-Sleep 30")
 Start-Sleep 2; Stop-Agent $a
-Get-Content "$env:ATTACKGUARD_PRO_DATA\agent-pro.log" | Select-String "ALERT"
+Get-Content "$env:ATTACKGUARD_PRO_DATA\agent-pro.log" | Select-String "ALERT|\[etw\]"
 
 Step "3. encrypted journal"
 & $Exe alerts -n 10

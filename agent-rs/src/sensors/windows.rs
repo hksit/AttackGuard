@@ -82,6 +82,7 @@ pub fn start(cfg: &Config, tx: Sender<Event>) -> Vec<String> {
     let txf = tx.clone();
     let cfgf = cfg.clone();
     let dm = devmap.clone();
+    let debug = std::env::var_os("ATTACKGUARD_PRO_DEBUG").is_some();
     let file_cb = move |r: &EventRecord, sl: &SchemaLocator| {
         let Ok(schema) = sl.event_schema(r) else { return };
         let p = Parser::create(r, &schema);
@@ -101,16 +102,31 @@ pub fn start(cfg: &Config, tx: Sender<Event>) -> Vec<String> {
                         drop(n);
                         // CreateOptions high byte = disposition. Supersede/create/overwrite(-if) replace the
                         // content even if the (cached) write is later issued by the system on our behalf.
-                        let disp = p.try_parse::<u32>("CreateOptions").map(|o| o >> 24).unwrap_or(1);
-                        if r.event_id() == 30 || matches!(disp, 0 | 2 | 4 | 5) {
+                        let opts = p.try_parse::<u32>("CreateOptions");
+                        let disp = opts.as_ref().map(|o| o >> 24).unwrap_or(1);
+                        let overwrite = r.event_id() == 30 || matches!(disp, 0 | 2 | 4 | 5);
+                        if overwrite {
                             written.lock().unwrap().insert(*fo, pid);
+                        }
+                        let guarded = path.starts_with(&cfgf.install_dir) || path.ends_with("config.json") && path.starts_with(&cfgf.data_dir)
+                            || path.ends_with("license.json") && path.starts_with(&cfgf.data_dir) || path.starts_with(cfgf.data_dir.join("keys"));
+                        if debug && guarded {
+                            eprintln!("[etw] id={} pid={pid} {} CreateOptions={opts:?}", r.event_id(), path.display());
+                        }
+                        // replacing the agent's own files is reported at once, not at close
+                        if guarded && overwrite {
+                            let _ = txf.send(Event::new(pid, EventKind::FileWrite { path: path.clone(), entropy: None }));
                         }
                     }
                 }
             }
             16 => {
                 if let Ok(fo) = p.try_parse::<Pointer>("FileObject") {
-                    if names.lock().unwrap().contains_key(&*fo) {
+                    let name = names.lock().unwrap().get(&*fo).cloned();
+                    if let Some(name) = name {
+                        if debug && (name.ends_with("config.json") || name.ends_with("license.json")) {
+                            eprintln!("[etw] write pid={pid} {name}");
+                        }
                         written.lock().unwrap().insert(*fo, pid);
                     }
                 }

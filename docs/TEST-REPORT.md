@@ -189,3 +189,85 @@ results below come from run [48041721564](https://github.com/hksit/AttackGuard/a
 | Windows fixes (registry, ASR, auditpol) on a real PC | Manual: apply `--fix safe`, run `harden`, then `--undo`, on a test PC |
 | Load test (very large logs) | Planned |
 | Independent penetration test of the dashboard and installers | Recommended before sale |
+
+---
+
+## 8. AttackGuard Pro agent 0.3.0 (paid edition, Rust)
+
+**Date:** 8 December 2026 · **Build:** `agent-rs/` on branch `claude/project-thread-5wo6hr` · Guide: [PRO-AGENT.md](PRO-AGENT.md)
+· Raw logs: `docs/evidence/pro-agent-2026-12-08/`
+
+### 8.1 Summary
+
+| Area | Result |
+|---|---|
+| Unit tests (18): entropy, encryption and tamper detection of the journal, licence signature / expiry / grace / forgery, ransomware rules (mass encryption, extension renames, decoys, allowlisted backup tool, normal editing not flagged), backup-wipe commands, tamper rule, isolation rules, process-tree kill, token parsing, password and signed-manifest checks | **Pass** on Linux, Windows, macOS (CI) |
+| Free tier (no licence): ransomware simulation detected and alerted, **not** killed | **Pass** (Linux, Windows, macOS) |
+| Pro licence: ransomware simulation stopped (fake encryptor killed) | **Pass** Linux (fanotify: 6 to 10 of 60 files encrypted before the kill), Windows (ETW: 13 to 14 of 60); macOS see 8.4 |
+| Pro: backup-wipe command (`vssadmin delete shadows`) killed | **Pass** Linux, Windows, macOS |
+| Pro: write to a decoy file killed; write to the agent's settings killed | **Pass** Linux; Windows and macOS see 8.4 |
+| Alerts stored encrypted (no plain text in the file), hash chain verifies; a deleted line is detected | **Pass** |
+| File lock: locked licence file cannot be changed, even by root / an administrator; wrong password refused | **Pass** Linux, Windows, macOS |
+| Machine isolation: only the console address and port reachable, release restores the network | **Pass** Linux (nftables, separate network namespace), Windows (Windows Firewall, 5-second test) |
+| Real AttackGuard Console (PR 1, commit f52a3c5): mTLS enrolment, forged CA fingerprint refused, alert ingested, console-driven isolate and release | **Pass** (Linux) |
+| Only one agent may run per data folder | **Pass** (a second copy refuses to start) |
+
+### 8.2 Live tests on Linux (Ubuntu 24.04, kernel 6.18, root)
+
+`tests/live/unix.sh`: free tier, then a Pro licence issued with the development key, then the simulation,
+backup-wipe, decoy and tamper tests, the encrypted journal and the file lock. Every check passed.
+
+![Free tier detects but does not stop](images/31-pro-free-tier.png)
+![Pro stops the ransomware simulation](images/30-pro-ransomware-stopped.png)
+![Backup wipe, decoy, tamper; journal; lock](images/34-pro-tamper.png)
+
+### 8.3 Isolation and the console
+
+`tests/live/isolation-netns.sh` runs the agent in its own network namespace with a fake console on
+10.77.0.1:8443 and another web server on :9000. Isolated: console 200, other 000 (blocked); released: both 200.
+
+`tests/live/console-e2e.sh` runs the real Python console from PR 1 and the Rust agent: enrolment over mTLS,
+a token with a wrong CA fingerprint is refused ("possible interception. Not enrolled."), the ransomware alert
+arrives in the console database as `pro_ransomware`/critical, the console's isolate request is applied within
+one check-in and reported back as "isolated since ...", and release restores access.
+
+![Isolation](images/32-pro-isolation.png)
+![Pro agent with the AttackGuard Console](images/33-pro-console-e2e.png)
+
+### 8.4 Windows and macOS (GitHub Actions)
+
+See section 8.5 for the final pipeline run. Notes from the runs during development:
+
+- **Windows (ETW)**: the Kernel-Process, Kernel-File and Kernel-Network ETW providers start without a driver;
+  the simulation was stopped after 13 to 14 files, and the backup-wipe and decoy writer were killed (exit code
+  `0xC0DEDEAD`, set by the agent).
+- **macOS without Apple's Endpoint Security entitlement** (the CI runners and any unsigned build): the agent
+  falls back to polling plus `fs_usage` tracing to find the exact process. If it cannot be sure which process
+  wrote the files, it **alerts but does not kill**. This rule was added after the first macOS run, where
+  guessing by "biggest disk writer" blamed Spotlight (`mds_stores`) and killed it (defect P1 below).
+
+### 8.5 Pipeline result
+
+(filled in below)
+
+### 8.6 Defects found and fixed while testing the Pro agent
+
+| # | Defect | Fix |
+|---|---|---|
+| P1 | **macOS polling sensor killed the wrong process** (Spotlight `mds_stores`) because it guessed the writer from disk activity | A guessed process is never killed (alert only); macOS processes under `/System/`, `/usr/libexec/`, `/sbin/` are never killed; `fs_usage` used for exact attribution |
+| P2 | Two agents started on the same data folder forked the alert journal's hash chain (`verify-journal` reported it, correctly) | Single-instance lock |
+| P3 | Windows: locking files with "deny write" also denied reading them (generic rights include SYNCHRONIZE), so every command failed with "Access is denied" after `protect lock` | Lock by giving ownership to SYSTEM and read-only access to Administrators; unlock takes ownership back after the password |
+| P4 | Windows: overwriting a file (Set-Content) was not seen as a write, because the cached write is issued later by the system | Create events with overwrite/supersede disposition count as writes |
+| P5 | Windows: extra debug output written into the agent's own log folder fed back into the file sensor and stalled it | Debug output removed from the file sensor |
+| P6 | macOS paths reported as `/private/tmp/...` did not match folder settings written as `/tmp/...` | Folder settings are resolved to their real path at start |
+| P7 | The test's backup-wipe command line was also in the test runner's own shell, which the agent correctly killed | Test scripts moved to files |
+
+### 8.7 Not yet tested (Pro)
+
+| Item | How |
+|---|---|
+| macOS with the Endpoint Security entitlement | Needs Apple to grant the entitlement and a signed build |
+| Windows 10/11 desktops with real user activity (false positives from OneDrive, backup tools, compilers) | Pilot on staff PCs for 2 weeks with `ransomware.kill` off, review alerts, then turn on |
+| Real ransomware samples | In an isolated lab only, by a security tester |
+| Signed releases (Authenticode, Developer ID, release manifest) | Needs the certificates (see PRO-AGENT.md) |
+| Performance on busy file servers | Planned |

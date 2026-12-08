@@ -190,6 +190,8 @@ pub fn run(mut cfg: Config, opts: Options) -> Result<(), String> {
     write_status(&shared, &counts);
     #[cfg(windows)]
     crate::sensors::windows::stop();
+    #[cfg(target_os = "macos")]
+    crate::sensors::macos::stop();
     Ok(())
 }
 
