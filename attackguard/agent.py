@@ -213,8 +213,8 @@ class Agent:
                 st = "skipped: shared blocking is off on this machine"
             elif not resp.safe_to_block(ip):
                 st = "skipped: allowlisted or private"
-            elif ip in local:
-                st = "already blocked"
+            elif ip in local and (local[ip]["applied"] or mode != "auto"):
+                st = "already blocked"   # a block that was only suggested locally is still applied below
             else:
                 cmds = block_commands(ip, backend)
                 applied = False

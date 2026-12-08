@@ -70,6 +70,30 @@ class Pure(unittest.TestCase):
         self.assertIn("msg=a\\=b", line)
 
 
+class SharedBlocks(unittest.TestCase):
+    def test_suggested_local_block_is_applied_in_auto_mode(self):
+        """Regression: an IP that was only *suggested* locally must still be blocked when the console says so."""
+        import subprocess
+        from unittest import mock
+        from attackguard.agent import Agent
+        d = tempfile.mkdtemp()
+        cfg = default_config("linux")
+        cfg.update(data_dir=d, database=os.path.join(d, "a.db"))
+        cfg["response"].update(firewall="iptables", blocklist_file=os.path.join(d, "bl.txt"))
+        cfg["console"] = {"apply_shared_blocks": "auto"}
+        st = Store(cfg["database"])
+        st.add_block(ATTACKER, "t", "local alert", False)          # suggested only
+        ag = Agent(cfg, st)
+        with mock.patch.object(subprocess, "run") as run:
+            ag.apply_blocks([{"ip": ATTACKER, "reason": "x"}])
+            self.assertEqual(run.call_args[0][0], ["iptables", "-I", "INPUT", "-s", ATTACKER, "-j", "DROP"])
+        self.assertTrue(st.blocked()[ATTACKER]["applied"])
+        with mock.patch.object(subprocess, "run") as run:        # console unblock removes it again
+            ag.apply_blocks([])
+            self.assertEqual(run.call_args[0][0], ["iptables", "-D", "INPUT", "-s", ATTACKER, "-j", "DROP"])
+        self.assertNotIn(ATTACKER, st.blocked())
+
+
 @unittest.skipUnless(HAVE_CRYPTO, "needs the cryptography package")
 class EndToEnd(unittest.TestCase):
     @classmethod
