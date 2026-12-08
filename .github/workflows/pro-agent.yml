@@ -117,8 +117,10 @@ jobs:
         shell: bash
         run: |
           if [ "$RUNNER_OS" = Windows ]; then
-            ../dist/attackguard-pro.exe install && sleep 5 && sc.exe query AttackGuardPro && sc.exe stop AttackGuardPro; echo "stop by admin exit=$? (expected refused)"
-            ../dist/attackguard-pro.exe uninstall --purge && (sc.exe query AttackGuardPro && exit 1 || echo "service removed")
+            ../dist/attackguard-pro.exe install && sleep 5 && sc.exe query AttackGuardPro
+            if sc.exe stop AttackGuardPro; then echo "FAIL: an administrator could stop the service"; exit 1; else echo "PASS: an administrator cannot stop the service (only SYSTEM / the uninstaller)"; fi
+            ../dist/attackguard-pro.exe uninstall --purge
+            if sc.exe query AttackGuardPro; then echo "FAIL: service still there"; exit 1; else echo "PASS: service removed"; fi
           else
             sudo ../dist/attackguard-pro install && sleep 5
             if [ "$RUNNER_OS" = Linux ]; then systemctl status attackguard-pro --no-pager | head -5; else sudo launchctl print system/com.attackguard.pro | head -8; fi

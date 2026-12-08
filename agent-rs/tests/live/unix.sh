@@ -63,6 +63,7 @@ wait $P 2>/dev/null; RC=$?
 check "tampering process killed" "[ $RC -eq 137 ] || [ $RC -eq 9 ]"
 sleep 2; stop_agent
 grep ALERT "$ATTACKGUARD_PRO_DATA/agent-pro.log"
+echo "-- agent messages other than alerts:"; grep -v ALERT "$ATTACKGUARD_PRO_DATA/agent-pro.log" | grep -v "^\[fs_usage raw\]" | head -15
 
 step "3. encrypted journal"
 "$BIN/attackguard-pro" alerts -n 10

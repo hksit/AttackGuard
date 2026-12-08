@@ -94,24 +94,32 @@ pub fn fs_usage_attributor(cfg: &Config) -> Option<(super::poll::Attributor, Str
     use std::io::BufRead;
     use std::sync::Arc;
     use std::time::{Duration, Instant};
-    let mut child = std::process::Command::new("/usr/bin/fs_usage")
-        .args(["-w", "-f", "filesys"])
-        .stdout(std::process::Stdio::piped())
-        .stderr(std::process::Stdio::inherit())
-        .spawn()
-        .ok()?;
-    let out = child.stdout.take()?;
-    FS_USAGE_PID.store(child.id(), std::sync::atomic::Ordering::SeqCst);
+    if !std::path::Path::new("/usr/bin/fs_usage").exists() {
+        return None;
+    }
     type Seen = HashMap<PathBuf, (u32, String, Instant)>;
     let files: Arc<Mutex<Seen>> = Default::default();
     let dirs: Arc<Mutex<Seen>> = Default::default();
     let (f2, d2) = (files.clone(), dirs.clone());
     let roots: Vec<PathBuf> = cfg.protected_paths.iter().chain([&cfg.install_dir, &cfg.data_dir]).cloned().collect();
     let me = std::process::id();
-    std::thread::Builder::new().name("fs_usage".into()).spawn(move || {
-        let _child = child; // keep it alive
-        let mut printed = 0;
-        let mut raw = 0;
+    std::thread::Builder::new().name("fs_usage".into()).spawn(move || loop {
+      // (re)start the tracer; only one kernel trace may run at a time, so if another one is still active
+      // (for example a previous agent that was killed), keep retrying
+      let spawned = std::process::Command::new("/usr/bin/fs_usage")
+        .args(["-w", "-f", "filesys"])
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::inherit())
+        .spawn();
+      let Ok(mut child) = spawned else {
+        std::thread::sleep(Duration::from_secs(2));
+        continue;
+      };
+      FS_USAGE_PID.store(child.id(), std::sync::atomic::Ordering::SeqCst);
+      let out = child.stdout.take().unwrap();
+      let mut printed = 0;
+      let mut raw = 0;
+      {
         for line in std::io::BufReader::new(out).lines().map_while(Result::ok) {
             if raw < 5 && std::env::var_os("ATTACKGUARD_PRO_DEBUG").is_some() {
                 eprintln!("[fs_usage raw] {line}");
@@ -160,6 +168,14 @@ pub fn fs_usage_attributor(cfg: &Config) -> Option<(super::poll::Attributor, Str
                 f.retain(|_, (_, _, t)| now.duration_since(*t) < Duration::from_secs(30));
             }
         }
+      }
+      let _ = child.kill();
+      let _ = child.wait();
+      if STOPPING.load(std::sync::atomic::Ordering::SeqCst) {
+        return;
+      }
+      eprintln!("[attackguard-pro] fs_usage ended; restarting it");
+      std::thread::sleep(Duration::from_secs(1));
     }).ok()?;
     let attr: super::poll::Attributor = Arc::new(move |p: &std::path::Path| {
         let fresh = |e: &(u32, String, Instant)| Instant::now().duration_since(e.2) < Duration::from_secs(30);
@@ -200,11 +216,13 @@ fn owns_thread(pid: u32, tid: u64) -> bool {
 }
 
 static FS_USAGE_PID: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+static STOPPING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// Stop the fs_usage tracer (only one kernel trace may run at a time, so a leftover one would block the
 /// next agent start).
 pub fn stop() {
     let pid = FS_USAGE_PID.swap(0, std::sync::atomic::Ordering::SeqCst);
+    STOPPING.store(true, std::sync::atomic::Ordering::SeqCst);
     if pid != 0 {
         unsafe { libc::kill(pid as i32, libc::SIGTERM) };
     }
