@@ -127,7 +127,11 @@ pub fn start(cfg: &Config, tx: Sender<Event>) -> Vec<String> {
                         if debug && (name.ends_with("config.json") || name.ends_with("license.json")) {
                             eprintln!("[etw] write pid={pid} {name}");
                         }
-                        written.lock().unwrap().insert(*fo, pid);
+                        // the first user-mode writer owns the change; later writes by the system cache manager
+                        // (pid 4) or scanners must not take the blame
+                        if pid > 4 {
+                            written.lock().unwrap().entry(*fo).or_insert(pid);
+                        }
                     }
                 }
             }
