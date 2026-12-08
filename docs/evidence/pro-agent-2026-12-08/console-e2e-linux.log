@@ -1,27 +1,27 @@
-$ sudo tests/live/console-e2e.sh target/release ../ (console from PR 1, commit f52a3c5)
+$ sudo tests/live/console-e2e.sh target/release <AttackGuard checkout with the console, PR 1 commit f52a3c5>
 == console: init, token, serve
   names in certificate: 10.77.0.1, localhost, 127.0.0.1
-  CA fingerprint: 725b09ddd886f47b72dc6bc8ba9a8bcec7339ee1b3d790355fda4f52e1e948a7
+  CA fingerprint: 37be8aac66d21fce424515bd6cf383a21aedf272ad72611c6da2d82575b3a57b
 Next: attackguard console add-user <name>   then   attackguard console serve
 (check-in interval set to 10s for the test)
 == agent: licence + enrol
 Licence installed. Restart the service to apply it.
 Tier:      pro
-Enrolled as 5c30d6091fc84723be36f96fdaa6ba54 with https://10.77.0.1:18443. The service checks in every 10s.
+Enrolled as 488fc3cea61749569699e266f636a2ae with https://10.77.0.1:18443. The service checks in every 10s.
 == wrong CA fingerprint is refused
 error: the console's certificate does not match the token: possible interception. Not enrolled.
 == agent: run, ransomware simulation, check-in
-PASS: the agent stopped the encryptor after 9 of 40 files.
+PASS: the agent stopped the encryptor after 10 of 40 files.
 Checked in: sent 1 alert(s). Console wants isolation: Some(false).
 == console database: machine and alerts
-machine: {'id': '5c30d6091fc84723be36f96fdaa6ba54', 'hostname': 'pro-test-pc', 'os': 'linux', 'version': 'pro-0.3.0', 'isolation': 'none'}
+machine: {'id': '488fc3cea61749569699e266f636a2ae', 'hostname': 'pro-test-pc', 'os': 'linux', 'version': 'pro-0.3.0', 'isolation': 'none'}
 alert:   {'local_id': 1, 'severity': 'critical', 'rule': 'pro_ransomware', 'title': 'Ransomware behaviour stopped: attackguard-pro'}
-console: isolation requested for 5c30d6091fc84723be36f96fdaa6ba54
-isolation state: isolated since 2026-12-08T12:31:46+00:00
+console: isolation requested for 488fc3cea61749569699e266f636a2ae
+isolation state: isolated since 2026-12-08T13:18:01+00:00
 web :9000 from isolated agent -> 000 (000 = blocked)
 Checked in: sent 0 alert(s). Console wants isolation: Some(true).
-console sees: {'id': '5c30d6091fc84723be36f96fdaa6ba54', 'isolation': 'isolated since 2026-12-08T12:31:46+00:00', 'last_seen': '2026-12-08T12:31:50+00:00'}
-isolation state: released 2026-12-08T12:31:56+00:00
+console sees: {'id': '488fc3cea61749569699e266f636a2ae', 'isolation': 'isolated since 2026-12-08T13:18:01+00:00', 'last_seen': '2026-12-08T13:18:05+00:00'}
+isolation state: released 2026-12-08T13:18:11+00:00
 web :9000 after release -> 200
 == agent log
 [attackguard-pro] pro-0.3.0 starting. Tier: pro (valid until 2027-12-31)
@@ -30,6 +30,6 @@ web :9000 after release -> 200
 [attackguard-pro] sensor files+: fanotify renames/deletes (/srv/agtest [filesystem], /tmp/agp-console [filesystem])
 [attackguard-pro] sensor network: /proc/net/tcp{,6} every 2s with owning process
 [attackguard-pro] sensor processes: polling every 1s (fallback)
-[attackguard-pro] ALERT CRITICAL Ransomware behaviour stopped: attackguard-pro: target/release/attackguard-pro (pid 12133) wrote 12 files in 20s and 8 of 8 sampled look encrypted (entropy >= 7.2 bits/byte). Response: killed 1 process(es): attackguard-pro (12133).
-[attackguard-pro] console asked to isolate this machine: isolated since 2026-12-08T12:31:46+00:00
-[attackguard-pro] console released isolation: released 2026-12-08T12:31:56+00:00
+[attackguard-pro] ALERT CRITICAL Ransomware behaviour stopped: attackguard-pro: target/release/attackguard-pro (pid 19600) wrote 12 files in 20s and 9 of 9 sampled look encrypted (entropy >= 7.2 bits/byte). Response: killed 1 process(es): attackguard-pro (19600).
+[attackguard-pro] console asked to isolate this machine: isolated since 2026-12-08T13:18:01+00:00
+[attackguard-pro] console released isolation: released 2026-12-08T13:18:11+00:00

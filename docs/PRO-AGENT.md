@@ -33,11 +33,12 @@ it, but it kills nothing, isolates nothing and does not report to the console.
   CrowdStrike, SentinelOne or Microsoft Defender for Endpoint.
 - **Admin/root can defeat it.** Without a signed kernel driver (Windows ELAM/PPL) any user-mode agent can be
   stopped by a determined administrator. Tamper protection makes this slow, noisy and visible.
-- **Some files are lost before the kill.** Tests show 5 to 12 dummy files encrypted before the process is
-  stopped. Backups remain essential.
+- **Some files are lost before the kill.** In tests 8 to 14 of 60 dummy files were encrypted before the
+  process was stopped on Linux and Windows, and 21 to 24 on macOS without Apple's entitlement. Backups remain essential.
 - **macOS needs Apple's approval.** Endpoint Security requires the `com.apple.developer.endpoint-security.client`
-  entitlement, which Apple grants to the vendor's Developer ID team on request. Until then, macOS uses the polling
-  sensor (slower, files attributed to the process with the most disk writes).
+  entitlement, which Apple grants to the vendor's Developer ID team on request. Until then, macOS uses a
+  fallback: polling for changed files plus `fs_usage` (built into macOS) to name the exact process. It works
+  but is slower; if the process cannot be identified, the agent alerts without killing.
 - **Windows needs a code-signing certificate** so SmartScreen and admins trust the binary. Only the business can buy one.
 - **Linux eBPF**: the Linux sensor uses fanotify and the process connector (built into every kernel since
   5.1/2.6.15, no compile toolchain needed on the machine). They see the same file and process events the

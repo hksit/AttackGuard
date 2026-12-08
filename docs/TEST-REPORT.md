@@ -203,12 +203,13 @@ results below come from run [48041721564](https://github.com/hksit/AttackGuard/a
 |---|---|
 | Unit tests (18): entropy, encryption and tamper detection of the journal, licence signature / expiry / grace / forgery, ransomware rules (mass encryption, extension renames, decoys, allowlisted backup tool, normal editing not flagged), backup-wipe commands, tamper rule, isolation rules, process-tree kill, token parsing, password and signed-manifest checks | **Pass** on Linux, Windows, macOS (CI) |
 | Free tier (no licence): ransomware simulation detected and alerted, **not** killed | **Pass** (Linux, Windows, macOS) |
-| Pro licence: ransomware simulation stopped (fake encryptor killed) | **Pass** Linux (fanotify: 6 to 10 of 60 files encrypted before the kill), Windows (ETW: 13 to 14 of 60); macOS see 8.4 |
+| Pro licence: ransomware simulation stopped (fake encryptor killed) | **Pass** on all 5 builds. Dummy files encrypted before the kill, out of 60: Linux 8 to 10 (fanotify), Windows 12 to 14 (ETW), macOS 21 to 24 (fs_usage fallback, no Apple entitlement yet) |
 | Pro: backup-wipe command (`vssadmin delete shadows`) killed | **Pass** Linux, Windows, macOS |
-| Pro: write to a decoy file killed; write to the agent's settings killed | **Pass** Linux; Windows and macOS see 8.4 |
+| Pro: write to a decoy file killed; write to the agent's settings killed | **Pass** Linux, Windows, macOS |
+| Windows service: installed as LocalSystem, running; an administrator's `sc stop` is refused; uninstall removes it | **Pass** |
 | Alerts stored encrypted (no plain text in the file), hash chain verifies; a deleted line is detected | **Pass** |
 | File lock: locked licence file cannot be changed, even by root / an administrator; wrong password refused | **Pass** Linux, Windows, macOS |
-| Machine isolation: only the console address and port reachable, release restores the network | **Pass** Linux (nftables, separate network namespace), Windows (Windows Firewall, 5-second test) |
+| Machine isolation: only the console address and port reachable, release restores the network | **Pass** Linux (nftables, separate network namespace), Windows (Windows Firewall, 5-second test). macOS pf isolation not yet run (would cut the build machine off) |
 | Real AttackGuard Console (PR 1, commit f52a3c5): mTLS enrolment, forged CA fingerprint refused, alert ingested, console-driven isolate and release | **Pass** (Linux) |
 | Only one agent may run per data folder | **Pass** (a second copy refuses to start) |
 
@@ -236,19 +237,29 @@ one check-in and reported back as "isolated since ...", and release restores acc
 
 ### 8.4 Windows and macOS (GitHub Actions)
 
-See section 8.5 for the final pipeline run. Notes from the runs during development:
+Final pipeline run in section 8.5. Notes:
 
 - **Windows (ETW)**: the Kernel-Process, Kernel-File and Kernel-Network ETW providers start without a driver;
   the simulation was stopped after 13 to 14 files, and the backup-wipe and decoy writer were killed (exit code
   `0xC0DEDEAD`, set by the agent).
 - **macOS without Apple's Endpoint Security entitlement** (the CI runners and any unsigned build): the agent
-  falls back to polling plus `fs_usage` tracing to find the exact process. If it cannot be sure which process
-  wrote the files, it **alerts but does not kill**. This rule was added after the first macOS run, where
+  falls back to polling plus `fs_usage` tracing (built into macOS) to find the exact process, and that passed
+  every test, but it is slower: 21 to 24 of 60 dummy files were encrypted before the kill, against 8 to 14 on
+  Linux and Windows. If it cannot be sure which process wrote the files, it **alerts but does not kill**. This rule was added after the first macOS run, where
   guessing by "biggest disk writer" blamed Spotlight (`mds_stores`) and killed it (defect P1 below).
 
 ### 8.5 Pipeline result
 
-(filled in below)
+GitHub Actions run [48068335717](https://github.com/hksit/AttackGuard/actions/runs/48068335717) on commit
+f705170: **all 5 jobs passed** (Windows Server x86_64, macOS 15 Apple Silicon and Intel, Linux x86_64 and
+arm64 static builds). Each job ran the 18 unit tests, the hardened release build, the live protection test,
+and install/uninstall as a service; Linux also ran the isolation test. Signing steps report "NOT signed"
+because no certificates are configured yet. Full logs: `docs/evidence/pro-agent-2026-12-08/ci-run-48068335717/`.
+
+![All operating systems](images/35-pro-ci-all-os.png)
+
+Six earlier runs failed while the Windows and macOS sensors were being fixed; those failures are defects P1 and
+P3 to P6 below.
 
 ### 8.6 Defects found and fixed while testing the Pro agent
 
@@ -260,6 +271,8 @@ See section 8.5 for the final pipeline run. Notes from the runs during developme
 | P4 | Windows: overwriting a file (Set-Content) was not seen as a write, because the cached write is issued later by the system | Create events with overwrite/supersede disposition count as writes |
 | P5 | Windows: extra debug output written into the agent's own log folder fed back into the file sensor and stalled it | Debug output removed from the file sensor |
 | P6 | macOS paths reported as `/private/tmp/...` did not match folder settings written as `/tmp/...` | Folder settings are resolved to their real path at start |
+| P8 | Windows: a file change was sometimes blamed on the cache manager (System) or a scanner, which cannot be killed | The first user-mode writer owns the change |
+| P9 | macOS: after an agent restart the `fs_usage` tracer could not start because the old one was still running (only one trace at a time) | The tracer is stopped on exit and restarted until it runs |
 | P7 | The test's backup-wipe command line was also in the test runner's own shell, which the agent correctly killed | Test scripts moved to files |
 
 ### 8.7 Not yet tested (Pro)
