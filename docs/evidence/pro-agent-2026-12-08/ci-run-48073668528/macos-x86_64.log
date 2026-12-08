@@ -1,0 +1,813 @@
+﻿2026-12-08T13:45:46.4830740Z Current runner version: '2.338.2'
+2026-12-08T13:45:46.4882300Z ##[group]Runner Image Provisioner
+2026-12-08T13:45:46.4884810Z Hosted Compute Agent
+2026-12-08T13:45:46.4886240Z Version: 20260819.586
+2026-12-08T13:45:46.4887840Z Commit: 3cc4a88dfa507ef76119ad1bb3eccc6378bb2b76
+2026-12-08T13:45:46.4889630Z Build Date: 2026-08-18T23:20:18Z
+2026-12-08T13:45:46.4891220Z Worker ID: {fea54215-f834-4e23-b604-fd72fe8a8b21}
+2026-12-08T13:45:46.4892850Z Azure Region: westus
+2026-12-08T13:45:46.4894070Z ##[endgroup]
+2026-12-08T13:45:46.4898240Z ##[group]Operating System
+2026-12-08T13:45:46.4899590Z macOS
+2026-12-08T13:45:46.4900880Z 15.7.9
+2026-12-08T13:45:46.4902100Z 24G830
+2026-12-08T13:45:46.4903240Z ##[endgroup]
+2026-12-08T13:45:46.4904940Z ##[group]Runner Image
+2026-12-08T13:45:46.4906290Z Image: macos-15
+2026-12-08T13:45:46.4907480Z Version: 20260824.0482.1
+2026-12-08T13:45:46.4910620Z Included Software: https://github.com/actions/runner-images/blob/macos-15/20260824.0482/images/macos/macos-15-Readme.md
+2026-12-08T13:45:46.4914370Z Image Release: https://github.com/actions/runner-images/releases/tag/macos-15%2F20260824.0482
+2026-12-08T13:45:46.4916950Z ##[endgroup]
+2026-12-08T13:45:46.4920390Z ##[group]GITHUB_TOKEN Permissions
+2026-12-08T13:45:46.4925510Z Contents: read
+2026-12-08T13:45:46.4927420Z Metadata: read
+2026-12-08T13:45:46.4928700Z ##[endgroup]
+2026-12-08T13:45:46.4933300Z Secret source: Actions
+2026-12-08T13:45:46.4935570Z Cache mode: write
+2026-12-08T13:45:46.4937190Z Prepare workflow directory
+2026-12-08T13:45:46.6222630Z Prepare all required actions
+2026-12-08T13:45:46.6387800Z Getting action download info
+2026-12-08T13:45:47.1473580Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-08T13:45:47.4037070Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-08T13:45:47.8440450Z Complete job name: build-test (macos-15-intel, x86_64-apple-darwin, macos-x86_64)
+2026-12-08T13:45:48.0192640Z ##[group]Run actions/checkout@v4
+2026-12-08T13:45:48.0195520Z with:
+2026-12-08T13:45:48.0196660Z   repository: hksit/AttackGuard
+2026-12-08T13:45:48.0207220Z   token: ***
+2026-12-08T13:45:48.0208580Z   ssh-strict: true
+2026-12-08T13:45:48.0209880Z   ssh-user: git
+2026-12-08T13:45:48.0211190Z   persist-credentials: true
+2026-12-08T13:45:48.0212590Z   clean: true
+2026-12-08T13:45:48.0214000Z   sparse-checkout-cone-mode: true
+2026-12-08T13:45:48.0215540Z   fetch-depth: 1
+2026-12-08T13:45:48.0216790Z   fetch-tags: false
+2026-12-08T13:45:48.0218110Z   show-progress: true
+2026-12-08T13:45:48.0219390Z   lfs: false
+2026-12-08T13:45:48.0220560Z   submodules: false
+2026-12-08T13:45:48.0221840Z   set-safe-directory: true
+2026-12-08T13:45:48.0223380Z   allow-unsafe-pr-checkout: false
+2026-12-08T13:45:48.0226400Z env:
+2026-12-08T13:45:48.0227550Z   CARGO_TERM_COLOR: always
+2026-12-08T13:45:48.0228930Z   AG_LICENSE_PUBKEY: 
+2026-12-08T13:45:48.0230180Z ##[endgroup]
+2026-12-08T13:45:48.5604790Z Syncing repository: hksit/AttackGuard
+2026-12-08T13:45:48.5610320Z ##[group]Getting Git version info
+2026-12-08T13:45:48.5612900Z Working directory is '/Users/runner/work/AttackGuard/AttackGuard'
+2026-12-08T13:45:48.5617030Z [command]/usr/local/bin/git version
+2026-12-08T13:45:48.5618800Z git version 2.55.0
+2026-12-08T13:45:48.5623810Z ##[endgroup]
+2026-12-08T13:45:48.5811720Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/781710b2-f22e-43f6-8185-a029070d00c2/.gitconfig'
+2026-12-08T13:45:48.5852050Z Temporarily overriding HOME='/Users/runner/work/_temp/781710b2-f22e-43f6-8185-a029070d00c2' before making global git config changes
+2026-12-08T13:45:48.5889330Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T13:45:48.5927850Z [command]/usr/local/bin/git config --global --add safe.directory /Users/runner/work/AttackGuard/AttackGuard
+2026-12-08T13:45:48.6035550Z Deleting the contents of '/Users/runner/work/AttackGuard/AttackGuard'
+2026-12-08T13:45:48.6074380Z ##[group]Initializing the repository
+2026-12-08T13:45:48.6112300Z [command]/usr/local/bin/git init /Users/runner/work/AttackGuard/AttackGuard
+2026-12-08T13:45:48.6383870Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-08T13:45:48.6437740Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-08T13:45:48.6482230Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-08T13:45:48.6485140Z hint: call:
+2026-12-08T13:45:48.6537090Z hint:
+2026-12-08T13:45:48.6574110Z hint: 	git config --global init.defaultBranch <name>
+2026-12-08T13:45:48.6592210Z hint:
+2026-12-08T13:45:48.6623120Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-08T13:45:48.6668930Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-08T13:45:48.6700150Z hint:
+2026-12-08T13:45:48.6734750Z hint: 	git branch -m <name>
+2026-12-08T13:45:48.6779380Z hint:
+2026-12-08T13:45:48.6848510Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-08T13:45:48.6913000Z Initialized empty Git repository in /Users/runner/work/AttackGuard/AttackGuard/.git/
+2026-12-08T13:45:48.7246330Z [command]/usr/local/bin/git remote add origin https://github.com/hksit/AttackGuard
+2026-12-08T13:45:48.7733330Z ##[endgroup]
+2026-12-08T13:45:48.7736450Z ##[group]Disabling automatic garbage collection
+2026-12-08T13:45:48.7867010Z [command]/usr/local/bin/git config --local gc.auto 0
+2026-12-08T13:45:48.8074180Z ##[endgroup]
+2026-12-08T13:45:48.8126760Z ##[group]Setting up auth
+2026-12-08T13:45:48.8206440Z [command]/usr/local/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T13:45:48.8275240Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T13:45:48.9591530Z [command]/usr/local/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T13:45:48.9794660Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T13:45:49.2302380Z [command]/usr/local/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-08T13:45:49.2485020Z [command]/usr/local/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-08T13:45:49.5158650Z [command]/usr/local/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-08T13:45:49.5269710Z ##[endgroup]
+2026-12-08T13:45:49.5303430Z ##[group]Fetching the repository
+2026-12-08T13:45:49.5309090Z [command]/usr/local/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +793696083e14e3d015d6b957aaf4196436a767e7:refs/remotes/pull/2/merge
+2026-12-08T13:45:50.8051030Z From https://github.com/hksit/AttackGuard
+2026-12-08T13:45:50.8060620Z  * [new ref]         793696083e14e3d015d6b957aaf4196436a767e7 -> pull/2/merge
+2026-12-08T13:45:50.8198750Z ##[endgroup]
+2026-12-08T13:45:50.8228510Z ##[group]Determining the checkout info
+2026-12-08T13:45:50.8265630Z ##[endgroup]
+2026-12-08T13:45:50.8293760Z [command]/usr/local/bin/git sparse-checkout disable
+2026-12-08T13:45:50.8457420Z [command]/usr/local/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-08T13:45:50.8563260Z ##[group]Checking out the ref
+2026-12-08T13:45:50.8591980Z [command]/usr/local/bin/git checkout --progress --force refs/remotes/pull/2/merge
+2026-12-08T13:45:51.2121540Z HEAD is now at 7936960 Merge 2e35493dabf686c0c3315b8ca049927f38c59d68 into 65d835780d73979624f5973fac835bd4e0bb6112
+2026-12-08T13:45:51.2308430Z ##[endgroup]
+2026-12-08T13:45:51.2436900Z [command]/usr/local/bin/git log -1 --format=%H
+2026-12-08T13:45:51.2538480Z 793696083e14e3d015d6b957aaf4196436a767e7
+2026-12-08T13:45:51.3166730Z ##[group]Run rustup update stable --no-self-update && rustup default stable
+2026-12-08T13:45:51.3171470Z [36;1mrustup update stable --no-self-update && rustup default stable[0m
+2026-12-08T13:45:51.3175480Z [36;1mrustup target add x86_64-apple-darwin[0m
+2026-12-08T13:45:51.3178330Z [36;1mrustc --version[0m
+2026-12-08T13:45:51.3304290Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-08T13:45:51.3307170Z env:
+2026-12-08T13:45:51.3308930Z   CARGO_TERM_COLOR: always
+2026-12-08T13:45:51.3311530Z   AG_LICENSE_PUBKEY: 
+2026-12-08T13:45:51.3313510Z ##[endgroup]
+2026-12-08T13:45:51.9810190Z info: syncing channel updates for stable-x86_64-apple-darwin
+2026-12-08T13:45:52.1650420Z info: latest update on 2026-11-27 for version 1.100.1 (20ddd0171 2026-11-25)
+2026-12-08T13:45:52.2067500Z info: removing previous version of component clippy
+2026-12-08T13:45:52.2110630Z info: removing previous version of component rustfmt
+2026-12-08T13:45:52.2114370Z info: removing previous version of component cargo
+2026-12-08T13:45:52.2318960Z info: removing previous version of component rust-std
+2026-12-08T13:45:52.2507960Z info: removing previous version of component rustc
+2026-12-08T13:45:52.2799040Z info: downloading 5 components
+2026-12-08T13:46:05.8342340Z 
+2026-12-08T13:46:05.8691460Z info: self-update is disabled for this build of rustup
+2026-12-08T13:46:05.8693330Z   stable-x86_64-apple-darwin updated - rustc 1.100.1 (20ddd0171 2026-11-25) (from rustc 1.98.0 (88d9e12ae 2026-08-18))
+2026-12-08T13:46:05.8695570Z info: any updates to rustup will need to be fetched with your system package manager
+2026-12-08T13:46:05.8696510Z 
+2026-12-08T13:46:05.9053190Z info: using existing install for stable-x86_64-apple-darwin
+2026-12-08T13:46:05.9100730Z info: default toolchain set to stable-x86_64-apple-darwin
+2026-12-08T13:46:05.9101780Z 
+2026-12-08T13:46:05.9482780Z   stable-x86_64-apple-darwin unchanged - rustc 1.100.1 (20ddd0171 2026-11-25)
+2026-12-08T13:46:05.9484660Z 
+2026-12-08T13:46:06.0571150Z info: component rust-std is up to date
+2026-12-08T13:46:06.1147470Z rustc 1.100.1 (20ddd0171 2026-11-25)
+2026-12-08T13:46:06.1299520Z ##[group]Run cargo test --locked
+2026-12-08T13:46:06.1300240Z [36;1mcargo test --locked[0m
+2026-12-08T13:46:06.1361940Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-08T13:46:06.1362690Z env:
+2026-12-08T13:46:06.1363090Z   CARGO_TERM_COLOR: always
+2026-12-08T13:46:06.1363600Z   AG_LICENSE_PUBKEY: 
+2026-12-08T13:46:06.1364080Z ##[endgroup]
+2026-12-08T13:46:06.2862470Z [1m[92m    Updating[0m crates.io index
+2026-12-08T13:46:07.5427590Z [1m[92m Downloading[0m crates ...
+2026-12-08T13:46:07.6628420Z [1m[92m  Downloaded[0m itoa v1.0.19
+2026-12-08T13:46:07.6797660Z [1m[92m  Downloaded[0m anstream v1.0.1
+2026-12-08T13:46:07.6826400Z [1m[92m  Downloaded[0m anstyle-query v1.1.6
+2026-12-08T13:46:07.6831260Z [1m[92m  Downloaded[0m objc2 v0.6.5
+2026-12-08T13:46:07.7067460Z [1m[92m  Downloaded[0m rustls-pki-types v1.16.0
+2026-12-08T13:46:07.7235850Z [1m[92m  Downloaded[0m serde v1.0.229
+2026-12-08T13:46:07.7424830Z [1m[92m  Downloaded[0m adler2 v2.0.1
+2026-12-08T13:46:07.7517150Z [1m[92m  Downloaded[0m aead v0.5.2
+2026-12-08T13:46:07.7579140Z [1m[92m  Downloaded[0m anstyle v1.0.15
+2026-12-08T13:46:07.7638280Z [1m[92m  Downloaded[0m anstyle-parse v1.0.1
+2026-12-08T13:46:07.7794620Z [1m[92m  Downloaded[0m block-buffer v0.10.4
+2026-12-08T13:46:07.7870340Z [1m[92m  Downloaded[0m block2 v0.6.2
+2026-12-08T13:46:07.7887470Z [1m[92m  Downloaded[0m clap_derive v4.6.9
+2026-12-08T13:46:07.8070630Z [1m[92m  Downloaded[0m autocfg v1.5.1
+2026-12-08T13:46:07.8319130Z [1m[92m  Downloaded[0m base64ct v1.8.3
+2026-12-08T13:46:07.9268880Z [1m[92m  Downloaded[0m blake2 v0.10.6
+2026-12-08T13:46:07.9518060Z [1m[92m  Downloaded[0m cc v1.13.0
+2026-12-08T13:46:07.9714830Z [1m[92m  Downloaded[0m chacha20poly1305 v0.10.1
+2026-12-08T13:46:07.9890120Z [1m[92m  Downloaded[0m chrono v0.4.45
+2026-12-08T13:46:08.0319250Z [1m[92m  Downloaded[0m cipher v0.4.4
+2026-12-08T13:46:08.0400380Z [1m[92m  Downloaded[0m colorchoice v1.0.6
+2026-12-08T13:46:08.0402810Z [1m[92m  Downloaded[0m core-foundation-sys v0.8.7
+2026-12-08T13:46:08.1376830Z [1m[92m  Downloaded[0m deranged v0.5.9
+2026-12-08T13:46:08.1662320Z [1m[92m  Downloaded[0m untrusted v0.9.0
+2026-12-08T13:46:08.1890430Z [1m[92m  Downloaded[0m utf8parse v0.2.2
+2026-12-08T13:46:08.1937350Z [1m[92m  Downloaded[0m ed25519 v2.2.3
+2026-12-08T13:46:08.2017440Z [1m[92m  Downloaded[0m getrandom v0.2.17
+2026-12-08T13:46:08.2201400Z [1m[92m  Downloaded[0m heck v0.5.0
+2026-12-08T13:46:08.2326810Z [1m[92m  Downloaded[0m hex v0.4.3
+2026-12-08T13:46:08.2404400Z [1m[92m  Downloaded[0m obfstr v0.4.6
+2026-12-08T13:46:08.2647000Z [1m[92m  Downloaded[0m once_cell v1.21.4
+2026-12-08T13:46:08.2677650Z [1m[92m  Downloaded[0m universal-hash v0.5.1
+2026-12-08T13:46:08.2716900Z [1m[92m  Downloaded[0m version_check v0.9.5
+2026-12-08T13:46:08.2775740Z [1m[92m  Downloaded[0m argon2 v0.5.3
+2026-12-08T13:46:08.2926060Z [1m[92m  Downloaded[0m base64 v0.22.1
+2026-12-08T13:46:08.3177910Z [1m[92m  Downloaded[0m bitflags v2.13.2
+2026-12-08T13:46:08.3404710Z [1m[92m  Downloaded[0m cfg-if v1.0.5
+2026-12-08T13:46:08.3499760Z [1m[92m  Downloaded[0m clap v4.6.10
+2026-12-08T13:46:08.4249810Z [1m[92m  Downloaded[0m clap_builder v4.6.10
+2026-12-08T13:46:08.5952590Z [1m[92m  Downloaded[0m clap_lex v1.1.2
+2026-12-08T13:46:08.7027080Z [1m[92m  Downloaded[0m const-oid v0.9.6
+2026-12-08T13:46:08.7328680Z [1m[92m  Downloaded[0m cpufeatures v0.2.17
+2026-12-08T13:46:08.7381710Z [1m[92m  Downloaded[0m crc32fast v1.5.6
+2026-12-08T13:46:08.7427350Z [1m[92m  Downloaded[0m crypto-common v0.1.7
+2026-12-08T13:46:08.7961040Z [1m[92m  Downloaded[0m curve25519-dalek-derive v0.1.1
+2026-12-08T13:46:08.8006680Z [1m[92m  Downloaded[0m der v0.7.10
+2026-12-08T13:46:08.8225100Z [1m[92m  Downloaded[0m digest v0.10.7
+2026-12-08T13:46:08.8292630Z [1m[92m  Downloaded[0m endpoint-sec v0.4.3
+2026-12-08T13:46:08.8327590Z [1m[92m  Downloaded[0m endpoint-sec-sys v0.4.3
+2026-12-08T13:46:08.8383490Z [1m[92m  Downloaded[0m errno v0.3.15
+2026-12-08T13:46:08.8431700Z [1m[92m  Downloaded[0m fastrand v2.5.0
+2026-12-08T13:46:08.8598260Z [1m[92m  Downloaded[0m find-msvc-tools v0.1.17
+2026-12-08T13:46:08.8829010Z [1m[92m  Downloaded[0m flate2 v1.1.11
+2026-12-08T13:46:08.9340070Z [1m[92m  Downloaded[0m generic-array v0.14.7
+2026-12-08T13:46:08.9422710Z [1m[92m  Downloaded[0m inout v0.1.4
+2026-12-08T13:46:08.9529360Z [1m[92m  Downloaded[0m num-conv v0.2.2
+2026-12-08T13:46:08.9544370Z [1m[92m  Downloaded[0m opaque-debug v0.3.1
+2026-12-08T13:46:08.9794000Z [1m[92m  Downloaded[0m ppv-lite86 v0.2.21
+2026-12-08T13:46:08.9823650Z [1m[92m  Downloaded[0m simd-adler32 v0.3.10
+2026-12-08T13:46:08.9833280Z [1m[92m  Downloaded[0m strsim v0.11.1
+2026-12-08T13:46:08.9856750Z [1m[92m  Downloaded[0m yasna v0.5.2
+2026-12-08T13:46:08.9948830Z [1m[92m  Downloaded[0m chacha20 v0.9.1
+2026-12-08T13:46:09.0072760Z [1m[92m  Downloaded[0m ed25519-dalek v2.2.0
+2026-12-08T13:46:09.0271200Z [1m[92m  Downloaded[0m getrandom v0.4.4
+2026-12-08T13:46:09.0510020Z [1m[92m  Downloaded[0m is_terminal_polyfill v1.70.2
+2026-12-08T13:46:09.0567320Z [1m[92m  Downloaded[0m memchr v2.8.4
+2026-12-08T13:46:09.1529440Z [1m[92m  Downloaded[0m signature v2.2.0
+2026-12-08T13:46:09.1717180Z [1m[92m  Downloaded[0m typenum v1.20.1
+2026-12-08T13:46:09.1918690Z [1m[92m  Downloaded[0m zeroize v1.9.2
+2026-12-08T13:46:09.2273850Z [1m[92m  Downloaded[0m zmij v1.0.23
+2026-12-08T13:46:09.2287030Z [1m[92m  Downloaded[0m mach2 v0.4.3
+2026-12-08T13:46:09.2398810Z [1m[92m  Downloaded[0m objc2-encode v4.1.0
+2026-12-08T13:46:09.2468360Z [1m[92m  Downloaded[0m password-hash v0.5.0
+2026-12-08T13:46:09.2567950Z [1m[92m  Downloaded[0m rand_chacha v0.3.1
+2026-12-08T13:46:09.2842080Z [1m[92m  Downloaded[0m sha2 v0.10.9
+2026-12-08T13:46:09.2998110Z [1m[92m  Downloaded[0m spki v0.7.3
+2026-12-08T13:46:09.3037750Z [1m[92m  Downloaded[0m subtle v2.6.1
+2026-12-08T13:46:09.3043400Z [1m[92m  Downloaded[0m time-core v0.1.9
+2026-12-08T13:46:09.3049810Z [1m[92m  Downloaded[0m iana-time-zone v0.1.65
+2026-12-08T13:46:09.3579810Z [1m[92m  Downloaded[0m num-traits v0.2.19
+2026-12-08T13:46:09.3789770Z [1m[92m  Downloaded[0m pem v3.0.6
+2026-12-08T13:46:09.3870980Z [1m[92m  Downloaded[0m powerfmt v0.2.1
+2026-12-08T13:46:09.3945940Z [1m[92m  Downloaded[0m rand_core v0.6.4
+2026-12-08T13:46:09.4041030Z [1m[92m  Downloaded[0m rustc_version v0.4.1
+2026-12-08T13:46:09.4131790Z [1m[92m  Downloaded[0m semver v1.0.28
+2026-12-08T13:46:09.4270560Z [1m[92m  Downloaded[0m shlex v2.0.1
+2026-12-08T13:46:09.4363100Z [1m[92m  Downloaded[0m static_assertions v1.1.0
+2026-12-08T13:46:09.4475280Z [1m[92m  Downloaded[0m tempfile v3.27.0
+2026-12-08T13:46:09.4645790Z [1m[92m  Downloaded[0m poly1305 v0.8.0
+2026-12-08T13:46:09.4782570Z [1m[92m  Downloaded[0m proc-macro2 v1.0.107
+2026-12-08T13:46:09.4956070Z [1m[92m  Downloaded[0m zlib-rs v0.6.9
+2026-12-08T13:46:09.5248770Z [1m[92m  Downloaded[0m pkcs8 v0.10.2
+2026-12-08T13:46:09.5435370Z [1m[92m  Downloaded[0m zerocopy v0.8.66
+2026-12-08T13:46:09.7404500Z [1m[92m  Downloaded[0m serde_core v1.0.229
+2026-12-08T13:46:09.7565750Z [1m[92m  Downloaded[0m unicode-ident v1.0.27
+2026-12-08T13:46:09.7716130Z [1m[92m  Downloaded[0m quote v1.0.47
+2026-12-08T13:46:09.7900990Z [1m[92m  Downloaded[0m rcgen v0.13.2
+2026-12-08T13:46:09.8051130Z [1m[92m  Downloaded[0m serde_derive v1.0.229
+2026-12-08T13:46:09.8222820Z [1m[92m  Downloaded[0m miniz_oxide v0.9.1
+2026-12-08T13:46:09.8374070Z [1m[92m  Downloaded[0m rand v0.8.8
+2026-12-08T13:46:09.8597590Z [1m[92m  Downloaded[0m rustls-webpki v0.103.17
+2026-12-08T13:46:09.8888530Z [1m[92m  Downloaded[0m curve25519-dalek v4.1.3
+2026-12-08T13:46:09.9887810Z [1m[92m  Downloaded[0m serde_json v1.0.157
+2026-12-08T13:46:10.0408020Z [1m[92m  Downloaded[0m sysinfo v0.33.1
+2026-12-08T13:46:10.1008700Z [1m[92m  Downloaded[0m syn v3.0.10
+2026-12-08T13:46:10.1573920Z [1m[92m  Downloaded[0m time v0.3.55
+2026-12-08T13:46:10.2399380Z [1m[92m  Downloaded[0m syn v2.0.119
+2026-12-08T13:46:10.2929280Z [1m[92m  Downloaded[0m rustix v1.1.6
+2026-12-08T13:46:10.4342650Z [1m[92m  Downloaded[0m rustls v0.23.48
+2026-12-08T13:46:10.4848550Z [1m[92m  Downloaded[0m libc v0.2.191
+2026-12-08T13:46:10.6861750Z [1m[92m  Downloaded[0m ring v0.17.14
+2026-12-08T13:46:11.0205790Z [1m[92m   Compiling[0m libc v0.2.191
+2026-12-08T13:46:11.0218460Z [1m[92m   Compiling[0m cfg-if v1.0.5
+2026-12-08T13:46:11.0219820Z [1m[92m   Compiling[0m version_check v0.9.5
+2026-12-08T13:46:11.0221100Z [1m[92m   Compiling[0m typenum v1.20.1
+2026-12-08T13:46:11.1944200Z [1m[92m   Compiling[0m proc-macro2 v1.0.107
+2026-12-08T13:46:11.4636400Z [1m[92m   Compiling[0m generic-array v0.14.7
+2026-12-08T13:46:12.7325710Z [1m[92m   Compiling[0m quote v1.0.47
+2026-12-08T13:46:18.1578440Z [1m[92m   Compiling[0m subtle v2.6.1
+2026-12-08T13:46:18.4667680Z [1m[92m   Compiling[0m unicode-ident v1.0.27
+2026-12-08T13:46:18.6684890Z [1m[92m   Compiling[0m zeroize v1.9.2
+2026-12-08T13:46:19.0565200Z [1m[92m   Compiling[0m find-msvc-tools v0.1.17
+2026-12-08T13:46:19.3731710Z [1m[92m   Compiling[0m shlex v2.0.1
+2026-12-08T13:46:20.1007870Z [1m[92m   Compiling[0m cc v1.13.0
+2026-12-08T13:46:20.1075590Z [1m[92m   Compiling[0m cpufeatures v0.2.17
+2026-12-08T13:46:20.1951400Z [1m[92m   Compiling[0m block-buffer v0.10.4
+2026-12-08T13:46:20.2052190Z [1m[92m   Compiling[0m zerocopy v0.8.66
+2026-12-08T13:46:20.3587870Z [1m[92m   Compiling[0m objc2 v0.6.5
+2026-12-08T13:46:20.7698930Z [1m[92m   Compiling[0m semver v1.0.28
+2026-12-08T13:46:21.0586510Z [1m[92m   Compiling[0m syn v3.0.10
+2026-12-08T13:46:21.7536970Z [1m[92m   Compiling[0m rustc_version v0.4.1
+2026-12-08T13:46:22.2214660Z [1m[92m   Compiling[0m objc2-encode v4.1.0
+2026-12-08T13:46:22.8936300Z [1m[92m   Compiling[0m getrandom v0.2.17
+2026-12-08T13:46:22.9179980Z [1m[92m   Compiling[0m utf8parse v0.2.2
+2026-12-08T13:46:23.0637140Z [1m[92m   Compiling[0m rand_core v0.6.4
+2026-12-08T13:46:23.0895220Z [1m[92m   Compiling[0m untrusted v0.9.0
+2026-12-08T13:46:23.3440880Z [1m[92m   Compiling[0m serde_core v1.0.229
+2026-12-08T13:46:23.4034460Z [1m[92m   Compiling[0m crypto-common v0.1.7
+2026-12-08T13:46:23.5515490Z [1m[92m   Compiling[0m digest v0.10.7
+2026-12-08T13:46:23.7012230Z [1m[92m   Compiling[0m autocfg v1.5.1
+2026-12-08T13:46:24.0546950Z [1m[92m   Compiling[0m anstyle-parse v1.0.1
+2026-12-08T13:46:24.5512670Z [1m[92m   Compiling[0m num-traits v0.2.19
+2026-12-08T13:46:24.9459300Z [1m[92m   Compiling[0m curve25519-dalek v4.1.3
+2026-12-08T13:46:25.4695090Z [1m[92m   Compiling[0m ring v0.17.14
+2026-12-08T13:46:27.8852880Z [1m[92m   Compiling[0m inout v0.1.4
+2026-12-08T13:46:28.0474120Z [1m[92m   Compiling[0m syn v2.0.119
+2026-12-08T13:46:32.7986900Z [1m[92m   Compiling[0m rustls-pki-types v1.16.0
+2026-12-08T13:46:33.8690470Z [1m[92m   Compiling[0m num-conv v0.2.2
+2026-12-08T13:46:34.0004420Z [1m[92m   Compiling[0m powerfmt v0.2.1
+2026-12-08T13:46:34.2222480Z [1m[92m   Compiling[0m time-core v0.1.9
+2026-12-08T13:46:34.5336140Z [1m[92m   Compiling[0m anstyle v1.0.15
+2026-12-08T13:46:34.8805470Z [1m[92m   Compiling[0m zmij v1.0.23
+2026-12-08T13:46:35.4722620Z [1m[92m   Compiling[0m anstyle-query v1.1.6
+2026-12-08T13:46:35.6370080Z [1m[92m   Compiling[0m colorchoice v1.0.6
+2026-12-08T13:46:35.7538070Z [1m[92m   Compiling[0m is_terminal_polyfill v1.70.2
+2026-12-08T13:46:35.8841410Z [1m[92m   Compiling[0m core-foundation-sys v0.8.7
+2026-12-08T13:46:36.4004170Z [1m[92m   Compiling[0m crc32fast v1.5.6
+2026-12-08T13:46:36.4884690Z [1m[92m   Compiling[0m deranged v0.5.9
+2026-12-08T13:46:36.7385190Z [1m[92m   Compiling[0m ppv-lite86 v0.2.21
+2026-12-08T13:46:37.3219550Z [1m[92m   Compiling[0m anstream v1.0.1
+2026-12-08T13:46:37.8563190Z [1m[92m   Compiling[0m cipher v0.4.4
+2026-12-08T13:46:37.9424620Z [1m[92m   Compiling[0m curve25519-dalek-derive v0.1.1
+2026-12-08T13:46:38.1183860Z [1m[92m   Compiling[0m block2 v0.6.2
+2026-12-08T13:46:38.5533960Z [1m[92m   Compiling[0m time v0.3.55
+2026-12-08T13:46:38.7363670Z [1m[92m   Compiling[0m universal-hash v0.5.1
+2026-12-08T13:46:38.8403260Z [1m[92m   Compiling[0m mach2 v0.4.3
+2026-12-08T13:46:39.2397730Z [1m[92m   Compiling[0m opaque-debug v0.3.1
+2026-12-08T13:46:39.3031690Z [1m[92m   Compiling[0m once_cell v1.21.4
+2026-12-08T13:46:39.5335390Z [1m[92m   Compiling[0m base64 v0.22.1
+2026-12-08T13:46:39.5413800Z [1m[92m   Compiling[0m memchr v2.8.4
+2026-12-08T13:46:39.9387430Z [1m[92m   Compiling[0m serde_json v1.0.157
+2026-12-08T13:46:40.1871560Z [1m[92m   Compiling[0m signature v2.2.0
+2026-12-08T13:46:40.3107900Z [1m[92m   Compiling[0m adler2 v2.0.1
+2026-12-08T13:46:40.4765190Z [1m[92m   Compiling[0m simd-adler32 v0.3.10
+2026-12-08T13:46:40.6872400Z [1m[92m   Compiling[0m getrandom v0.4.4
+2026-12-08T13:46:40.9315460Z [1m[92m   Compiling[0m clap_lex v1.1.2
+2026-12-08T13:46:41.0084950Z [1m[92m   Compiling[0m serde v1.0.229
+2026-12-08T13:46:41.0498750Z [1m[92m   Compiling[0m strsim v0.11.1
+2026-12-08T13:46:41.2107570Z [1m[92m   Compiling[0m base64ct v1.8.3
+2026-12-08T13:46:41.3246580Z [1m[92m   Compiling[0m rustls v0.23.48
+2026-12-08T13:46:41.5349300Z [1m[92m   Compiling[0m rustix v1.1.6
+2026-12-08T13:46:41.8028660Z [1m[92m   Compiling[0m heck v0.5.0
+2026-12-08T13:46:41.8038110Z [1m[92m   Compiling[0m password-hash v0.5.0
+2026-12-08T13:46:42.1251650Z [1m[92m   Compiling[0m clap_derive v4.6.9
+2026-12-08T13:46:42.2254400Z [1m[92m   Compiling[0m clap_builder v4.6.10
+2026-12-08T13:46:42.6261850Z [1m[92m   Compiling[0m miniz_oxide v0.9.1
+2026-12-08T13:46:42.8622490Z [1m[92m   Compiling[0m ed25519 v2.2.3
+2026-12-08T13:46:43.0545750Z [1m[92m   Compiling[0m pem v3.0.6
+2026-12-08T13:46:44.4537930Z [1m[92m   Compiling[0m rustls-webpki v0.103.17
+2026-12-08T13:46:44.5652370Z [1m[92m   Compiling[0m yasna v0.5.2
+2026-12-08T13:46:47.3184640Z [1m[92m   Compiling[0m poly1305 v0.8.0
+2026-12-08T13:46:47.3530110Z [1m[92m   Compiling[0m endpoint-sec-sys v0.4.3
+2026-12-08T13:46:48.7429700Z [1m[92m   Compiling[0m chacha20 v0.9.1
+2026-12-08T13:46:50.9761180Z [1m[92m   Compiling[0m rand_chacha v0.3.1
+2026-12-08T13:46:51.6812590Z [1m[92m   Compiling[0m iana-time-zone v0.1.65
+2026-12-08T13:46:51.7569770Z [1m[92m   Compiling[0m serde_derive v1.0.229
+2026-12-08T13:46:51.8369550Z [1m[92m   Compiling[0m blake2 v0.10.6
+2026-12-08T13:46:52.4375520Z [1m[92m   Compiling[0m sha2 v0.10.9
+2026-12-08T13:46:52.5342360Z [1m[92m   Compiling[0m aead v0.5.2
+2026-12-08T13:46:52.7019450Z [1m[92m   Compiling[0m errno v0.3.15
+2026-12-08T13:46:52.8814910Z [1m[92m   Compiling[0m attackguard-pro v0.3.0 (/Users/runner/work/AttackGuard/AttackGuard/agent-rs)
+2026-12-08T13:46:53.0693880Z [1m[92m   Compiling[0m itoa v1.0.19
+2026-12-08T13:46:53.1660020Z [1m[92m   Compiling[0m static_assertions v1.1.0
+2026-12-08T13:46:53.2404150Z [1m[92m   Compiling[0m bitflags v2.13.2
+2026-12-08T13:46:54.4187680Z [1m[92m   Compiling[0m endpoint-sec v0.4.3
+2026-12-08T13:46:55.5596020Z [1m[92m   Compiling[0m ed25519-dalek v2.2.0
+2026-12-08T13:46:55.9158180Z [1m[92m   Compiling[0m chacha20poly1305 v0.10.1
+2026-12-08T13:46:56.0403120Z [1m[92m   Compiling[0m argon2 v0.5.3
+2026-12-08T13:46:56.2594980Z [1m[92m   Compiling[0m chrono v0.4.45
+2026-12-08T13:46:56.5890680Z [1m[92m   Compiling[0m flate2 v1.1.11
+2026-12-08T13:46:57.3511900Z [1m[92m   Compiling[0m rand v0.8.8
+2026-12-08T13:46:57.6501750Z [1m[92m   Compiling[0m clap v4.6.10
+2026-12-08T13:46:58.0276120Z [1m[92m   Compiling[0m rcgen v0.13.2
+2026-12-08T13:46:58.5453380Z [1m[92m   Compiling[0m sysinfo v0.33.1
+2026-12-08T13:46:59.7521310Z [1m[92m   Compiling[0m hex v0.4.3
+2026-12-08T13:47:00.2142370Z [1m[92m   Compiling[0m obfstr v0.4.6
+2026-12-08T13:47:00.2281370Z [1m[92m   Compiling[0m fastrand v2.5.0
+2026-12-08T13:47:00.4657500Z [1m[92m   Compiling[0m tempfile v3.27.0
+2026-12-08T13:47:14.5069960Z [1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 1m 08s
+2026-12-08T13:47:14.6015230Z [1m[92m     Running[0m unittests src/lib.rs (target/debug/build/attackguard-pro/07462d6f4e98afe8/out/attackguard_pro-07462d6f4e98afe8)
+2026-12-08T13:47:14.6114420Z 
+2026-12-08T13:47:14.6127870Z running 17 tests
+2026-12-08T13:47:14.6148020Z test console::tests::token_and_url_parsing ... ok
+2026-12-08T13:47:14.6213600Z test detect::tests::decoy_alerts_even_while_unknown_writer_is_quiet ... ok
+2026-12-08T13:47:14.6215670Z test detect::tests::decoy_and_rename_and_backup_killers ... ok
+2026-12-08T13:47:14.6721230Z test crypto::tests::seal_open_roundtrip_and_tamper ... ok
+2026-12-08T13:47:14.7535560Z test detect::tests::tamper_with_agent_files ... ok
+2026-12-08T13:47:14.7537410Z test entropy::tests::entropy_bounds ... ok
+2026-12-08T13:47:14.7539610Z test isolate::tests::complement_excludes_console_only ... ok
+2026-12-08T13:47:14.7544180Z test isolate::tests::status_text ... ok
+2026-12-08T13:47:14.7546290Z test detect::tests::mass_encryption_is_flagged ... ok
+2026-12-08T13:47:14.7572670Z test detect::tests::allowlisted_backup_tool_is_not_flagged ... ok
+2026-12-08T13:47:14.7575560Z test license::tests::embedded_key_verifies_dev_licences ... ok
+2026-12-08T13:47:14.7767800Z test journal::tests::append_read_verify_and_detect_tamper ... ok
+2026-12-08T13:47:14.7828050Z test tamper::tests::maintenance_window ... ok
+2026-12-08T13:47:14.7830910Z test license::tests::valid_expired_grace_and_forged ... ok
+2026-12-08T13:47:14.8008030Z test detect::tests::normal_editing_is_not_flagged ... ok
+2026-12-08T13:47:15.1270710Z test respond::tests::refuses_critical_and_kills_tree ... ok
+2026-12-08T13:47:16.7353200Z test tamper::tests::password_and_manifest ... ok
+2026-12-08T13:47:16.7353930Z 
+2026-12-08T13:47:16.7355370Z test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.12s
+2026-12-08T13:47:16.7356520Z 
+2026-12-08T13:47:16.7373680Z [1m[92m     Running[0m unittests src/bin/ag-license.rs (target/debug/build/attackguard-pro/c3fc19ae349b0798/out/ag_license-c3fc19ae349b0798)
+2026-12-08T13:47:16.7450070Z 
+2026-12-08T13:47:16.7452840Z running 0 tests
+2026-12-08T13:47:16.7454400Z 
+2026-12-08T13:47:16.7456260Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-12-08T13:47:16.7459910Z [1m[92m     Running[0m unittests src/main.rs (target/debug/build/attackguard-pro/8310ea9b630d3907/out/attackguard_pro-8310ea9b630d3907)
+2026-12-08T13:47:16.7462670Z 
+2026-12-08T13:47:16.7562910Z 
+2026-12-08T13:47:16.7566190Z [1m[92m   Doc-tests[0m attackguard_pro
+2026-12-08T13:47:16.7576730Z running 0 tests
+2026-12-08T13:47:16.7598490Z 
+2026-12-08T13:47:16.7600390Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-12-08T13:47:16.7604420Z 
+2026-12-08T13:47:17.0148810Z 
+2026-12-08T13:47:17.0190800Z running 0 tests
+2026-12-08T13:47:17.0193980Z 
+2026-12-08T13:47:17.0194690Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-12-08T13:47:17.0197620Z 
+2026-12-08T13:47:17.2877570Z ##[group]Run cargo build --release --locked --target x86_64-apple-darwin
+2026-12-08T13:47:17.2879440Z [36;1mcargo build --release --locked --target x86_64-apple-darwin[0m
+2026-12-08T13:47:17.2935420Z [36;1mmkdir -p ../dist[0m
+2026-12-08T13:47:17.2937550Z [36;1mcp target/x86_64-apple-darwin/release/attackguard-pro* target/x86_64-apple-darwin/release/ag-license* ../dist/ 2>/dev/null || true[0m
+2026-12-08T13:47:17.2950760Z [36;1mrm -f ../dist/*.d ../dist/*.pdb[0m
+2026-12-08T13:47:17.2982200Z [36;1mls -l ../dist[0m
+2026-12-08T13:47:17.3758940Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-08T13:47:17.3760900Z env:
+2026-12-08T13:47:17.3831950Z   CARGO_TERM_COLOR: always
+2026-12-08T13:47:17.3877620Z   AG_LICENSE_PUBKEY: 
+2026-12-08T13:47:17.3926630Z ##[endgroup]
+2026-12-08T13:47:17.8511480Z [1m[92m   Compiling[0m libc v0.2.191
+2026-12-08T13:47:17.8520150Z [1m[92m   Compiling[0m cfg-if v1.0.5
+2026-12-08T13:47:17.8522170Z [1m[92m   Compiling[0m version_check v0.9.5
+2026-12-08T13:47:17.8523630Z [1m[92m   Compiling[0m typenum v1.20.1
+2026-12-08T13:47:18.0337560Z [1m[92m   Compiling[0m proc-macro2 v1.0.107
+2026-12-08T13:47:18.3834350Z [1m[92m   Compiling[0m generic-array v0.14.7
+2026-12-08T13:47:18.7814940Z [1m[92m   Compiling[0m quote v1.0.47
+2026-12-08T13:47:18.8821340Z [1m[92m   Compiling[0m unicode-ident v1.0.27
+2026-12-08T13:47:19.0244800Z [1m[92m   Compiling[0m subtle v2.6.1
+2026-12-08T13:47:19.3679900Z [1m[92m   Compiling[0m zeroize v1.9.2
+2026-12-08T13:47:19.6883840Z [1m[92m   Compiling[0m find-msvc-tools v0.1.17
+2026-12-08T13:47:20.4413860Z [1m[92m   Compiling[0m shlex v2.0.1
+2026-12-08T13:47:21.2246450Z [1m[92m   Compiling[0m cc v1.13.0
+2026-12-08T13:47:21.3461460Z [1m[92m   Compiling[0m cpufeatures v0.2.17
+2026-12-08T13:47:21.4320310Z [1m[92m   Compiling[0m zerocopy v0.8.66
+2026-12-08T13:47:22.1222020Z [1m[92m   Compiling[0m objc2 v0.6.5
+2026-12-08T13:47:22.4875120Z [1m[92m   Compiling[0m semver v1.0.28
+2026-12-08T13:47:23.2579400Z [1m[92m   Compiling[0m block-buffer v0.10.4
+2026-12-08T13:47:23.3427430Z [1m[92m   Compiling[0m rustc_version v0.4.1
+2026-12-08T13:47:23.4885250Z [1m[92m   Compiling[0m syn v3.0.10
+2026-12-08T13:47:23.8973740Z [1m[92m   Compiling[0m utf8parse v0.2.2
+2026-12-08T13:47:23.9997970Z [1m[92m   Compiling[0m objc2-encode v4.1.0
+2026-12-08T13:47:24.3948970Z [1m[92m   Compiling[0m getrandom v0.2.17
+2026-12-08T13:47:24.6189050Z [1m[92m   Compiling[0m rand_core v0.6.4
+2026-12-08T13:47:24.9466350Z [1m[92m   Compiling[0m crypto-common v0.1.7
+2026-12-08T13:47:25.1029960Z [1m[92m   Compiling[0m autocfg v1.5.1
+2026-12-08T13:47:25.2416610Z [1m[92m   Compiling[0m digest v0.10.7
+2026-12-08T13:47:25.5965290Z [1m[92m   Compiling[0m serde_core v1.0.229
+2026-12-08T13:47:25.9632350Z [1m[92m   Compiling[0m untrusted v0.9.0
+2026-12-08T13:47:27.6082820Z [1m[92m   Compiling[0m num-traits v0.2.19
+2026-12-08T13:47:28.2380350Z [1m[92m   Compiling[0m anstyle-parse v1.0.1
+2026-12-08T13:47:28.3380490Z [1m[92m   Compiling[0m ring v0.17.14
+2026-12-08T13:47:28.8895190Z [1m[92m   Compiling[0m curve25519-dalek v4.1.3
+2026-12-08T13:47:34.6744240Z [1m[92m   Compiling[0m inout v0.1.4
+2026-12-08T13:47:34.8790710Z [1m[92m   Compiling[0m syn v2.0.119
+2026-12-08T13:47:38.3379550Z [1m[92m   Compiling[0m rustls-pki-types v1.16.0
+2026-12-08T13:47:39.5894710Z [1m[92m   Compiling[0m crc32fast v1.5.6
+2026-12-08T13:47:40.3855730Z [1m[92m   Compiling[0m deranged v0.5.9
+2026-12-08T13:47:43.8465260Z [1m[92m   Compiling[0m num-conv v0.2.2
+2026-12-08T13:47:44.1097350Z [1m[92m   Compiling[0m powerfmt v0.2.1
+2026-12-08T13:47:44.2592700Z [1m[92m   Compiling[0m time-core v0.1.9
+2026-12-08T13:47:44.3931610Z [1m[92m   Compiling[0m anstyle v1.0.15
+2026-12-08T13:47:44.6090990Z [1m[92m   Compiling[0m anstyle-query v1.1.6
+2026-12-08T13:47:44.7121710Z [1m[92m   Compiling[0m colorchoice v1.0.6
+2026-12-08T13:47:44.7632750Z [1m[92m   Compiling[0m zmij v1.0.23
+2026-12-08T13:47:44.8260010Z [1m[92m   Compiling[0m is_terminal_polyfill v1.70.2
+2026-12-08T13:47:44.8289320Z [1m[92m   Compiling[0m core-foundation-sys v0.8.7
+2026-12-08T13:47:44.9397020Z [1m[92m   Compiling[0m anstream v1.0.1
+2026-12-08T13:47:45.3460790Z [1m[92m   Compiling[0m curve25519-dalek-derive v0.1.1
+2026-12-08T13:47:45.3463230Z [1m[92m   Compiling[0m time v0.3.55
+2026-12-08T13:47:45.8416730Z [1m[92m   Compiling[0m ppv-lite86 v0.2.21
+2026-12-08T13:47:46.4581870Z [1m[92m   Compiling[0m cipher v0.4.4
+2026-12-08T13:47:46.7165500Z [1m[92m   Compiling[0m block2 v0.6.2
+2026-12-08T13:47:47.2553800Z [1m[92m   Compiling[0m universal-hash v0.5.1
+2026-12-08T13:47:47.2631590Z [1m[92m   Compiling[0m mach2 v0.4.3
+2026-12-08T13:47:47.4189270Z [1m[92m   Compiling[0m base64 v0.22.1
+2026-12-08T13:47:49.1329870Z [1m[92m   Compiling[0m memchr v2.8.4
+2026-12-08T13:47:49.5086420Z [1m[92m   Compiling[0m serde_json v1.0.157
+2026-12-08T13:47:50.1814970Z [1m[92m   Compiling[0m clap_lex v1.1.2
+2026-12-08T13:47:50.7198220Z [1m[92m   Compiling[0m strsim v0.11.1
+2026-12-08T13:47:51.6477800Z [1m[92m   Compiling[0m base64ct v1.8.3
+2026-12-08T13:47:51.9142300Z [1m[92m   Compiling[0m adler2 v2.0.1
+2026-12-08T13:47:52.0330560Z [1m[92m   Compiling[0m simd-adler32 v0.3.10
+2026-12-08T13:47:52.0888090Z [1m[92m   Compiling[0m heck v0.5.0
+2026-12-08T13:47:52.4131460Z [1m[92m   Compiling[0m signature v2.2.0
+2026-12-08T13:47:52.4387020Z [1m[92m   Compiling[0m serde v1.0.229
+2026-12-08T13:47:52.5959900Z [1m[92m   Compiling[0m opaque-debug v0.3.1
+2026-12-08T13:47:52.6564640Z [1m[92m   Compiling[0m rustls v0.23.48
+2026-12-08T13:47:52.9706070Z [1m[92m   Compiling[0m poly1305 v0.8.0
+2026-12-08T13:47:53.0112250Z [1m[92m   Compiling[0m ed25519 v2.2.3
+2026-12-08T13:47:53.2347990Z [1m[92m   Compiling[0m clap_derive v4.6.9
+2026-12-08T13:47:53.5251150Z [1m[92m   Compiling[0m miniz_oxide v0.9.1
+2026-12-08T13:47:53.9243960Z [1m[92m   Compiling[0m password-hash v0.5.0
+2026-12-08T13:47:55.8493660Z [1m[92m   Compiling[0m clap_builder v4.6.10
+2026-12-08T13:47:56.1534800Z [1m[92m   Compiling[0m endpoint-sec-sys v0.4.3
+2026-12-08T13:47:56.7180520Z [1m[92m   Compiling[0m pem v3.0.6
+2026-12-08T13:47:59.0750030Z [1m[92m   Compiling[0m yasna v0.5.2
+2026-12-08T13:48:01.5133370Z [1m[92m   Compiling[0m chacha20 v0.9.1
+2026-12-08T13:48:01.9295540Z [1m[92m   Compiling[0m rand_chacha v0.3.1
+2026-12-08T13:48:02.1482790Z [1m[92m   Compiling[0m rustls-webpki v0.103.17
+2026-12-08T13:48:04.9419100Z [1m[92m   Compiling[0m iana-time-zone v0.1.65
+2026-12-08T13:48:05.1587760Z [1m[92m   Compiling[0m serde_derive v1.0.229
+2026-12-08T13:48:05.3653530Z [1m[92m   Compiling[0m blake2 v0.10.6
+2026-12-08T13:48:06.3493950Z [1m[92m   Compiling[0m sha2 v0.10.9
+2026-12-08T13:48:08.8192640Z [1m[92m   Compiling[0m aead v0.5.2
+2026-12-08T13:48:09.1706430Z [1m[92m   Compiling[0m attackguard-pro v0.3.0 (/Users/runner/work/AttackGuard/AttackGuard/agent-rs)
+2026-12-08T13:48:09.2562110Z [1m[92m   Compiling[0m itoa v1.0.19
+2026-12-08T13:48:09.6039130Z [1m[92m   Compiling[0m once_cell v1.21.4
+2026-12-08T13:48:09.6940060Z [1m[92m   Compiling[0m static_assertions v1.1.0
+2026-12-08T13:48:09.7996550Z [1m[92m   Compiling[0m endpoint-sec v0.4.3
+2026-12-08T13:48:18.9119260Z [1m[92m   Compiling[0m chacha20poly1305 v0.10.1
+2026-12-08T13:48:19.2704500Z [1m[92m   Compiling[0m ed25519-dalek v2.2.0
+2026-12-08T13:48:20.5008410Z [1m[92m   Compiling[0m argon2 v0.5.3
+2026-12-08T13:48:22.7006210Z [1m[92m   Compiling[0m chrono v0.4.45
+2026-12-08T13:48:26.1234480Z [1m[92m   Compiling[0m clap v4.6.10
+2026-12-08T13:48:26.4954180Z [1m[92m   Compiling[0m flate2 v1.1.11
+2026-12-08T13:48:27.0640910Z [1m[92m   Compiling[0m rand v0.8.8
+2026-12-08T13:48:28.7883800Z [1m[92m   Compiling[0m rcgen v0.13.2
+2026-12-08T13:48:30.2721120Z [1m[92m   Compiling[0m sysinfo v0.33.1
+2026-12-08T13:48:33.2632940Z [1m[92m   Compiling[0m hex v0.4.3
+2026-12-08T13:48:33.3649570Z [1m[92m   Compiling[0m obfstr v0.4.6
+2026-12-08T13:49:52.4059780Z [1m[92m    Finished[0m `release` profile [optimized] target(s) in 2m 34s
+2026-12-08T13:49:52.5477870Z total 7160
+2026-12-08T13:49:52.5482040Z -rwxr-xr-x  1 runner  staff   813792 Dec  8 13:49 ag-license
+2026-12-08T13:49:52.5502070Z -rwxr-xr-x  1 runner  staff  2847048 Dec  8 13:49 attackguard-pro
+2026-12-08T13:49:52.5780430Z ##[group]Run if [ -z "$AG_LICENSE_PUBKEY" ]; then
+2026-12-08T13:49:52.5788120Z [36;1mif [ -z "$AG_LICENSE_PUBKEY" ]; then[0m
+2026-12-08T13:49:52.5790080Z [36;1m  echo "::warning::AG_LICENSE_PUBKEY is not set: this build trusts the DEVELOPMENT licence key. Do not give it to customers."[0m
+2026-12-08T13:49:52.5792250Z [36;1mfi[0m
+2026-12-08T13:49:52.5907690Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-08T13:49:52.5908340Z env:
+2026-12-08T13:49:52.5913980Z   CARGO_TERM_COLOR: always
+2026-12-08T13:49:52.5915040Z   AG_LICENSE_PUBKEY: 
+2026-12-08T13:49:52.5921520Z ##[endgroup]
+2026-12-08T13:49:52.6432610Z ##[warning]AG_LICENSE_PUBKEY is not set: this build trusts the DEVELOPMENT licence key. Do not give it to customers.
+2026-12-08T13:49:52.6752960Z ##[group]Run echo "Authenticode (Windows): NOT signed - no certificate secret"
+2026-12-08T13:49:52.6754770Z [36;1mecho "Authenticode (Windows): NOT signed - no certificate secret"[0m
+2026-12-08T13:49:52.6755990Z [36;1mecho "Developer ID (macOS):   NOT signed - no Apple Developer ID secret"[0m
+2026-12-08T13:49:52.6758160Z [36;1mecho "Release manifest:       NOT signed - no AG_RELEASE_SIGNING_KEY secret"[0m
+2026-12-08T13:49:52.6838200Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-08T13:49:52.6838930Z env:
+2026-12-08T13:49:52.6839400Z   CARGO_TERM_COLOR: always
+2026-12-08T13:49:52.6840810Z   AG_LICENSE_PUBKEY: 
+2026-12-08T13:49:52.6841490Z ##[endgroup]
+2026-12-08T13:49:52.7047990Z Authenticode (Windows): NOT signed - no certificate secret
+2026-12-08T13:49:52.7049370Z Developer ID (macOS):   NOT signed - no Apple Developer ID secret
+2026-12-08T13:49:52.7051240Z Release manifest:       NOT signed - no AG_RELEASE_SIGNING_KEY secret
+2026-12-08T13:49:52.7140980Z ##[group]Run sudo /usr/bin/fs_usage -w -f filesys > /tmp/fsu.txt 2>&1 & P=$!
+2026-12-08T13:49:52.7142320Z [36;1msudo /usr/bin/fs_usage -w -f filesys > /tmp/fsu.txt 2>&1 & P=$![0m
+2026-12-08T13:49:52.7143550Z [36;1msleep 2; echo hello > /tmp/fsu-probe.txt; sleep 2; sudo kill $P || true; sleep 1[0m
+2026-12-08T13:49:52.7145380Z [36;1mwc -l /tmp/fsu.txt; head -5 /tmp/fsu.txt; grep fsu-probe /tmp/fsu.txt | head -5[0m
+2026-12-08T13:49:52.7222960Z shell: /bin/bash -e {0}
+2026-12-08T13:49:52.7223500Z env:
+2026-12-08T13:49:52.7223930Z   CARGO_TERM_COLOR: always
+2026-12-08T13:49:52.7225460Z   AG_LICENSE_PUBKEY: 
+2026-12-08T13:49:52.7233080Z ##[endgroup]
+2026-12-08T13:49:58.1661180Z    15357 /tmp/fsu.txt
+2026-12-08T13:49:58.1732230Z 13:49:53.192959  stat64                                 private/var/log/DiagnosticMessages                                                                                                                                    0.000025   syslogd.24067
+2026-12-08T13:49:58.1737020Z 13:49:53.192966  lseek             F=12   O=0x00000000         <SEEK_SET>                                                                                                                                                     0.000003   syslogd.24067
+2026-12-08T13:49:58.1739840Z 13:49:53.192974  read              F=12   B=0x8                                                                                                                                                                               0.000007   syslogd.24067
+2026-12-08T13:49:58.1742810Z 13:49:53.192975  lseek             F=12   O=0x00000000         <SEEK_SET>                                                                                                                                                     0.000001   syslogd.24067
+2026-12-08T13:49:58.1745960Z 13:49:53.192993  write             F=12   B=0x8                                                                                                                                                                               0.000017   syslogd.24067
+2026-12-08T13:49:58.2067040Z 13:49:54.870441  open              F=3        (_WC_T_________)  private/tmp/fsu-probe.txt                                                                                                                                     0.000248   bash.25084
+2026-12-08T13:49:58.2070560Z 13:49:54.870835    WrData[AT1]     D=0x040335a2  B=0x1000   /dev/disk1s1  private/tmp/fsu-probe.txt                                                                                                                           0.000283 W bash.25084
+2026-12-08T13:49:58.2074290Z 13:49:54.919186  lstat64                                /System/Volumes/Data/private/tmp/fsu-probe.txt                                                                                                                        0.000008   fseventsd.2658
+2026-12-08T13:49:58.2174680Z ##[group]Run sudo -E bash tests/live/unix.sh ../dist 2>&1 | tee ../dist/live-test-macos-x86_64.log; exit ${PIPESTATUS[0]}
+2026-12-08T13:49:58.2176520Z [36;1msudo -E bash tests/live/unix.sh ../dist 2>&1 | tee ../dist/live-test-macos-x86_64.log; exit ${PIPESTATUS[0]}[0m
+2026-12-08T13:49:58.2240660Z shell: /bin/bash -e {0}
+2026-12-08T13:49:58.2241170Z env:
+2026-12-08T13:49:58.2241600Z   CARGO_TERM_COLOR: always
+2026-12-08T13:49:58.2242130Z   AG_LICENSE_PUBKEY: 
+2026-12-08T13:49:58.2242610Z   ATTACKGUARD_PRO_DEBUG: 1
+2026-12-08T13:49:58.2243150Z ##[endgroup]
+2026-12-08T13:49:58.2895280Z 
+2026-12-08T13:49:58.2896400Z === version and licence (none installed)
+2026-12-08T13:49:58.2976880Z attackguard-pro pro-0.3.0
+2026-12-08T13:49:58.3058320Z Tier:      free
+2026-12-08T13:49:58.3060100Z Status:    no licence installed: detection and alerts only (free tier)
+2026-12-08T13:49:58.3061410Z Features:  detection and alerts only
+2026-12-08T13:49:58.3063320Z WARNING:   this build trusts the DEVELOPMENT licence key. Do not ship it to customers.
+2026-12-08T13:49:58.3064420Z 
+2026-12-08T13:49:58.3064840Z === 1. free tier: simulation is detected, not stopped
+2026-12-08T13:50:04.4045470Z [attackguard-pro] sensor files: fs_usage write tracing for exact process attribution (no Endpoint Security entitlement)
+2026-12-08T13:50:04.4047660Z [attackguard-pro] sensor processes: polling every 1s (fallback)
+2026-12-08T13:50:04.4049800Z [attackguard-pro] sensor files: polling /private/tmp/agp-protected.GdxF every 2s, process attributed by fs_usage (exact) (fallback)
+2026-12-08T13:50:14.6484080Z Creating 40 dummy documents in /tmp/agp-protected.GdxF/free-sim and starting a fake encryptor (20 files/s)...
+2026-12-08T13:50:14.6486220Z {
+2026-12-08T13:50:14.6489980Z   "files_created": 40,
+2026-12-08T13:50:14.6490720Z   "files_encrypted": 40,
+2026-12-08T13:50:14.6491620Z   "stopped_by_agent": false,
+2026-12-08T13:50:14.6492630Z   "child_exit": "finished normally (NOT stopped)",
+2026-12-08T13:50:14.6504780Z   "seconds": 10.206507364
+2026-12-08T13:50:14.6505570Z }
+2026-12-08T13:50:14.6507080Z NOT STOPPED: the encryptor ran to the end. Is the agent running with a Pro licence, and is /tmp/agp-protected.GdxF/free-sim protected?
+2026-12-08T13:50:17.0790710Z [attackguard-pro] ALERT CRITICAL Ransomware behaviour detected: attackguard-pro: /Users/runner/work/AttackGuard/AttackGuard/dist/attackguard-pro (pid 7124) wrote 12 files in 20s and 12 of 12 sampled look encrypted (entropy >= 7.2 bits/byte). Response: detected only, automatic process kill needs an AttackGuard Pro licence.
+2026-12-08T13:50:17.0794540Z PASS: free tier does not kill
+2026-12-08T13:50:17.0839350Z PASS: free tier still alerts
+2026-12-08T13:50:17.0840150Z 
+2026-12-08T13:50:17.0840650Z === 2. install a Pro licence (issued with the development key)
+2026-12-08T13:50:17.0922570Z Wrote /tmp/agp-live.RmxQ/ci-licence.json for CI Test Pty Ltd (AGP-569BD0FD6DEE, 3 machines, expires 2030-12-31)
+2026-12-08T13:50:17.1015790Z Licence installed. Restart the service to apply it.
+2026-12-08T13:50:17.1017230Z Tier:      pro
+2026-12-08T13:50:17.1017860Z Status:    valid until 2030-12-31
+2026-12-08T13:50:17.1018630Z Customer:  CI Test Pty Ltd
+2026-12-08T13:50:17.1020580Z Licence:   AGP-569BD0FD6DEE
+2026-12-08T13:50:17.1021390Z Machines:  3
+2026-12-08T13:50:17.1022000Z Issued:    2026-12-08
+2026-12-08T13:50:17.1023100Z Features:  console_link, deep_telemetry, isolation, ransomware_kill, tamper_protection
+2026-12-08T13:50:17.1024860Z WARNING:   this build trusts the DEVELOPMENT licence key. Do not ship it to customers.
+2026-12-08T13:50:17.1026420Z 
+2026-12-08T13:50:17.1026850Z === 2a. Pro: ransomware simulation is stopped
+2026-12-08T13:50:23.2424690Z [attackguard-pro] sensor files: fs_usage write tracing for exact process attribution (no Endpoint Security entitlement)
+2026-12-08T13:50:23.2427210Z [attackguard-pro] sensor processes: polling every 1s (fallback)
+2026-12-08T13:50:23.2434090Z [attackguard-pro] sensor files: polling /private/tmp/agp-protected.GdxF every 2s, process attributed by fs_usage (exact) (fallback)
+2026-12-08T13:50:23.2521100Z Creating 60 dummy documents in /tmp/agp-protected.GdxF/pro-sim and starting a fake encryptor (20 files/s)...
+2026-12-08T13:50:26.8366750Z {
+2026-12-08T13:50:26.8369920Z   "files_created": 60,
+2026-12-08T13:50:26.8378530Z   "files_encrypted": 29,
+2026-12-08T13:50:26.8386940Z   "stopped_by_agent": true,
+2026-12-08T13:50:26.8398020Z   "child_exit": "terminated: signal: 9 (SIGKILL)",
+2026-12-08T13:50:26.8413750Z   "seconds": 3.5643662799999998
+2026-12-08T13:50:26.8416480Z }
+2026-12-08T13:50:26.8419840Z PASS: the agent stopped the encryptor after 29 of 60 files.
+2026-12-08T13:50:26.8515060Z PASS: encryptor killed
+2026-12-08T13:50:26.8531380Z 
+2026-12-08T13:50:26.8540620Z === 2b. Pro: backup-destruction command is killed
+2026-12-08T13:50:32.9673540Z tests/live/unix.sh: line 47:  7453 Killed: 9               sh -c "sleep 30; true # $V delete shadows /all /quiet"
+2026-12-08T13:50:32.9678470Z PASS: backup-wipe process killed
+2026-12-08T13:50:32.9678980Z 
+2026-12-08T13:50:32.9679980Z === 2c. Pro: changing a decoy file is treated as ransomware
+2026-12-08T13:50:32.9741560Z decoy: /tmp/agp-protected.GdxF/!AttackGuard-decoy.docx.txt
+2026-12-08T13:50:39.0670660Z tests/live/unix.sh: line 55:  7527 Killed: 9               sh -c "echo encrypted >> '$DECOY'; sleep 30"
+2026-12-08T13:50:39.0672300Z PASS: decoy writer killed
+2026-12-08T13:50:39.0672640Z 
+2026-12-08T13:50:39.0673430Z === 2d. Pro: tampering with the agent's settings is stopped
+2026-12-08T13:50:45.2169410Z tests/live/unix.sh: line 61:  7635 Killed: 9               sh -c "echo '{}' > '$ATTACKGUARD_PRO_DATA/config.json'; sleep 30"
+2026-12-08T13:50:45.2171750Z PASS: tampering process killed
+2026-12-08T13:50:47.5069570Z [attackguard-pro] ALERT CRITICAL Ransomware behaviour stopped: attackguard-pro: /Users/runner/work/AttackGuard/AttackGuard/dist/attackguard-pro (pid 7394) wrote 12 files in 20s and 10 of 10 sampled look encrypted (entropy >= 7.2 bits/byte). Response: killed 1 process(es): attackguard-pro (7394).
+2026-12-08T13:50:47.5074840Z [attackguard-pro] ALERT CRITICAL Attempt to destroy backups: deletes Volume Shadow Copies: /bin/bash (pid 7453) ran a command that deletes Volume Shadow Copies, a common first step of ransomware. Response: killed 2 process(es): sleep (7457), bash (7453).
+2026-12-08T13:50:47.5079980Z [attackguard-pro] ALERT CRITICAL Ransomware behaviour stopped: bash: /bin/bash (pid 7527) changed a decoy file that no person or normal program touches (/private/tmp/agp-protected.GdxF/!AttackGuard-decoy.docx.txt). Response: killed 2 process(es): sleep (7529), bash (7527).
+2026-12-08T13:50:47.5084170Z [attackguard-pro] ALERT CRITICAL Attempt to tamper with AttackGuard Pro: /bin/bash (pid 7635) changed /private/tmp/agp-live.RmxQ/config.json which belongs to the security agent. Response: killed 2 process(es): sleep (7637), bash (7635).
+2026-12-08T13:50:47.5086380Z -- agent messages other than alerts:
+2026-12-08T13:50:47.5115300Z [attackguard-pro] pro-0.3.0 starting. Tier: pro (valid until 2030-12-31)
+2026-12-08T13:50:47.5117430Z [attackguard-pro] Endpoint Security unavailable (NotEntitled). This needs the Apple entitlement com.apple.developer.endpoint-security.client, root, and Full Disk Access. Using polling.
+2026-12-08T13:50:47.5120250Z [attackguard-pro] sensor files: fs_usage write tracing for exact process attribution (no Endpoint Security entitlement)
+2026-12-08T13:50:47.5121880Z [attackguard-pro] sensor processes: polling every 1s (fallback)
+2026-12-08T13:50:47.5123530Z [attackguard-pro] sensor files: polling /private/tmp/agp-protected.GdxF every 2s, process attributed by fs_usage (exact) (fallback)
+2026-12-08T13:50:47.5125280Z ktrace_start: Resource busy
+2026-12-08T13:50:47.5126060Z [attackguard-pro] fs_usage ended; restarting it
+2026-12-08T13:50:47.5128570Z [fs_usage] 13:50:23.251888  open              F=3        (_WC_T______X__)  private/tmp/agp-protected.GdxF/pro-sim/AG-SIM-000.docx.txt                                                                                                    0.000065   attackguard-pro.26129
+2026-12-08T13:50:47.5131930Z [fs_usage] 13:50:23.252277  open              F=3        (_WC_T______X__)  private/tmp/agp-protected.GdxF/pro-sim/AG-SIM-001.docx.txt                                                                                                    0.000140   attackguard-pro.26129
+2026-12-08T13:50:47.5135440Z [fs_usage] 13:50:23.252327    WrData[AT1]     D=0x03fefe17  B=0x2000   /dev/disk1s1  private/tmp/agp-protected.GdxF/pro-sim/AG-SIM-000.docx.txt                                                                                          0.000290 W attackguard-pro.26129
+2026-12-08T13:50:47.5139320Z [fs_usage] 13:50:23.252677    WrData[AT1]     D=0x03fefe19  B=0x2000   /dev/disk1s1  private/tmp/agp-protected.GdxF/pro-sim/AG-SIM-001.docx.txt                                                                                          0.000344 W attackguard-pro.26129
+2026-12-08T13:50:47.5144180Z [fs_usage] 13:50:23.252707  open              F=3        (_WC_T______X__)  private/tmp/agp-protected.GdxF/pro-sim/AG-SIM-002.docx.txt                                                                                                    0.000100   attackguard-pro.26129
+2026-12-08T13:50:47.5146430Z 
+2026-12-08T13:50:47.5146590Z === 3. encrypted journal
+2026-12-08T13:50:47.5204260Z #5    2026-12-08T13:50:40+00:00  CRITICAL Attempt to tamper with AttackGuard Pro
+2026-12-08T13:50:47.5226780Z        /bin/bash (pid 7635) changed /private/tmp/agp-live.RmxQ/config.json which belongs to the security agent. Response: killed 2 process(es): sleep (7637), bash (7635).
+2026-12-08T13:50:47.5228240Z 
+2026-12-08T13:50:47.5228920Z #4    2026-12-08T13:50:34+00:00  CRITICAL Ransomware behaviour stopped: bash
+2026-12-08T13:50:47.5231320Z        /bin/bash (pid 7527) changed a decoy file that no person or normal program touches (/private/tmp/agp-protected.GdxF/!AttackGuard-decoy.docx.txt). Response: killed 2 process(es): sleep (7529), bash (7527).
+2026-12-08T13:50:47.5233810Z 
+2026-12-08T13:50:47.5234450Z #3    2026-12-08T13:50:28+00:00  CRITICAL Attempt to destroy backups: deletes Volume Shadow Copies
+2026-12-08T13:50:47.5236470Z        /bin/bash (pid 7453) ran a command that deletes Volume Shadow Copies, a common first step of ransomware. Response: killed 2 process(es): sleep (7457), bash (7453).
+2026-12-08T13:50:47.5238070Z 
+2026-12-08T13:50:47.5238570Z #2    2026-12-08T13:50:26+00:00  CRITICAL Ransomware behaviour stopped: attackguard-pro
+2026-12-08T13:50:47.5241550Z        /Users/runner/work/AttackGuard/AttackGuard/dist/attackguard-pro (pid 7394) wrote 12 files in 20s and 10 of 10 sampled look encrypted (entropy >= 7.2 bits/byte). Response: killed 1 process(es): attackguard-pro (7394).
+2026-12-08T13:50:47.5244200Z 
+2026-12-08T13:50:47.5244800Z #1    2026-12-08T13:50:08+00:00  CRITICAL Ransomware behaviour detected: attackguard-pro
+2026-12-08T13:50:47.5248430Z        /Users/runner/work/AttackGuard/AttackGuard/dist/attackguard-pro (pid 7124) wrote 12 files in 20s and 12 of 12 sampled look encrypted (entropy >= 7.2 bits/byte). Response: detected only, automatic process kill needs an AttackGuard Pro licence.
+2026-12-08T13:50:47.5250370Z 
+2026-12-08T13:50:47.5286070Z Journal OK: 5 alert(s), every record decrypts and the hash chain is unbroken.
+2026-12-08T13:50:47.5291730Z PASS: journal verifies
+2026-12-08T13:50:47.5337660Z PASS: journal holds no plain text
+2026-12-08T13:50:47.5407800Z {
+2026-12-08T13:50:47.5408310Z   "version": "pro-0.3.0",
+2026-12-08T13:50:47.5409010Z   "pid": 7367,
+2026-12-08T13:50:47.5409500Z   "started": "2026-12-08T13:50:17+00:00",
+2026-12-08T13:50:47.5410090Z   "updated": "2026-12-08T13:50:47+00:00",
+2026-12-08T13:50:47.5410710Z   "tier": "pro",
+2026-12-08T13:50:47.5411250Z   "licence": "valid until 2030-12-31 [DEVELOPMENT KEY BUILD]",
+2026-12-08T13:50:47.5411920Z   "features": [
+2026-12-08T13:50:47.5412490Z     "console_link",
+2026-12-08T13:50:47.5412920Z     "deep_telemetry",
+2026-12-08T13:50:47.5413330Z     "isolation",
+2026-12-08T13:50:47.5413950Z     "ransomware_kill",
+2026-12-08T13:50:47.5415010Z     "tamper_protection"
+2026-12-08T13:50:47.5415640Z   ],
+2026-12-08T13:50:47.5415990Z   "sensors": [
+2026-12-08T13:50:47.5417320Z     "files: fs_usage write tracing for exact process attribution (no Endpoint Security entitlement)",
+2026-12-08T13:50:47.5418910Z     "processes: polling every 1s (fallback)",
+2026-12-08T13:50:47.5421050Z     "files: polling /private/tmp/agp-protected.GdxF every 2s, process attributed by fs_usage (exact) (fallback)"
+2026-12-08T13:50:47.5422950Z   ],
+2026-12-08T13:50:47.5423480Z   "events": {
+2026-12-08T13:50:47.5423850Z     "file_write": 86,
+2026-12-08T13:50:47.5424450Z     "process_exit": 29,
+2026-12-08T13:50:47.5424910Z     "process_start": 15
+2026-12-08T13:50:47.5425330Z   },
+2026-12-08T13:50:47.5425690Z   "alerts": 4,
+2026-12-08T13:50:47.5426330Z   "last_alert": "2026-12-08T13:50:40+00:00 Attempt to tamper with AttackGuard Pro",
+2026-12-08T13:50:47.5427160Z   "console": "not enrolled",
+2026-12-08T13:50:47.5427680Z   "isolation": "none",
+2026-12-08T13:50:47.5428120Z   "canaries": 2,
+2026-12-08T13:50:47.5428610Z   "self_check": "unsigned build (no release manifest)"
+2026-12-08T13:50:47.5429190Z }
+2026-12-08T13:50:47.5429390Z 
+2026-12-08T13:50:47.5429630Z === 4. tamper protection: password and file lock
+2026-12-08T13:50:47.5943290Z Uninstall password set. It is needed to uninstall, unlock files or release isolation locally.
+2026-12-08T13:50:47.6026520Z locked   /tmp/agp-live.RmxQ/config.json
+2026-12-08T13:50:47.6027290Z locked   /tmp/agp-live.RmxQ/license.json
+2026-12-08T13:50:47.6032340Z tests/live/unix.sh: line 77: /tmp/agp-live.RmxQ/license.json: Operation not permitted
+2026-12-08T13:50:47.6033690Z write refused
+2026-12-08T13:50:47.6034220Z PASS: locked licence file cannot be changed, even by root
+2026-12-08T13:50:47.6389610Z error: wrong password
+2026-12-08T13:50:47.6407280Z PASS: wrong password refused
+2026-12-08T13:50:47.6741410Z unlocked /tmp/agp-live.RmxQ/config.json
+2026-12-08T13:50:47.6742720Z unlocked /tmp/agp-live.RmxQ/license.json
+2026-12-08T13:50:47.6744230Z Tamper response paused for 1 minute(s). Run 'protect lock' when done.
+2026-12-08T13:50:47.6795930Z 
+2026-12-08T13:50:47.6796670Z ALL LIVE TESTS PASSED
+2026-12-08T13:50:47.7351880Z ##[group]Run if [ "$RUNNER_OS" = Windows ]; then
+2026-12-08T13:50:47.7352670Z [36;1mif [ "$RUNNER_OS" = Windows ]; then[0m
+2026-12-08T13:50:47.7353500Z [36;1m  ../dist/attackguard-pro.exe install && sleep 5 && sc.exe query AttackGuardPro[0m
+2026-12-08T13:50:47.7356300Z [36;1m  if sc.exe stop AttackGuardPro; then echo "FAIL: an administrator could stop the service"; exit 1; else echo "PASS: an administrator cannot stop the service (only SYSTEM / the uninstaller)"; fi[0m
+2026-12-08T13:50:47.7359310Z [36;1m  ../dist/attackguard-pro.exe uninstall --purge[0m
+2026-12-08T13:50:47.7360570Z [36;1m  if sc.exe query AttackGuardPro; then echo "FAIL: service still there"; exit 1; else echo "PASS: service removed"; fi[0m
+2026-12-08T13:50:47.7361660Z [36;1melse[0m
+2026-12-08T13:50:47.7362130Z [36;1m  sudo ../dist/attackguard-pro install && sleep 5[0m
+2026-12-08T13:50:47.7363630Z [36;1m  if [ "$RUNNER_OS" = Linux ]; then systemctl status attackguard-pro --no-pager | head -5; else sudo launchctl print system/com.attackguard.pro | head -8; fi[0m
+2026-12-08T13:50:47.7365060Z [36;1m  sudo ../dist/attackguard-pro status[0m
+2026-12-08T13:50:47.7365690Z [36;1m  sudo ../dist/attackguard-pro uninstall --purge[0m
+2026-12-08T13:50:47.7366260Z [36;1mfi[0m
+2026-12-08T13:50:47.7430000Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-08T13:50:47.7430770Z env:
+2026-12-08T13:50:47.7431120Z   CARGO_TERM_COLOR: always
+2026-12-08T13:50:47.7431560Z   AG_LICENSE_PUBKEY: 
+2026-12-08T13:50:47.7431940Z ##[endgroup]
+2026-12-08T13:50:47.8192010Z installed /Library/AttackGuardPro/attackguard-pro
+2026-12-08T13:50:47.8300910Z wrote /Library/Application Support/AttackGuardPro/config.json
+2026-12-08T13:50:47.8310540Z launchd daemon com.attackguard.pro loaded (KeepAlive)
+2026-12-08T13:50:53.0030390Z system/com.attackguard.pro = {
+2026-12-08T13:50:53.0055720Z 	active count = 1
+2026-12-08T13:50:53.0060140Z 	path = /Library/LaunchDaemons/com.attackguard.pro.plist
+2026-12-08T13:50:53.0074820Z 	type = LaunchDaemon
+2026-12-08T13:50:53.0080460Z 	state = running
+2026-12-08T13:50:53.0093500Z 
+2026-12-08T13:50:53.0102060Z 	program = /Library/AttackGuardPro/attackguard-pro
+2026-12-08T13:50:53.0150620Z 	arguments = {
+2026-12-08T13:50:53.0472650Z {
+2026-12-08T13:50:53.0476020Z   "version": "pro-0.3.0",
+2026-12-08T13:50:53.0486390Z   "pid": 7734,
+2026-12-08T13:50:53.0491820Z   "started": "2026-12-08T13:50:47+00:00",
+2026-12-08T13:50:53.0510260Z   "updated": "2026-12-08T13:50:47+00:00",
+2026-12-08T13:50:53.0530860Z   "tier": "free",
+2026-12-08T13:50:53.0564730Z   "licence": "no licence installed: detection and alerts only (free tier) [DEVELOPMENT KEY BUILD]",
+2026-12-08T13:50:53.0578600Z   "features": [],
+2026-12-08T13:50:53.0587850Z   "sensors": [
+2026-12-08T13:50:53.0646060Z     "files: fs_usage write tracing for exact process attribution (no Endpoint Security entitlement)",
+2026-12-08T13:50:53.0650610Z     "processes: polling every 1s (fallback)",
+2026-12-08T13:50:53.0667560Z     "files: polling /Users every 2s, process attributed by fs_usage (exact) (fallback)"
+2026-12-08T13:50:53.0678000Z   ],
+2026-12-08T13:50:53.0688250Z   "events": {},
+2026-12-08T13:50:53.0691320Z   "alerts": 0,
+2026-12-08T13:50:53.0692600Z   "last_alert": null,
+2026-12-08T13:50:53.0695570Z   "console": "not enrolled",
+2026-12-08T13:50:53.0698590Z   "isolation": "none",
+2026-12-08T13:50:53.0700780Z   "canaries": 6,
+2026-12-08T13:50:53.0702740Z   "self_check": "unsigned build (no release manifest)"
+2026-12-08T13:50:53.0707170Z }
+2026-12-08T13:50:53.0934140Z launchd daemon removed
+2026-12-08T13:50:53.0943060Z removed decoy files
+2026-12-08T13:50:53.0948460Z removed /Library/AttackGuardPro
+2026-12-08T13:50:53.0952580Z removed /Library/Application Support/AttackGuardPro (alerts, keys, licence)
+2026-12-08T13:50:53.1544190Z ##[group]Run actions/upload-artifact@v4
+2026-12-08T13:50:53.1545200Z with:
+2026-12-08T13:50:53.1545610Z   name: attackguard-pro-macos-x86_64
+2026-12-08T13:50:53.1546140Z   path: dist/
+2026-12-08T13:50:53.1546530Z   if-no-files-found: warn
+2026-12-08T13:50:53.1546990Z   compression-level: 6
+2026-12-08T13:50:53.1547440Z   overwrite: false
+2026-12-08T13:50:53.1547880Z   include-hidden-files: false
+2026-12-08T13:50:53.1548380Z env:
+2026-12-08T13:50:53.1548750Z   CARGO_TERM_COLOR: always
+2026-12-08T13:50:53.1549210Z   AG_LICENSE_PUBKEY: 
+2026-12-08T13:50:53.1549620Z ##[endgroup]
+2026-12-08T13:50:53.5092510Z (node:7943) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T13:50:53.5094000Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T13:50:53.5162700Z With the provided path, there will be 3 files uploaded
+2026-12-08T13:50:53.5168990Z Artifact name is valid!
+2026-12-08T13:50:53.5169610Z Root directory input is valid!
+2026-12-08T13:50:53.9407810Z Beginning upload of artifact content to blob storage
+2026-12-08T13:50:54.1095990Z (node:7943) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-08T13:50:54.9415300Z Uploaded bytes 1890585
+2026-12-08T13:50:55.0230440Z Finished uploading artifact content to blob storage!
+2026-12-08T13:50:55.0231620Z SHA256 digest of uploaded artifact zip is e5b4dd52b0f8843163ec38755d2e583e5c35ef173d24c24846748d556dcd828d
+2026-12-08T13:50:55.0232700Z Finalizing artifact upload
+2026-12-08T13:50:55.4296680Z Artifact attackguard-pro-macos-x86_64.zip successfully finalized. Artifact ID 16172753827
+2026-12-08T13:50:55.4298910Z Artifact attackguard-pro-macos-x86_64 has been successfully uploaded! Final size is 1890585 bytes. Artifact ID is 16172753827
+2026-12-08T13:50:55.4309160Z Artifact download URL: https://github.com/hksit/AttackGuard/actions/runs/48073668528/artifacts/16172753827
+2026-12-08T13:50:55.4787470Z Post job cleanup.
+2026-12-08T13:50:55.6188220Z [command]/usr/local/bin/git version
+2026-12-08T13:50:55.6309360Z git version 2.55.0
+2026-12-08T13:50:55.6346730Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/5c42b2c7-04d6-4000-99b4-656e5bffa58f/.gitconfig'
+2026-12-08T13:50:55.6362660Z Temporarily overriding HOME='/Users/runner/work/_temp/5c42b2c7-04d6-4000-99b4-656e5bffa58f' before making global git config changes
+2026-12-08T13:50:55.6364530Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T13:50:55.6369260Z [command]/usr/local/bin/git config --global --add safe.directory /Users/runner/work/AttackGuard/AttackGuard
+2026-12-08T13:50:55.6483500Z [command]/usr/local/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T13:50:55.6586840Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T13:50:55.7925800Z [command]/usr/local/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T13:50:55.8010240Z http.https://github.com/.extraheader
+2026-12-08T13:50:55.8024580Z [command]/usr/local/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-08T13:50:55.8129210Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T13:50:55.9501100Z [command]/usr/local/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-08T13:50:55.9601650Z [command]/usr/local/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-08T13:50:56.1040020Z Cleaning up orphan processes
+2026-12-08T13:50:56.4518410Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

@@ -33,8 +33,8 @@ it, but it kills nothing, isolates nothing and does not report to the console.
   CrowdStrike, SentinelOne or Microsoft Defender for Endpoint.
 - **Admin/root can defeat it.** Without a signed kernel driver (Windows ELAM/PPL) any user-mode agent can be
   stopped by a determined administrator. Tamper protection makes this slow, noisy and visible.
-- **Some files are lost before the kill.** In tests 8 to 14 of 60 dummy files were encrypted before the
-  process was stopped on Linux and Windows, and 21 to 24 on macOS without Apple's entitlement. Backups remain essential.
+- **Some files are lost before the kill.** In tests 6 to 14 of 60 dummy files were encrypted before the
+  process was stopped on Linux and Windows, and 21 to 32 on macOS without Apple's entitlement. Backups remain essential.
 - **macOS needs Apple's approval.** Endpoint Security requires the `com.apple.developer.endpoint-security.client`
   entitlement, which Apple grants to the vendor's Developer ID team on request. Until then, macOS uses a
   fallback: polling for changed files plus `fs_usage` (built into macOS) to name the exact process. It works

@@ -1,0 +1,878 @@
+﻿2026-12-08T13:45:43.9327152Z Current runner version: '2.338.2'
+2026-12-08T13:45:43.9357304Z ##[group]Runner Image Provisioner
+2026-12-08T13:45:43.9358179Z Hosted Compute Agent
+2026-12-08T13:45:43.9358842Z Version: 20261111.635
+2026-12-08T13:45:43.9359599Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-08T13:45:43.9360636Z Build Date: 2026-11-11T01:49:01Z
+2026-12-08T13:45:43.9361516Z Worker ID: {9650f55b-b500-46fd-95e1-6d3885f4b0c4}
+2026-12-08T13:45:43.9362334Z Region: eastus2
+2026-12-08T13:45:43.9362882Z Cloud: Azure
+2026-12-08T13:45:43.9363742Z ##[endgroup]
+2026-12-08T13:45:43.9365539Z ##[group]Operating System
+2026-12-08T13:45:43.9366259Z Microsoft Windows Server 2025
+2026-12-08T13:45:43.9366904Z 10.0.26100
+2026-12-08T13:45:43.9367489Z Datacenter
+2026-12-08T13:45:43.9368072Z ##[endgroup]
+2026-12-08T13:45:43.9368647Z ##[group]Runner Image
+2026-12-08T13:45:43.9369360Z Image: windows-2025-vs2026
+2026-12-08T13:45:43.9370008Z Version: 20261129.326.1
+2026-12-08T13:45:43.9371736Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261129.326/images/windows/Windows2025-VS2026-Readme.md
+2026-12-08T13:45:43.9373806Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261129.326
+2026-12-08T13:45:43.9374964Z ##[endgroup]
+2026-12-08T13:45:43.9376368Z ##[group]GITHUB_TOKEN Permissions
+2026-12-08T13:45:43.9378507Z Contents: read
+2026-12-08T13:45:43.9379192Z Metadata: read
+2026-12-08T13:45:43.9379753Z ##[endgroup]
+2026-12-08T13:45:43.9382382Z Secret source: Actions
+2026-12-08T13:45:43.9383398Z Cache mode: write
+2026-12-08T13:45:43.9384182Z Prepare workflow directory
+2026-12-08T13:45:43.9811118Z Prepare all required actions
+2026-12-08T13:45:43.9871374Z Getting action download info
+2026-12-08T13:45:44.1522435Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-08T13:45:44.2548094Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-08T13:45:44.5266433Z Complete job name: build-test (windows-latest, x86_64-pc-windows-msvc, windows-x86_64)
+2026-12-08T13:45:44.6823798Z ##[group]Run actions/checkout@v4
+2026-12-08T13:45:44.6824649Z with:
+2026-12-08T13:45:44.6824960Z   repository: hksit/AttackGuard
+2026-12-08T13:45:44.6829020Z   token: ***
+2026-12-08T13:45:44.6829385Z   ssh-strict: true
+2026-12-08T13:45:44.6829698Z   ssh-user: git
+2026-12-08T13:45:44.6830002Z   persist-credentials: true
+2026-12-08T13:45:44.6830338Z   clean: true
+2026-12-08T13:45:44.6830642Z   sparse-checkout-cone-mode: true
+2026-12-08T13:45:44.6831001Z   fetch-depth: 1
+2026-12-08T13:45:44.6831302Z   fetch-tags: false
+2026-12-08T13:45:44.6831606Z   show-progress: true
+2026-12-08T13:45:44.6831911Z   lfs: false
+2026-12-08T13:45:44.6832185Z   submodules: false
+2026-12-08T13:45:44.6832493Z   set-safe-directory: true
+2026-12-08T13:45:44.6832841Z   allow-unsafe-pr-checkout: false
+2026-12-08T13:45:44.6833516Z env:
+2026-12-08T13:45:44.6833795Z   CARGO_TERM_COLOR: always
+2026-12-08T13:45:44.6834156Z   AG_LICENSE_PUBKEY: 
+2026-12-08T13:45:44.6834465Z ##[endgroup]
+2026-12-08T13:45:44.7988286Z Syncing repository: hksit/AttackGuard
+2026-12-08T13:45:44.7989624Z ##[group]Getting Git version info
+2026-12-08T13:45:44.7990112Z Working directory is 'D:\a\AttackGuard\AttackGuard'
+2026-12-08T13:45:44.8989145Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-08T13:45:45.2754785Z git version 2.56.1.windows.1
+2026-12-08T13:45:45.2798598Z ##[endgroup]
+2026-12-08T13:45:45.2816557Z Temporarily overriding HOME='D:\a\_temp\71a72aa0-5ed5-4c48-b85a-5a352a058fd3' before making global git config changes
+2026-12-08T13:45:45.2818317Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T13:45:45.2825339Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AttackGuard\AttackGuard
+2026-12-08T13:45:45.3461158Z Deleting the contents of 'D:\a\AttackGuard\AttackGuard'
+2026-12-08T13:45:45.3466313Z ##[group]Initializing the repository
+2026-12-08T13:45:45.3473840Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AttackGuard\AttackGuard
+2026-12-08T13:45:45.4333653Z Initialized empty Git repository in D:/a/AttackGuard/AttackGuard/.git/
+2026-12-08T13:45:45.4375257Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/hksit/AttackGuard
+2026-12-08T13:45:45.5034979Z ##[endgroup]
+2026-12-08T13:45:45.5036264Z ##[group]Disabling automatic garbage collection
+2026-12-08T13:45:45.5043104Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-08T13:45:45.5364827Z ##[endgroup]
+2026-12-08T13:45:45.5365679Z ##[group]Setting up auth
+2026-12-08T13:45:45.5375378Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T13:45:45.5792286Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-08T13:45:47.3385290Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T13:45:47.3760860Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-08T13:45:47.9124268Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-08T13:45:47.9450212Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-08T13:45:48.4472997Z [command]"C:\Program Files\Git\bin\git.exe" config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-08T13:45:48.4796058Z ##[endgroup]
+2026-12-08T13:45:48.4863216Z ##[group]Fetching the repository
+2026-12-08T13:45:48.4866549Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +793696083e14e3d015d6b957aaf4196436a767e7:refs/remotes/pull/2/merge
+2026-12-08T13:45:49.8423592Z From https://github.com/hksit/AttackGuard
+2026-12-08T13:45:49.8424547Z  * [new ref]         793696083e14e3d015d6b957aaf4196436a767e7 -> pull/2/merge
+2026-12-08T13:45:49.8457172Z ##[endgroup]
+2026-12-08T13:45:49.8457514Z ##[group]Determining the checkout info
+2026-12-08T13:45:49.8459227Z ##[endgroup]
+2026-12-08T13:45:49.8467283Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-08T13:45:49.8879995Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-08T13:45:49.9216012Z ##[group]Checking out the ref
+2026-12-08T13:45:49.9223947Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force refs/remotes/pull/2/merge
+2026-12-08T13:45:50.1222798Z Note: switching to 'refs/remotes/pull/2/merge'.
+2026-12-08T13:45:50.1223284Z 
+2026-12-08T13:45:50.1223502Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-08T13:45:50.1223988Z changes and commit them, and you can discard any commits you make in this
+2026-12-08T13:45:50.1224468Z state without impacting any branches by switching back to a branch.
+2026-12-08T13:45:50.1224766Z 
+2026-12-08T13:45:50.1224950Z If you want to create a new branch to retain commits you create, you may
+2026-12-08T13:45:50.1226194Z do so (now or later) by using -c with the switch command. Example:
+2026-12-08T13:45:50.1226545Z 
+2026-12-08T13:45:50.1226736Z   git switch -c <new-branch-name>
+2026-12-08T13:45:50.1226963Z 
+2026-12-08T13:45:50.1227096Z Or undo this operation with:
+2026-12-08T13:45:50.1227291Z 
+2026-12-08T13:45:50.1227378Z   git switch -
+2026-12-08T13:45:50.1227534Z 
+2026-12-08T13:45:50.1227778Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-08T13:45:50.1229141Z 
+2026-12-08T13:45:50.1229612Z HEAD is now at 7936960 Merge 2e35493dabf686c0c3315b8ca049927f38c59d68 into 65d835780d73979624f5973fac835bd4e0bb6112
+2026-12-08T13:45:50.1300327Z ##[endgroup]
+2026-12-08T13:45:50.1687150Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-08T13:45:50.1970979Z 793696083e14e3d015d6b957aaf4196436a767e7
+2026-12-08T13:45:50.2343010Z ##[group]Run rustup update stable --no-self-update && rustup default stable
+2026-12-08T13:45:50.2343571Z [36;1mrustup update stable --no-self-update && rustup default stable[0m
+2026-12-08T13:45:50.2343904Z [36;1mrustup target add x86_64-pc-windows-msvc[0m
+2026-12-08T13:45:50.2344142Z [36;1mrustc --version[0m
+2026-12-08T13:45:50.2358796Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-08T13:45:50.2359139Z env:
+2026-12-08T13:45:50.2359309Z   CARGO_TERM_COLOR: always
+2026-12-08T13:45:50.2359500Z   AG_LICENSE_PUBKEY: 
+2026-12-08T13:45:50.2359659Z ##[endgroup]
+2026-12-08T13:45:54.2295744Z info: syncing channel updates for stable-x86_64-pc-windows-msvc
+2026-12-08T13:45:54.9250984Z 
+2026-12-08T13:45:54.9440789Z   stable-x86_64-pc-windows-msvc unchanged - rustc 1.100.1 (20ddd0171 2026-11-25)
+2026-12-08T13:45:54.9441104Z 
+2026-12-08T13:45:54.9784457Z info: using existing install for stable-x86_64-pc-windows-msvc
+2026-12-08T13:45:54.9839996Z info: default toolchain set to stable-x86_64-pc-windows-msvc
+2026-12-08T13:45:54.9840382Z 
+2026-12-08T13:45:55.0022564Z   stable-x86_64-pc-windows-msvc unchanged - rustc 1.100.1 (20ddd0171 2026-11-25)
+2026-12-08T13:45:55.0022971Z 
+2026-12-08T13:45:55.0796740Z info: component rust-std is up to date
+2026-12-08T13:45:55.8507390Z rustc 1.100.1 (20ddd0171 2026-11-25)
+2026-12-08T13:45:55.8892888Z ##[group]Run cargo test --locked
+2026-12-08T13:45:55.8893171Z [36;1mcargo test --locked[0m
+2026-12-08T13:45:55.8904187Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-08T13:45:55.8904484Z env:
+2026-12-08T13:45:55.8904644Z   CARGO_TERM_COLOR: always
+2026-12-08T13:45:55.8904821Z   AG_LICENSE_PUBKEY: 
+2026-12-08T13:45:55.8904982Z ##[endgroup]
+2026-12-08T13:45:58.4836333Z [1m[92m    Updating[0m crates.io index
+2026-12-08T13:45:59.9130384Z [1m[92m Downloading[0m crates ...
+2026-12-08T13:46:00.0564181Z [1m[92m  Downloaded[0m anstyle-wincon v3.0.12
+2026-12-08T13:46:00.1737179Z [1m[92m  Downloaded[0m adler2 v2.0.1
+2026-12-08T13:46:00.1871882Z [1m[92m  Downloaded[0m anstyle-parse v1.0.1
+2026-12-08T13:46:00.2001061Z [1m[92m  Downloaded[0m aead v0.5.2
+2026-12-08T13:46:00.2106189Z [1m[92m  Downloaded[0m anstyle-query v1.1.6
+2026-12-08T13:46:00.2179248Z [1m[92m  Downloaded[0m cipher v0.4.4
+2026-12-08T13:46:00.2291197Z [1m[92m  Downloaded[0m anstream v1.0.1
+2026-12-08T13:46:00.2463438Z [1m[92m  Downloaded[0m anstyle v1.0.15
+2026-12-08T13:46:00.2556550Z [1m[92m  Downloaded[0m argon2 v0.5.3
+2026-12-08T13:46:00.2676830Z [1m[92m  Downloaded[0m crc32fast v1.5.6
+2026-12-08T13:46:00.2842007Z [1m[92m  Downloaded[0m curve25519-dalek-derive v0.1.1
+2026-12-08T13:46:00.2913919Z [1m[92m  Downloaded[0m num-derive v0.4.2
+2026-12-08T13:46:00.3054773Z [1m[92m  Downloaded[0m heck v0.5.0
+2026-12-08T13:46:00.3197194Z [1m[92m  Downloaded[0m cpufeatures v0.2.17
+2026-12-08T13:46:00.3295767Z [1m[92m  Downloaded[0m num v0.4.3
+2026-12-08T13:46:00.3363022Z [1m[92m  Downloaded[0m time-core v0.1.9
+2026-12-08T13:46:00.3446019Z [1m[92m  Downloaded[0m windows-core v0.57.0
+2026-12-08T13:46:00.4029957Z [1m[92m  Downloaded[0m digest v0.10.7
+2026-12-08T13:46:00.4237285Z [1m[92m  Downloaded[0m base64ct v1.8.3
+2026-12-08T13:46:00.4510640Z [1m[92m  Downloaded[0m deranged v0.5.9
+2026-12-08T13:46:00.4583869Z [1m[92m  Downloaded[0m getrandom v0.4.4
+2026-12-08T13:46:00.4903205Z [1m[92m  Downloaded[0m rand_chacha v0.3.1
+2026-12-08T13:46:00.4989103Z [1m[92m  Downloaded[0m bitflags v2.13.2
+2026-12-08T13:46:00.5399192Z [1m[92m  Downloaded[0m ferrisetw v1.2.0
+2026-12-08T13:46:00.5825718Z [1m[92m  Downloaded[0m is_terminal_polyfill v1.70.2
+2026-12-08T13:46:00.5894245Z [1m[92m  Downloaded[0m memchr v2.8.4
+2026-12-08T13:46:00.6299510Z [1m[92m  Downloaded[0m opaque-debug v0.3.1
+2026-12-08T13:46:00.6408606Z [1m[92m  Downloaded[0m fastrand v2.5.0
+2026-12-08T13:46:00.6510493Z [1m[92m  Downloaded[0m getrandom v0.2.17
+2026-12-08T13:46:00.6846099Z [1m[92m  Downloaded[0m ed25519-dalek v2.2.0
+2026-12-08T13:46:00.7144383Z [1m[92m  Downloaded[0m find-msvc-tools v0.1.17
+2026-12-08T13:46:00.7318213Z [1m[92m  Downloaded[0m sha2 v0.10.9
+2026-12-08T13:46:00.7557561Z [1m[92m  Downloaded[0m num-complex v0.4.6
+2026-12-08T13:46:00.7648733Z [1m[92m  Downloaded[0m autocfg v1.5.1
+2026-12-08T13:46:01.2089984Z [1m[92m  Downloaded[0m bitflags v1.3.2
+2026-12-08T13:46:01.2740765Z [1m[92m  Downloaded[0m crypto-common v0.1.7
+2026-12-08T13:46:01.2907168Z [1m[92m  Downloaded[0m obfstr v0.4.6
+2026-12-08T13:46:01.3052081Z [1m[92m  Downloaded[0m log v0.4.35
+2026-12-08T13:46:01.3514484Z [1m[92m  Downloaded[0m num-traits v0.2.19
+2026-12-08T13:46:01.3741324Z [1m[92m  Downloaded[0m ppv-lite86 v0.2.21
+2026-12-08T13:46:01.3824675Z [1m[92m  Downloaded[0m block-buffer v0.10.4
+2026-12-08T13:46:01.3899287Z [1m[92m  Downloaded[0m inout v0.1.4
+2026-12-08T13:46:01.3978878Z [1m[92m  Downloaded[0m universal-hash v0.5.1
+2026-12-08T13:46:01.4040413Z [1m[92m  Downloaded[0m untrusted v0.9.0
+2026-12-08T13:46:01.4212636Z [1m[92m  Downloaded[0m utf8parse v0.2.2
+2026-12-08T13:46:01.4296985Z [1m[92m  Downloaded[0m version_check v0.9.5
+2026-12-08T13:46:01.4400675Z [1m[92m  Downloaded[0m sysinfo v0.33.1
+2026-12-08T13:46:01.5269645Z [1m[92m  Downloaded[0m generic-array v0.14.7
+2026-12-08T13:46:01.5374594Z [1m[92m  Downloaded[0m hex v0.4.3
+2026-12-08T13:46:01.5479519Z [1m[92m  Downloaded[0m windows-implement v0.57.0
+2026-12-08T13:46:01.5561018Z [1m[92m  Downloaded[0m windows-interface v0.57.0
+2026-12-08T13:46:01.5615237Z [1m[92m  Downloaded[0m num-iter v0.1.46
+2026-12-08T13:46:01.5691986Z [1m[92m  Downloaded[0m once_cell_polyfill v1.70.2
+2026-12-08T13:46:01.5772826Z [1m[92m  Downloaded[0m rustc_version v0.4.1
+2026-12-08T13:46:01.5864345Z [1m[92m  Downloaded[0m strsim v0.11.1
+2026-12-08T13:46:01.5999505Z [1m[92m  Downloaded[0m windows-targets v0.52.6
+2026-12-08T13:46:01.6062143Z [1m[92m  Downloaded[0m clap_lex v1.1.2
+2026-12-08T13:46:01.6132313Z [1m[92m  Downloaded[0m itoa v1.0.19
+2026-12-08T13:46:01.6260532Z [1m[92m  Downloaded[0m num-conv v0.2.2
+2026-12-08T13:46:01.6323372Z [1m[92m  Downloaded[0m powerfmt v0.2.1
+2026-12-08T13:46:01.7042046Z [1m[92m  Downloaded[0m cfg-if v1.0.5
+2026-12-08T13:46:01.7143469Z [1m[92m  Downloaded[0m widestring v1.2.1
+2026-12-08T13:46:01.7417966Z [1m[92m  Downloaded[0m unicode-ident v1.0.27
+2026-12-08T13:46:01.7643094Z [1m[92m  Downloaded[0m windows-link v0.2.1
+2026-12-08T13:46:01.7704624Z [1m[92m  Downloaded[0m zeroize v1.9.2
+2026-12-08T13:46:01.7814206Z [1m[92m  Downloaded[0m colorchoice v1.0.6
+2026-12-08T13:46:01.7874349Z [1m[92m  Downloaded[0m flate2 v1.1.11
+2026-12-08T13:46:01.8356586Z [1m[92m  Downloaded[0m num-integer v0.1.47
+2026-12-08T13:46:01.8460568Z [1m[92m  Downloaded[0m pkcs8 v0.10.2
+2026-12-08T13:46:01.9242995Z [1m[92m  Downloaded[0m rcgen v0.13.2
+2026-12-08T13:46:01.9417512Z [1m[92m  Downloaded[0m shlex v2.0.1
+2026-12-08T13:46:01.9533973Z [1m[92m  Downloaded[0m signature v2.2.0
+2026-12-08T13:46:01.9650243Z [1m[92m  Downloaded[0m simd-adler32 v0.3.10
+2026-12-08T13:46:01.9797355Z [1m[92m  Downloaded[0m subtle v2.6.1
+2026-12-08T13:46:01.9935881Z [1m[92m  Downloaded[0m windows-link v0.101.0
+2026-12-08T13:46:01.9997218Z [1m[92m  Downloaded[0m windows-result v0.1.2
+2026-12-08T13:46:02.0078636Z [1m[92m  Downloaded[0m yasna v0.5.2
+2026-12-08T13:46:02.0212289Z [1m[92m  Downloaded[0m chacha20 v0.9.1
+2026-12-08T13:46:02.0368144Z [1m[92m  Downloaded[0m const-oid v0.9.6
+2026-12-08T13:46:02.0498185Z [1m[92m  Downloaded[0m ed25519 v2.2.3
+2026-12-08T13:46:02.0671621Z [1m[92m  Downloaded[0m memoffset v0.9.1
+2026-12-08T13:46:02.0758418Z [1m[92m  Downloaded[0m num-bigint v0.4.8
+2026-12-08T13:46:02.1910035Z [1m[92m  Downloaded[0m num-rational v0.4.2
+2026-12-08T13:46:02.5255786Z [1m[92m  Downloaded[0m poly1305 v0.8.0
+2026-12-08T13:46:02.5470946Z [1m[92m  Downloaded[0m spki v0.7.3
+2026-12-08T13:46:02.5632969Z [1m[92m  Downloaded[0m clap_derive v4.6.9
+2026-12-08T13:46:02.6624479Z [1m[92m  Downloaded[0m pem v3.0.6
+2026-12-08T13:46:02.6720627Z [1m[92m  Downloaded[0m quote v1.0.47
+2026-12-08T13:46:02.7397797Z [1m[92m  Downloaded[0m rand_core v0.6.4
+2026-12-08T13:46:02.7486131Z [1m[92m  Downloaded[0m rustls-pki-types v1.16.0
+2026-12-08T13:46:03.5010392Z [1m[92m  Downloaded[0m semver v1.0.28
+2026-12-08T13:46:03.9976454Z [1m[92m  Downloaded[0m blake2 v0.10.6
+2026-12-08T13:46:04.0187977Z [1m[92m  Downloaded[0m serde_derive v1.0.229
+2026-12-08T13:46:04.0417924Z [1m[92m  Downloaded[0m tempfile v3.27.0
+2026-12-08T13:46:04.0809575Z [1m[92m  Downloaded[0m windows-service v0.8.1
+2026-12-08T13:46:04.1264292Z [1m[92m  Downloaded[0m byteorder v1.5.1
+2026-12-08T13:46:04.2182193Z [1m[92m  Downloaded[0m clap v4.6.10
+2026-12-08T13:46:05.2864207Z [1m[92m  Downloaded[0m der v0.7.10
+2026-12-08T13:46:06.0318112Z [1m[92m  Downloaded[0m once_cell v1.21.4
+2026-12-08T13:46:06.0917426Z [1m[92m  Downloaded[0m password-hash v0.5.0
+2026-12-08T13:46:06.5460156Z [1m[92m  Downloaded[0m zmij v1.0.23
+2026-12-08T13:46:06.6286780Z [1m[92m  Downloaded[0m chacha20poly1305 v0.10.1
+2026-12-08T13:46:06.6857242Z [1m[92m  Downloaded[0m chrono v0.4.45
+2026-12-08T13:46:07.0111345Z [1m[92m  Downloaded[0m proc-macro2 v1.0.107
+2026-12-08T13:46:07.4276725Z [1m[92m  Downloaded[0m serde v1.0.229
+2026-12-08T13:46:07.5900399Z [1m[92m  Downloaded[0m serde_core v1.0.229
+2026-12-08T13:46:08.1785490Z [1m[92m  Downloaded[0m base64 v0.22.1
+2026-12-08T13:46:08.2555171Z [1m[92m  Downloaded[0m miniz_oxide v0.9.1
+2026-12-08T13:46:08.2765973Z [1m[92m  Downloaded[0m rand v0.8.8
+2026-12-08T13:46:08.3036277Z [1m[92m  Downloaded[0m rustls-webpki v0.103.17
+2026-12-08T13:46:08.3362410Z [1m[92m  Downloaded[0m typenum v1.20.1
+2026-12-08T13:46:08.3639684Z [1m[92m  Downloaded[0m ntapi v0.4.3
+2026-12-08T13:46:08.4018578Z [1m[92m  Downloaded[0m zerocopy v0.7.35
+2026-12-08T13:46:08.7088537Z [1m[92m  Downloaded[0m cc v1.13.0
+2026-12-08T13:46:08.7333373Z [1m[92m  Downloaded[0m clap_builder v4.6.10
+2026-12-08T13:46:08.7786292Z [1m[92m  Downloaded[0m serde_json v1.0.157
+2026-12-08T13:46:08.8504474Z [1m[92m  Downloaded[0m syn v3.0.10
+2026-12-08T13:46:08.9387253Z [1m[92m  Downloaded[0m zlib-rs v0.6.9
+2026-12-08T13:46:09.0039148Z [1m[92m  Downloaded[0m syn v2.0.119
+2026-12-08T13:46:09.0771703Z [1m[92m  Downloaded[0m time v0.3.55
+2026-12-08T13:46:09.1947662Z [1m[92m  Downloaded[0m curve25519-dalek v4.1.3
+2026-12-08T13:46:10.3526619Z [1m[92m  Downloaded[0m rustls v0.23.48
+2026-12-08T13:46:10.4457561Z [1m[92m  Downloaded[0m zerocopy v0.8.66
+2026-12-08T13:46:11.1537523Z [1m[92m  Downloaded[0m libc v0.2.191
+2026-12-08T13:46:12.2234083Z [1m[92m  Downloaded[0m ring v0.17.14
+2026-12-08T13:46:12.9051924Z [1m[92m  Downloaded[0m windows_x86_64_msvc v0.52.6
+2026-12-08T13:46:12.9209263Z [1m[92m  Downloaded[0m winapi v0.3.9
+2026-12-08T13:46:13.1679007Z [1m[92m  Downloaded[0m windows-sys v0.59.0
+2026-12-08T13:46:13.6432617Z [1m[92m  Downloaded[0m windows-sys v0.101.0
+2026-12-08T13:46:15.5315767Z [1m[92m  Downloaded[0m windows-sys v0.61.2
+2026-12-08T13:46:15.7956007Z [1m[92m  Downloaded[0m windows v0.57.0
+2026-12-08T13:46:18.9511415Z [1m[92m   Compiling[0m cfg-if v1.0.5
+2026-12-08T13:46:18.9511949Z [1m[92m   Compiling[0m proc-macro2 v1.0.107
+2026-12-08T13:46:18.9512334Z [1m[92m   Compiling[0m quote v1.0.47
+2026-12-08T13:46:18.9512658Z [1m[92m   Compiling[0m version_check v0.9.5
+2026-12-08T13:46:27.1241561Z [1m[92m   Compiling[0m getrandom v0.2.17
+2026-12-08T13:46:31.9477107Z [1m[92m   Compiling[0m unicode-ident v1.0.27
+2026-12-08T13:46:32.2544260Z [1m[92m   Compiling[0m generic-array v0.14.7
+2026-12-08T13:46:32.4144583Z [1m[92m   Compiling[0m rand_core v0.6.4
+2026-12-08T13:46:32.9706413Z [1m[92m   Compiling[0m typenum v1.20.1
+2026-12-08T13:46:34.4830064Z [1m[92m   Compiling[0m autocfg v1.5.1
+2026-12-08T13:46:35.9468652Z [1m[92m   Compiling[0m subtle v2.6.1
+2026-12-08T13:46:36.0799355Z [1m[92m   Compiling[0m num-traits v0.2.19
+2026-12-08T13:46:37.5873476Z [1m[92m   Compiling[0m windows_x86_64_msvc v0.52.6
+2026-12-08T13:46:37.8829916Z [1m[92m   Compiling[0m zeroize v1.9.2
+2026-12-08T13:46:38.3039504Z [1m[92m   Compiling[0m crypto-common v0.1.7
+2026-12-08T13:46:38.4718280Z [1m[92m   Compiling[0m shlex v2.0.1
+2026-12-08T13:46:38.6882351Z [1m[92m   Compiling[0m find-msvc-tools v0.1.17
+2026-12-08T13:46:38.7443824Z [1m[92m   Compiling[0m cpufeatures v0.2.17
+2026-12-08T13:46:38.8171041Z [1m[92m   Compiling[0m windows-targets v0.52.6
+2026-12-08T13:46:38.9101403Z [1m[92m   Compiling[0m block-buffer v0.10.4
+2026-12-08T13:46:39.0350430Z [1m[92m   Compiling[0m zerocopy v0.8.66
+2026-12-08T13:46:39.0755136Z [1m[92m   Compiling[0m windows-link v0.101.0
+2026-12-08T13:46:39.1291595Z [1m[92m   Compiling[0m windows-sys v0.101.0
+2026-12-08T13:46:39.5227430Z [1m[92m   Compiling[0m cc v1.13.0
+2026-12-08T13:46:39.7777784Z [1m[92m   Compiling[0m syn v2.0.119
+2026-12-08T13:46:39.8538304Z [1m[92m   Compiling[0m digest v0.10.7
+2026-12-08T13:46:40.0741322Z [1m[92m   Compiling[0m num-integer v0.1.47
+2026-12-08T13:46:40.2272271Z [1m[92m   Compiling[0m semver v1.0.28
+2026-12-08T13:46:40.5093268Z [1m[92m   Compiling[0m rustc_version v0.4.1
+2026-12-08T13:46:40.7993459Z [1m[92m   Compiling[0m syn v3.0.10
+2026-12-08T13:46:41.7417197Z [1m[92m   Compiling[0m ring v0.17.14
+2026-12-08T13:46:44.2230721Z [1m[92m   Compiling[0m windows-implement v0.57.0
+2026-12-08T13:46:45.0421840Z [1m[92m   Compiling[0m windows-interface v0.57.0
+2026-12-08T13:46:45.0914547Z [1m[92m   Compiling[0m windows-result v0.1.2
+2026-12-08T13:46:45.0979722Z [1m[92m   Compiling[0m windows-link v0.2.1
+2026-12-08T13:46:45.1456671Z [1m[92m   Compiling[0m utf8parse v0.2.2
+2026-12-08T13:46:45.2513213Z [1m[92m   Compiling[0m once_cell_polyfill v1.70.2
+2026-12-08T13:46:45.3217819Z [1m[92m   Compiling[0m untrusted v0.9.0
+2026-12-08T13:46:45.3406321Z [1m[92m   Compiling[0m serde_core v1.0.229
+2026-12-08T13:46:45.4102217Z [1m[92m   Compiling[0m anstyle v1.0.15
+2026-12-08T13:46:45.6727662Z [1m[92m   Compiling[0m winapi v0.3.9
+2026-12-08T13:46:45.8770836Z [1m[92m   Compiling[0m anstyle-wincon v3.0.12
+2026-12-08T13:46:46.1254471Z [1m[92m   Compiling[0m windows-core v0.57.0
+2026-12-08T13:46:46.1866105Z [1m[92m   Compiling[0m anstyle-parse v1.0.1
+2026-12-08T13:46:46.3269188Z [1m[92m   Compiling[0m ppv-lite86 v0.2.21
+2026-12-08T13:46:46.3774415Z [1m[92m   Compiling[0m curve25519-dalek v4.1.3
+2026-12-08T13:46:46.6870154Z [1m[92m   Compiling[0m num-bigint v0.4.8
+2026-12-08T13:46:46.9057927Z [1m[92m   Compiling[0m anstyle-query v1.1.6
+2026-12-08T13:46:47.0267651Z [1m[92m   Compiling[0m rustls-pki-types v1.16.0
+2026-12-08T13:46:47.7252561Z [1m[92m   Compiling[0m inout v0.1.4
+2026-12-08T13:46:47.8277037Z [1m[92m   Compiling[0m memoffset v0.9.1
+2026-12-08T13:46:47.9276593Z [1m[92m   Compiling[0m crc32fast v1.5.6
+2026-12-08T13:46:48.1720523Z [1m[92m   Compiling[0m colorchoice v1.0.6
+2026-12-08T13:46:48.2693448Z [1m[92m   Compiling[0m is_terminal_polyfill v1.70.2
+2026-12-08T13:46:48.2965032Z [1m[92m   Compiling[0m deranged v0.5.9
+2026-12-08T13:46:48.3345801Z [1m[92m   Compiling[0m libc v0.2.191
+2026-12-08T13:46:48.8946795Z [1m[92m   Compiling[0m ntapi v0.4.3
+2026-12-08T13:46:48.9201934Z [1m[92m   Compiling[0m once_cell v1.21.4
+2026-12-08T13:46:49.1667279Z [1m[92m   Compiling[0m num-conv v0.2.2
+2026-12-08T13:46:49.3048843Z [1m[92m   Compiling[0m time-core v0.1.9
+2026-12-08T13:46:49.3325123Z [1m[92m   Compiling[0m zmij v1.0.23
+2026-12-08T13:46:49.5237068Z [1m[92m   Compiling[0m powerfmt v0.2.1
+2026-12-08T13:46:49.6955075Z [1m[92m   Compiling[0m time v0.3.55
+2026-12-08T13:46:49.7429818Z [1m[92m   Compiling[0m anstream v1.0.1
+2026-12-08T13:46:49.8851247Z [1m[92m   Compiling[0m num-rational v0.4.2
+2026-12-08T13:46:50.0095253Z [1m[92m   Compiling[0m cipher v0.4.4
+2026-12-08T13:46:50.1700299Z [1m[92m   Compiling[0m windows v0.57.0
+2026-12-08T13:46:50.2450382Z [1m[92m   Compiling[0m rand_chacha v0.3.1
+2026-12-08T13:46:50.9044958Z [1m[92m   Compiling[0m windows-sys v0.61.2
+2026-12-08T13:46:52.1585239Z [1m[92m   Compiling[0m curve25519-dalek-derive v0.1.1
+2026-12-08T13:46:52.8824575Z [1m[92m   Compiling[0m num-iter v0.1.46
+2026-12-08T13:46:52.9729593Z [1m[92m   Compiling[0m num-complex v0.4.6
+2026-12-08T13:46:53.3720371Z [1m[92m   Compiling[0m universal-hash v0.5.1
+2026-12-08T13:46:53.4672106Z [1m[92m   Compiling[0m simd-adler32 v0.3.10
+2026-12-08T13:46:53.4915160Z [1m[92m   Compiling[0m serde_json v1.0.157
+2026-12-08T13:46:53.7216638Z [1m[92m   Compiling[0m byteorder v1.5.1
+2026-12-08T13:46:53.8479881Z [1m[92m   Compiling[0m clap_lex v1.1.2
+2026-12-08T13:46:53.8757625Z [1m[92m   Compiling[0m base64ct v1.8.3
+2026-12-08T13:46:53.9568540Z [1m[92m   Compiling[0m serde v1.0.229
+2026-12-08T13:46:54.1421190Z [1m[92m   Compiling[0m rustls v0.23.48
+2026-12-08T13:46:54.1821719Z [1m[92m   Compiling[0m base64 v0.22.1
+2026-12-08T13:46:54.3490577Z [1m[92m   Compiling[0m getrandom v0.4.4
+2026-12-08T13:46:54.4149351Z [1m[92m   Compiling[0m widestring v1.2.1
+2026-12-08T13:46:54.6826065Z [1m[92m   Compiling[0m opaque-debug v0.3.1
+2026-12-08T13:46:54.7277900Z [1m[92m   Compiling[0m heck v0.5.0
+2026-12-08T13:46:54.7356430Z [1m[92m   Compiling[0m strsim v0.11.1
+2026-12-08T13:46:54.9272790Z [1m[92m   Compiling[0m signature v2.2.0
+2026-12-08T13:46:55.0962051Z [1m[92m   Compiling[0m adler2 v2.0.1
+2026-12-08T13:46:55.1973104Z [1m[92m   Compiling[0m memchr v2.8.4
+2026-12-08T13:46:55.3433554Z [1m[92m   Compiling[0m miniz_oxide v0.9.1
+2026-12-08T13:46:55.9127664Z [1m[92m   Compiling[0m ed25519 v2.2.3
+2026-12-08T13:46:56.0880668Z [1m[92m   Compiling[0m clap_derive v4.6.9
+2026-12-08T13:46:56.1077233Z [1m[92m   Compiling[0m clap_builder v4.6.10
+2026-12-08T13:46:56.3167109Z [1m[92m   Compiling[0m poly1305 v0.8.0
+2026-12-08T13:46:56.9176356Z [1m[92m   Compiling[0m pem v3.0.6
+2026-12-08T13:46:57.4480147Z [1m[92m   Compiling[0m password-hash v0.5.0
+2026-12-08T13:46:58.0391487Z [1m[92m   Compiling[0m zerocopy v0.7.35
+2026-12-08T13:46:58.2991509Z [1m[92m   Compiling[0m num v0.4.3
+2026-12-08T13:47:00.0978650Z [1m[92m   Compiling[0m rand v0.8.8
+2026-12-08T13:47:00.3345087Z [1m[92m   Compiling[0m yasna v0.5.2
+2026-12-08T13:47:00.8945900Z [1m[92m   Compiling[0m chacha20 v0.9.1
+2026-12-08T13:47:01.5148303Z [1m[92m   Compiling[0m rustls-webpki v0.103.17
+2026-12-08T13:47:01.8591017Z [1m[92m   Compiling[0m serde_derive v1.0.229
+2026-12-08T13:47:02.1342155Z [1m[92m   Compiling[0m num-derive v0.4.2
+2026-12-08T13:47:03.1489208Z [1m[92m   Compiling[0m blake2 v0.10.6
+2026-12-08T13:47:03.2801175Z [1m[92m   Compiling[0m sha2 v0.10.9
+2026-12-08T13:47:03.7341530Z [1m[92m   Compiling[0m aead v0.5.2
+2026-12-08T13:47:03.8239020Z [1m[92m   Compiling[0m attackguard-pro v0.3.0 (D:\a\AttackGuard\AttackGuard\agent-rs)
+2026-12-08T13:47:03.8792972Z [1m[92m   Compiling[0m bitflags v2.13.2
+2026-12-08T13:47:04.1261342Z [1m[92m   Compiling[0m log v0.4.35
+2026-12-08T13:47:04.1497639Z [1m[92m   Compiling[0m itoa v1.0.19
+2026-12-08T13:47:04.3035779Z [1m[92m   Compiling[0m bitflags v1.3.2
+2026-12-08T13:47:04.4020049Z [1m[92m   Compiling[0m windows-service v0.8.1
+2026-12-08T13:47:05.6298981Z [1m[92m   Compiling[0m chacha20poly1305 v0.10.1
+2026-12-08T13:47:05.7488653Z [1m[92m   Compiling[0m ed25519-dalek v2.2.0
+2026-12-08T13:47:06.0481055Z [1m[92m   Compiling[0m argon2 v0.5.3
+2026-12-08T13:47:06.4372257Z [1m[92m   Compiling[0m flate2 v1.1.11
+2026-12-08T13:47:06.7634119Z [1m[92m   Compiling[0m rcgen v0.13.2
+2026-12-08T13:47:06.9809252Z [1m[92m   Compiling[0m clap v4.6.10
+2026-12-08T13:47:07.1876454Z [1m[92m   Compiling[0m chrono v0.4.45
+2026-12-08T13:47:08.6123695Z [1m[92m   Compiling[0m windows-sys v0.59.0
+2026-12-08T13:47:09.0051063Z [1m[92m   Compiling[0m hex v0.4.3
+2026-12-08T13:47:09.2442992Z [1m[92m   Compiling[0m fastrand v2.5.0
+2026-12-08T13:47:09.5040409Z [1m[92m   Compiling[0m obfstr v0.4.6
+2026-12-08T13:47:09.6528499Z [1m[92m   Compiling[0m tempfile v3.27.0
+2026-12-08T13:47:12.0329229Z [1m[92m   Compiling[0m ferrisetw v1.2.0
+2026-12-08T13:47:12.1681698Z [1m[92m   Compiling[0m sysinfo v0.33.1
+2026-12-08T13:47:19.4883798Z [1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 1m 22s
+2026-12-08T13:47:19.5330290Z [1m[92m     Running[0m unittests src\lib.rs (target\debug\build\attackguard-pro/d9f84deb5cfb0fbe\out\attackguard_pro-d9f84deb5cfb0fbe.exe)
+2026-12-08T13:47:19.5479875Z 
+2026-12-08T13:47:19.5480290Z running 17 tests
+2026-12-08T13:47:19.5558085Z test console::tests::token_and_url_parsing ... ok
+2026-12-08T13:47:19.5559074Z test detect::tests::decoy_alerts_even_while_unknown_writer_is_quiet ... ok
+2026-12-08T13:47:19.5560051Z test detect::tests::decoy_and_rename_and_backup_killers ... ok
+2026-12-08T13:47:19.5892959Z test detect::tests::allowlisted_backup_tool_is_not_flagged ... ok
+2026-12-08T13:47:19.5902834Z test detect::tests::mass_encryption_is_flagged ... ok
+2026-12-08T13:47:19.5924009Z test detect::tests::tamper_with_agent_files ... ok
+2026-12-08T13:47:19.5927350Z test isolate::tests::complement_excludes_console_only ... ok
+2026-12-08T13:47:19.5930806Z test isolate::tests::status_text ... ok
+2026-12-08T13:47:19.5961414Z test entropy::tests::entropy_bounds ... ok
+2026-12-08T13:47:19.6090620Z test license::tests::embedded_key_verifies_dev_licences ... ok
+2026-12-08T13:47:19.6106721Z test crypto::tests::seal_open_roundtrip_and_tamper ... ok
+2026-12-08T13:47:19.6184749Z test respond::tests::refuses_critical_and_kills_tree ... ok
+2026-12-08T13:47:19.6200074Z test tamper::tests::maintenance_window ... ok
+2026-12-08T13:47:19.6441846Z test detect::tests::normal_editing_is_not_flagged ... ok
+2026-12-08T13:47:19.6659225Z test license::tests::valid_expired_grace_and_forged ... ok
+2026-12-08T13:47:19.7569253Z test journal::tests::append_read_verify_and_detect_tamper ... ok
+2026-12-08T13:47:20.8767210Z test tamper::tests::password_and_manifest ... ok
+2026-12-08T13:47:20.8767429Z 
+2026-12-08T13:47:20.8767663Z test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.33s
+2026-12-08T13:47:20.8767913Z 
+2026-12-08T13:47:20.8796535Z [1m[92m     Running[0m unittests src\bin\ag-license.rs (target\debug\build\attackguard-pro/f209fd08c21809cd\out\ag_license-f209fd08c21809cd.exe)
+2026-12-08T13:47:20.8881583Z 
+2026-12-08T13:47:20.8881766Z running 0 tests
+2026-12-08T13:47:20.8881928Z 
+2026-12-08T13:47:20.8882378Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-12-08T13:47:20.8882644Z 
+2026-12-08T13:47:20.8896172Z [1m[92m     Running[0m unittests src\main.rs (target\debug\build\attackguard-pro/ba2a54752b004a9e\out\attackguard_pro-ba2a54752b004a9e.exe)
+2026-12-08T13:47:20.8995554Z 
+2026-12-08T13:47:20.8995818Z running 0 tests
+2026-12-08T13:47:20.8995986Z 
+2026-12-08T13:47:20.8996299Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-12-08T13:47:20.8996724Z 
+2026-12-08T13:47:20.9010109Z [1m[92m   Doc-tests[0m attackguard_pro
+2026-12-08T13:47:21.7568016Z 
+2026-12-08T13:47:21.7568550Z running 0 tests
+2026-12-08T13:47:21.7568711Z 
+2026-12-08T13:47:21.7569010Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-12-08T13:47:21.7569631Z 
+2026-12-08T13:47:21.8069429Z ##[group]Run cargo build --release --locked --target x86_64-pc-windows-msvc
+2026-12-08T13:47:21.8069927Z [36;1mcargo build --release --locked --target x86_64-pc-windows-msvc[0m
+2026-12-08T13:47:21.8070220Z [36;1mmkdir -p ../dist[0m
+2026-12-08T13:47:21.8070681Z [36;1mcp target/x86_64-pc-windows-msvc/release/attackguard-pro* target/x86_64-pc-windows-msvc/release/ag-license* ../dist/ 2>/dev/null || true[0m
+2026-12-08T13:47:21.8071173Z [36;1mrm -f ../dist/*.d ../dist/*.pdb[0m
+2026-12-08T13:47:21.8071377Z [36;1mls -l ../dist[0m
+2026-12-08T13:47:21.8081215Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-08T13:47:21.8081527Z env:
+2026-12-08T13:47:21.8081676Z   CARGO_TERM_COLOR: always
+2026-12-08T13:47:21.8081852Z   AG_LICENSE_PUBKEY: 
+2026-12-08T13:47:21.8082024Z ##[endgroup]
+2026-12-08T13:47:22.1316048Z [1m[92m   Compiling[0m cfg-if v1.0.5
+2026-12-08T13:47:22.1316575Z [1m[92m   Compiling[0m proc-macro2 v1.0.107
+2026-12-08T13:47:22.1317100Z [1m[92m   Compiling[0m quote v1.0.47
+2026-12-08T13:47:22.1317650Z [1m[92m   Compiling[0m unicode-ident v1.0.27
+2026-12-08T13:47:22.2103180Z [1m[92m   Compiling[0m getrandom v0.2.17
+2026-12-08T13:47:22.2243714Z [1m[92m   Compiling[0m version_check v0.9.5
+2026-12-08T13:47:22.4625921Z [1m[92m   Compiling[0m generic-array v0.14.7
+2026-12-08T13:47:22.5978472Z [1m[92m   Compiling[0m rand_core v0.6.4
+2026-12-08T13:47:22.6428876Z [1m[92m   Compiling[0m typenum v1.20.1
+2026-12-08T13:47:22.7175498Z [1m[92m   Compiling[0m autocfg v1.5.1
+2026-12-08T13:47:22.8122876Z [1m[92m   Compiling[0m subtle v2.6.1
+2026-12-08T13:47:22.9368076Z [1m[92m   Compiling[0m zeroize v1.9.2
+2026-12-08T13:47:23.1155341Z [1m[92m   Compiling[0m windows_x86_64_msvc v0.52.6
+2026-12-08T13:47:23.1264620Z [1m[92m   Compiling[0m num-traits v0.2.19
+2026-12-08T13:47:23.4877906Z [1m[92m   Compiling[0m syn v2.0.119
+2026-12-08T13:47:23.6344644Z [1m[92m   Compiling[0m find-msvc-tools v0.1.17
+2026-12-08T13:47:24.3429993Z [1m[92m   Compiling[0m crypto-common v0.1.7
+2026-12-08T13:47:24.4338670Z [1m[92m   Compiling[0m shlex v2.0.1
+2026-12-08T13:47:24.4837123Z [1m[92m   Compiling[0m cpufeatures v0.2.17
+2026-12-08T13:47:24.5323208Z [1m[92m   Compiling[0m windows-targets v0.52.6
+2026-12-08T13:47:24.5625536Z [1m[92m   Compiling[0m cc v1.13.0
+2026-12-08T13:47:24.5767712Z [1m[92m   Compiling[0m block-buffer v0.10.4
+2026-12-08T13:47:24.5924102Z [1m[92m   Compiling[0m zerocopy v0.8.66
+2026-12-08T13:47:24.7066103Z [1m[92m   Compiling[0m windows-link v0.101.0
+2026-12-08T13:47:24.7537334Z [1m[92m   Compiling[0m windows-sys v0.101.0
+2026-12-08T13:47:24.9932821Z [1m[92m   Compiling[0m digest v0.10.7
+2026-12-08T13:47:25.2296774Z [1m[92m   Compiling[0m num-integer v0.1.47
+2026-12-08T13:47:25.7223223Z [1m[92m   Compiling[0m semver v1.0.28
+2026-12-08T13:47:26.0264614Z [1m[92m   Compiling[0m rustc_version v0.4.1
+2026-12-08T13:47:26.2874182Z [1m[92m   Compiling[0m windows-result v0.1.2
+2026-12-08T13:47:26.5134408Z [1m[92m   Compiling[0m syn v3.0.10
+2026-12-08T13:47:26.5516187Z [1m[92m   Compiling[0m ring v0.17.14
+2026-12-08T13:47:28.1312707Z [1m[92m   Compiling[0m windows-interface v0.57.0
+2026-12-08T13:47:28.9101395Z [1m[92m   Compiling[0m windows-implement v0.57.0
+2026-12-08T13:47:29.6745163Z [1m[92m   Compiling[0m winapi v0.3.9
+2026-12-08T13:47:30.1169430Z [1m[92m   Compiling[0m untrusted v0.9.0
+2026-12-08T13:47:30.1201036Z [1m[92m   Compiling[0m utf8parse v0.2.2
+2026-12-08T13:47:30.1960530Z [1m[92m   Compiling[0m serde_core v1.0.229
+2026-12-08T13:47:30.2039646Z [1m[92m   Compiling[0m anstyle v1.0.15
+2026-12-08T13:47:30.4495471Z [1m[92m   Compiling[0m once_cell_polyfill v1.70.2
+2026-12-08T13:47:30.5291259Z [1m[92m   Compiling[0m anstyle-wincon v3.0.12
+2026-12-08T13:47:30.8167230Z [1m[92m   Compiling[0m ppv-lite86 v0.2.21
+2026-12-08T13:47:30.9076891Z [1m[92m   Compiling[0m anstyle-parse v1.0.1
+2026-12-08T13:47:31.1001061Z [1m[92m   Compiling[0m windows-core v0.57.0
+2026-12-08T13:47:31.3710222Z [1m[92m   Compiling[0m curve25519-dalek v4.1.3
+2026-12-08T13:47:31.3799669Z [1m[92m   Compiling[0m anstyle-query v1.1.6
+2026-12-08T13:47:31.4917936Z [1m[92m   Compiling[0m num-bigint v0.4.8
+2026-12-08T13:47:31.5845434Z [1m[92m   Compiling[0m inout v0.1.4
+2026-12-08T13:47:31.6911680Z [1m[92m   Compiling[0m memoffset v0.9.1
+2026-12-08T13:47:31.8895135Z [1m[92m   Compiling[0m rustls-pki-types v1.16.0
+2026-12-08T13:47:32.6449167Z [1m[92m   Compiling[0m num-conv v0.2.2
+2026-12-08T13:47:32.7884408Z [1m[92m   Compiling[0m deranged v0.5.9
+2026-12-08T13:47:33.0982802Z [1m[92m   Compiling[0m libc v0.2.191
+2026-12-08T13:47:33.5619922Z [1m[92m   Compiling[0m powerfmt v0.2.1
+2026-12-08T13:47:33.7275938Z [1m[92m   Compiling[0m is_terminal_polyfill v1.70.2
+2026-12-08T13:47:33.7935939Z [1m[92m   Compiling[0m zmij v1.0.23
+2026-12-08T13:47:34.0580606Z [1m[92m   Compiling[0m crc32fast v1.5.6
+2026-12-08T13:47:34.2883317Z [1m[92m   Compiling[0m colorchoice v1.0.6
+2026-12-08T13:47:34.3391814Z [1m[92m   Compiling[0m ntapi v0.4.3
+2026-12-08T13:47:34.3584909Z [1m[92m   Compiling[0m time-core v0.1.9
+2026-12-08T13:47:34.3914858Z [1m[92m   Compiling[0m windows-link v0.2.1
+2026-12-08T13:47:34.4349004Z [1m[92m   Compiling[0m anstream v1.0.1
+2026-12-08T13:47:34.5765283Z [1m[92m   Compiling[0m time v0.3.55
+2026-12-08T13:47:34.6694291Z [1m[92m   Compiling[0m num-rational v0.4.2
+2026-12-08T13:47:34.8087060Z [1m[92m   Compiling[0m windows v0.57.0
+2026-12-08T13:47:35.0180790Z [1m[92m   Compiling[0m cipher v0.4.4
+2026-12-08T13:47:35.2940173Z [1m[92m   Compiling[0m rand_chacha v0.3.1
+2026-12-08T13:47:35.8631768Z [1m[92m   Compiling[0m curve25519-dalek-derive v0.1.1
+2026-12-08T13:47:36.4260980Z [1m[92m   Compiling[0m num-iter v0.1.46
+2026-12-08T13:47:36.5166116Z [1m[92m   Compiling[0m universal-hash v0.5.1
+2026-12-08T13:47:36.6034804Z [1m[92m   Compiling[0m num-complex v0.4.6
+2026-12-08T13:47:37.1133439Z [1m[92m   Compiling[0m heck v0.5.0
+2026-12-08T13:47:37.1636848Z [1m[92m   Compiling[0m clap_lex v1.1.2
+2026-12-08T13:47:37.3069531Z [1m[92m   Compiling[0m once_cell v1.21.4
+2026-12-08T13:47:37.4499625Z [1m[92m   Compiling[0m base64ct v1.8.3
+2026-12-08T13:47:37.5221541Z [1m[92m   Compiling[0m simd-adler32 v0.3.10
+2026-12-08T13:47:37.7314214Z [1m[92m   Compiling[0m widestring v1.2.1
+2026-12-08T13:47:38.1607858Z [1m[92m   Compiling[0m base64 v0.22.1
+2026-12-08T13:47:38.5068759Z [1m[92m   Compiling[0m strsim v0.11.1
+2026-12-08T13:47:38.6142664Z [1m[92m   Compiling[0m serde v1.0.229
+2026-12-08T13:47:38.8843143Z [1m[92m   Compiling[0m adler2 v2.0.1
+2026-12-08T13:47:39.0087114Z [1m[92m   Compiling[0m opaque-debug v0.3.1
+2026-12-08T13:47:39.0535138Z [1m[92m   Compiling[0m byteorder v1.5.1
+2026-12-08T13:47:39.2003221Z [1m[92m   Compiling[0m memchr v2.8.4
+2026-12-08T13:47:39.2262876Z [1m[92m   Compiling[0m rustls v0.23.48
+2026-12-08T13:47:39.3878189Z [1m[92m   Compiling[0m serde_json v1.0.157
+2026-12-08T13:47:39.4204340Z [1m[92m   Compiling[0m signature v2.2.0
+2026-12-08T13:47:39.5348759Z [1m[92m   Compiling[0m ed25519 v2.2.3
+2026-12-08T13:47:39.6941649Z [1m[92m   Compiling[0m zerocopy v0.7.35
+2026-12-08T13:47:39.7063411Z [1m[92m   Compiling[0m poly1305 v0.8.0
+2026-12-08T13:47:40.2666786Z [1m[92m   Compiling[0m miniz_oxide v0.9.1
+2026-12-08T13:47:40.3078516Z [1m[92m   Compiling[0m clap_builder v4.6.10
+2026-12-08T13:47:40.3464543Z [1m[92m   Compiling[0m pem v3.0.6
+2026-12-08T13:47:40.8629840Z [1m[92m   Compiling[0m password-hash v0.5.0
+2026-12-08T13:47:41.5900124Z [1m[92m   Compiling[0m clap_derive v4.6.9
+2026-12-08T13:47:41.6040911Z [1m[92m   Compiling[0m num v0.4.3
+2026-12-08T13:47:43.6957020Z [1m[92m   Compiling[0m rand v0.8.8
+2026-12-08T13:47:44.5954842Z [1m[92m   Compiling[0m yasna v0.5.2
+2026-12-08T13:47:45.8806163Z [1m[92m   Compiling[0m chacha20 v0.9.1
+2026-12-08T13:47:46.4134285Z [1m[92m   Compiling[0m windows-sys v0.61.2
+2026-12-08T13:47:46.4843092Z [1m[92m   Compiling[0m rustls-webpki v0.103.17
+2026-12-08T13:47:48.9553511Z [1m[92m   Compiling[0m serde_derive v1.0.229
+2026-12-08T13:47:49.0160861Z [1m[92m   Compiling[0m num-derive v0.4.2
+2026-12-08T13:47:49.5519857Z [1m[92m   Compiling[0m sha2 v0.10.9
+2026-12-08T13:47:50.0396061Z [1m[92m   Compiling[0m blake2 v0.10.6
+2026-12-08T13:47:50.5082230Z [1m[92m   Compiling[0m aead v0.5.2
+2026-12-08T13:47:50.6603291Z [1m[92m   Compiling[0m log v0.4.35
+2026-12-08T13:47:50.6874789Z [1m[92m   Compiling[0m bitflags v1.3.2
+2026-12-08T13:47:50.7370298Z [1m[92m   Compiling[0m bitflags v2.13.2
+2026-12-08T13:47:50.8336470Z [1m[92m   Compiling[0m itoa v1.0.19
+2026-12-08T13:47:51.0495651Z [1m[92m   Compiling[0m attackguard-pro v0.3.0 (D:\a\AttackGuard\AttackGuard\agent-rs)
+2026-12-08T13:47:51.2802258Z [1m[92m   Compiling[0m windows-service v0.8.1
+2026-12-08T13:47:52.7977485Z [1m[92m   Compiling[0m chacha20poly1305 v0.10.1
+2026-12-08T13:47:52.9031066Z [1m[92m   Compiling[0m argon2 v0.5.3
+2026-12-08T13:47:53.2660154Z [1m[92m   Compiling[0m ed25519-dalek v2.2.0
+2026-12-08T13:47:53.5766454Z [1m[92m   Compiling[0m flate2 v1.1.11
+2026-12-08T13:47:53.6843766Z [1m[92m   Compiling[0m rcgen v0.13.2
+2026-12-08T13:47:54.0680474Z [1m[92m   Compiling[0m clap v4.6.10
+2026-12-08T13:47:54.1282531Z [1m[92m   Compiling[0m chrono v0.4.45
+2026-12-08T13:47:56.5438381Z [1m[92m   Compiling[0m windows-sys v0.59.0
+2026-12-08T13:48:00.0718880Z [1m[92m   Compiling[0m sysinfo v0.33.1
+2026-12-08T13:48:01.8544818Z [1m[92m   Compiling[0m ferrisetw v1.2.0
+2026-12-08T13:48:01.9398894Z [1m[92m   Compiling[0m hex v0.4.3
+2026-12-08T13:48:02.1604917Z [1m[92m   Compiling[0m obfstr v0.4.6
+2026-12-08T13:48:39.2171619Z [1m[92m    Finished[0m `release` profile [optimized] target(s) in 1m 17s
+2026-12-08T13:48:39.3703100Z total 3792
+2026-12-08T13:48:39.3703814Z -rwxr-xr-x 1 runneradmin 197121  875008 Dec  8 13:48 ag-license.exe
+2026-12-08T13:48:39.3704411Z -rwxr-xr-x 1 runneradmin 197121 3005952 Dec  8 13:48 attackguard-pro.exe
+2026-12-08T13:48:39.3856998Z ##[group]Run if [ -z "$AG_LICENSE_PUBKEY" ]; then
+2026-12-08T13:48:39.3857343Z [36;1mif [ -z "$AG_LICENSE_PUBKEY" ]; then[0m
+2026-12-08T13:48:39.3857780Z [36;1m  echo "::warning::AG_LICENSE_PUBKEY is not set: this build trusts the DEVELOPMENT licence key. Do not give it to customers."[0m
+2026-12-08T13:48:39.3858191Z [36;1mfi[0m
+2026-12-08T13:48:39.3867393Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-08T13:48:39.3867690Z env:
+2026-12-08T13:48:39.3867841Z   CARGO_TERM_COLOR: always
+2026-12-08T13:48:39.3868020Z   AG_LICENSE_PUBKEY: 
+2026-12-08T13:48:39.3868184Z ##[endgroup]
+2026-12-08T13:48:39.4182817Z ##[warning]AG_LICENSE_PUBKEY is not set: this build trusts the DEVELOPMENT licence key. Do not give it to customers.
+2026-12-08T13:48:39.4367867Z ##[group]Run echo "Authenticode (Windows): NOT signed - no certificate secret"
+2026-12-08T13:48:39.4368451Z [36;1mecho "Authenticode (Windows): NOT signed - no certificate secret"[0m
+2026-12-08T13:48:39.4368888Z [36;1mecho "Developer ID (macOS):   NOT signed - no Apple Developer ID secret"[0m
+2026-12-08T13:48:39.4369328Z [36;1mecho "Release manifest:       NOT signed - no AG_RELEASE_SIGNING_KEY secret"[0m
+2026-12-08T13:48:39.4379529Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-08T13:48:39.4379893Z env:
+2026-12-08T13:48:39.4380101Z   CARGO_TERM_COLOR: always
+2026-12-08T13:48:39.4380317Z   AG_LICENSE_PUBKEY: 
+2026-12-08T13:48:39.4380528Z ##[endgroup]
+2026-12-08T13:48:39.4672469Z Authenticode (Windows): NOT signed - no certificate secret
+2026-12-08T13:48:39.4673313Z Developer ID (macOS):   NOT signed - no Apple Developer ID secret
+2026-12-08T13:48:39.4674298Z Release manifest:       NOT signed - no AG_RELEASE_SIGNING_KEY secret
+2026-12-08T13:48:39.4928903Z ##[group]Run .\tests\live\windows.ps1 -Bin ..\dist *>&1 | Tee-Object ..\dist\live-test-windows-x86_64.log
+2026-12-08T13:48:39.4929800Z [36;1m.\tests\live\windows.ps1 -Bin ..\dist *>&1 | Tee-Object ..\dist\live-test-windows-x86_64.log[0m
+2026-12-08T13:48:39.4930134Z [36;1mexit $LASTEXITCODE[0m
+2026-12-08T13:48:39.5742939Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-08T13:48:39.5743291Z env:
+2026-12-08T13:48:39.5743488Z   CARGO_TERM_COLOR: always
+2026-12-08T13:48:39.5743665Z   AG_LICENSE_PUBKEY: 
+2026-12-08T13:48:39.5743895Z ##[endgroup]
+2026-12-08T13:48:39.9882029Z 
+2026-12-08T13:48:39.9892562Z === version and licence (none installed)
+2026-12-08T13:48:40.0085309Z attackguard-pro pro-0.3.0
+2026-12-08T13:48:40.0209913Z Tier:      free
+2026-12-08T13:48:40.0211549Z Status:    no licence installed: detection and alerts only (free tier)
+2026-12-08T13:48:40.0212850Z Features:  detection and alerts only
+2026-12-08T13:48:40.0214735Z WARNING:   this build trusts the DEVELOPMENT licence key. Do not ship it to customers.
+2026-12-08T13:48:40.0232761Z 
+2026-12-08T13:48:40.0236062Z === 1. free tier: simulation is detected, not stopped
+2026-12-08T13:48:50.0945145Z Creating 40 dummy documents in C:\agp-protected\free-sim and starting a fake encryptor (20 files/s)...
+2026-12-08T13:48:57.2732779Z {
+2026-12-08T13:48:57.2733666Z   "files_created": 40,
+2026-12-08T13:48:57.2736323Z   "files_encrypted": 40,
+2026-12-08T13:48:57.2738610Z   "stopped_by_agent": false,
+2026-12-08T13:48:57.2741245Z   "child_exit": "finished normally (NOT stopped)",
+2026-12-08T13:48:57.2745009Z   "seconds": 7.1224194
+2026-12-08T13:48:57.2745513Z }
+2026-12-08T13:48:57.2759810Z NOT STOPPED: the encryptor ran to the end. Is the agent running with a Pro licence, and is C:\agp-protected\free-sim protected?
+2026-12-08T13:49:01.3187499Z 
+2026-12-08T13:49:01.3189061Z [attackguard-pro] pro-0.3.0 starting. Tier: free (no licence installed: detection and [7malert[0ms only (free tier))
+2026-12-08T13:49:01.3231314Z [attackguard-pro] [7mALERT [0m[7m[0mCRITICAL [0m[7m[0mRansomware [0m[7m[0mbehaviour [0m[7m[0mdetected: [0m[7m[0mattackguard-pro.exe: [0m
+2026-12-08T13:49:01.3232900Z [7m[0mD:\a\AttackGuard\AttackGuard\dist\attackguard-pro.exe [0m[7m[0m(pid [0m[7m[0m6840) [0m[7m[0mrenamed [0m[7m[0m12 [0m[7m[0mfiles [0m[7m[0mto [0m[7m[0ma [0m[7m[0mnew [0m[7m[0mextension [0m[7m[0m'.txt' [0m[7m[0min [0m[7m[0m20s. [0m
+2026-12-08T13:49:01.3234728Z [7m[0mResponse: [0m[7m[0mdetected [0m[7m[0monly, [0m[7m[0mautomatic [0m[7m[0mprocess [0m[7m[0mkill [0m[7m[0mneeds [0m[7m[0man [0m[7m[0mAttackGuard [0m[7m[0mPro [0m[7m[0mlicence.[0m
+2026-12-08T13:49:01.3260046Z PASS: free tier does not kill
+2026-12-08T13:49:01.3290246Z PASS: free tier still alerts
+2026-12-08T13:49:01.3293723Z 
+2026-12-08T13:49:01.3296969Z === 2. install a Pro licence (issued with the development key)
+2026-12-08T13:49:01.3407869Z Wrote C:\agp-live-data\ci-licence.json for CI Test Pty Ltd (AGP-4CB73C61C68C, 3 machines, expires 2030-12-31)
+2026-12-08T13:49:01.3534898Z Licence installed. Restart the service to apply it.
+2026-12-08T13:49:01.3535896Z Tier:      pro
+2026-12-08T13:49:01.3537267Z Status:    valid until 2030-12-31
+2026-12-08T13:49:01.3538411Z Customer:  CI Test Pty Ltd
+2026-12-08T13:49:01.3539530Z Licence:   AGP-4CB73C61C68C
+2026-12-08T13:49:01.3541061Z Machines:  3
+2026-12-08T13:49:01.3543652Z Issued:    2026-12-08
+2026-12-08T13:49:01.3545021Z Features:  console_link, deep_telemetry, isolation, ransomware_kill, tamper_protection
+2026-12-08T13:49:01.3546985Z WARNING:   this build trusts the DEVELOPMENT licence key. Do not ship it to customers.
+2026-12-08T13:49:01.3562202Z 
+2026-12-08T13:49:01.3566851Z === 2a. Pro: ransomware simulation is stopped
+2026-12-08T13:49:11.3781200Z Creating 60 dummy documents in C:\agp-protected\pro-sim and starting a fake encryptor (20 files/s)...
+2026-12-08T13:49:12.2477291Z {
+2026-12-08T13:49:12.2480561Z   "files_created": 60,
+2026-12-08T13:49:12.2481636Z   "files_encrypted": 14,
+2026-12-08T13:49:12.2483424Z   "stopped_by_agent": true,
+2026-12-08T13:49:12.2487321Z   "child_exit": "terminated: exit code: 0xc0dedead",
+2026-12-08T13:49:12.2487703Z   "seconds": 0.7042463
+2026-12-08T13:49:12.2487933Z }
+2026-12-08T13:49:12.2488207Z PASS: the agent stopped the encryptor after 14 of 60 files.
+2026-12-08T13:49:12.2845539Z PASS: encryptor killed
+2026-12-08T13:49:12.2848883Z 
+2026-12-08T13:49:12.2851987Z === 2b. Pro: backup-destruction command is killed
+2026-12-08T13:49:18.3085048Z exit code 0xC0DEDEAD
+2026-12-08T13:49:18.3088519Z PASS: backup-wipe process killed
+2026-12-08T13:49:18.3091798Z 
+2026-12-08T13:49:18.3094604Z === 2c. Pro: changing a decoy file is treated as ransomware
+2026-12-08T13:49:18.3159138Z decoy: C:\agp-protected\!AttackGuard-decoy.docx.txt
+2026-12-08T13:49:24.3209479Z exit code 0xC0DEDEAD
+2026-12-08T13:49:24.3212319Z PASS: decoy writer killed
+2026-12-08T13:49:24.3214835Z 
+2026-12-08T13:49:24.3217233Z === 2d. Pro: tampering with the agent's settings is stopped
+2026-12-08T13:49:30.3238213Z exit code 0xC0DEDEAD
+2026-12-08T13:49:30.3241175Z PASS: tampering process killed
+2026-12-08T13:49:34.3324055Z [7m[etw][0m id=12 pid=8552 C:\agp-live-data\config.json CreateOptions=Ok(16777248)
+2026-12-08T13:49:34.3325916Z [7m[etw][0m id=12 pid=2100 C:\agp-live-data\config.json CreateOptions=Ok(16777248)
+2026-12-08T13:49:34.3330686Z [attackguard-pro] [7mALERT [0m[7m[0mCRITICAL [0m[7m[0mRansomware [0m[7m[0mbehaviour [0m[7m[0mstopped: [0m[7m[0mattackguard-pro.exe: [0m
+2026-12-08T13:49:34.3332232Z [7m[0mD:\a\AttackGuard\AttackGuard\dist\attackguard-pro.exe [0m[7m[0m(pid [0m[7m[0m2100) [0m[7m[0mrenamed [0m[7m[0m12 [0m[7m[0mfiles [0m[7m[0mto [0m[7m[0ma [0m[7m[0mnew [0m[7m[0mextension [0m[7m[0m'.txt' [0m[7m[0min [0m[7m[0m20s. [0m
+2026-12-08T13:49:34.3333563Z [7m[0mResponse: [0m[7m[0mkilled [0m[7m[0m1 [0m[7m[0mprocess(es): [0m[7m[0mattackguard-pro.exe [0m[7m[0m(2100).[0m
+2026-12-08T13:49:34.3336673Z [attackguard-pro] [7mALERT [0m[7m[0mCRITICAL [0m[7m[0mAttempt [0m[7m[0mto [0m[7m[0mdestroy [0m[7m[0mbackups: [0m[7m[0mdeletes [0m[7m[0mVolume [0m[7m[0mShadow [0m[7m[0mCopies: [0m
+2026-12-08T13:49:34.3338109Z [7m[0mC:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe [0m[7m[0m(pid [0m[7m[0m1752) [0m[7m[0mran [0m[7m[0ma [0m[7m[0mcommand [0m[7m[0mthat [0m[7m[0mdeletes [0m[7m[0mVolume [0m[7m[0mShadow [0m[7m[0mCopies, [0m
+2026-12-08T13:49:34.3339275Z [7m[0ma [0m[7m[0mcommon [0m[7m[0mfirst [0m[7m[0mstep [0m[7m[0mof [0m[7m[0mransomware. [0m[7m[0mResponse: [0m[7m[0mkilled [0m[7m[0m2 [0m[7m[0mprocess(es): [0m[7m[0mconhost.exe [0m[7m[0m(4144), [0m[7m[0mpowershell.exe [0m[7m[0m(1752).[0m
+2026-12-08T13:49:34.3341926Z [attackguard-pro] [7mALERT [0m[7m[0mCRITICAL [0m[7m[0mRansomware [0m[7m[0mbehaviour [0m[7m[0mstopped: [0m[7m[0mpowershell.exe: [0m
+2026-12-08T13:49:34.3343327Z [7m[0mC:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe [0m[7m[0m(pid [0m[7m[0m2008) [0m[7m[0mchanged [0m[7m[0ma [0m[7m[0mdecoy [0m[7m[0mfile [0m[7m[0mthat [0m[7m[0mno [0m[7m[0mperson [0m[7m[0mor [0m[7m[0mnormal [0m
+2026-12-08T13:49:34.3344449Z [7m[0mprogram [0m[7m[0mtouches [0m[7m[0m(C:\agp-protected\!AttackGuard-decoy.docx.txt). [0m[7m[0mResponse: [0m[7m[0mkilled [0m[7m[0m2 [0m[7m[0mprocess(es): [0m[7m[0mconhost.exe [0m[7m[0m(7688), [0m
+2026-12-08T13:49:34.3345392Z [7m[0mpowershell.exe [0m[7m[0m(2008).[0m
+2026-12-08T13:49:34.3345919Z [7m[etw][0m id=12 pid=1248 C:\agp-live-data\config.json CreateOptions=Ok(18874368)
+2026-12-08T13:49:34.3348568Z [7m[etw][0m id=12 pid=1248 C:\agp-live-data\config.json CreateOptions=Ok(18874368)
+2026-12-08T13:49:34.3351432Z [7m[etw][0m id=12 pid=1248 C:\agp-live-data\config.json CreateOptions=Ok(18874368)
+2026-12-08T13:49:34.3355122Z [7m[etw][0m id=12 pid=1248 C:\agp-live-data\config.json CreateOptions=Ok(18874368)
+2026-12-08T13:49:34.3356525Z [7m[etw][0m id=12 pid=1248 C:\agp-live-data\config.json CreateOptions=Ok(54526048)
+2026-12-08T13:49:34.3358656Z [7m[etw][0m id=30 pid=1248 C:\agp-live-data\config.json CreateOptions=Ok(54526048)
+2026-12-08T13:49:34.3362102Z [7m[etw][0m write pid=1248 C:\agp-live-data\config.json
+2026-12-08T13:49:34.3365981Z [attackguard-pro] [7mALERT [0m[7m[0mCRITICAL [0m[7m[0mAttempt [0m[7m[0mto [0m[7m[0mtamper [0m[7m[0mwith [0m[7m[0mAttackGuard [0m[7m[0mPro: [0m
+2026-12-08T13:49:34.3366863Z [7m[0mC:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe [0m[7m[0m(pid [0m[7m[0m1248) [0m[7m[0mchanged [0m[7m[0mC:\agp-live-data\config.json [0m[7m[0mwhich [0m
+2026-12-08T13:49:34.3367896Z [7m[0mbelongs [0m[7m[0mto [0m[7m[0mthe [0m[7m[0msecurity [0m[7m[0magent. [0m[7m[0mResponse: [0m[7m[0mkilled [0m[7m[0m2 [0m[7m[0mprocess(es): [0m[7m[0mconhost.exe [0m[7m[0m(6584), [0m[7m[0mpowershell.exe [0m[7m[0m(1248).[0m
+2026-12-08T13:49:34.3370722Z [attackguard-pro] [7mALERT [0m[7m[0mCRITICAL [0m[7m[0mAttempt [0m[7m[0mto [0m[7m[0mtamper [0m[7m[0mwith [0m[7m[0mAttackGuard [0m[7m[0mPro: [0m
+2026-12-08T13:49:34.3372116Z [7m[0mC:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe [0m[7m[0m(pid [0m[7m[0m1248) [0m[7m[0mchanged [0m[7m[0mC:\agp-live-data\config.json [0m[7m[0mwhich [0m
+2026-12-08T13:49:34.3373966Z [7m[0mbelongs [0m[7m[0mto [0m[7m[0mthe [0m[7m[0msecurity [0m[7m[0magent. [0m[7m[0mResponse: [0m[7m[0mkilled [0m[7m[0m0 [0m[7m[0mprocess(es): [0m[7m[0m; [0m[7m[0mcould [0m[7m[0mnot [0m[7m[0mkill: [0m[7m[0mpid [0m[7m[0m1248 [0m[7m[0m(1248): [0m[7m[0mAccess [0m[7m[0mis [0m[7m[0mdenied. [0m
+2026-12-08T13:49:34.3374945Z [7m[0m(os [0m[7m[0merror [0m[7m[0m5).[0m
+2026-12-08T13:49:34.3375256Z [7m[etw][0m write pid=4 C:\agp-live-data\config.json
+2026-12-08T13:49:34.3377509Z 
+2026-12-08T13:49:34.3380016Z === 3. encrypted journal
+2026-12-08T13:49:34.3705068Z #6    2026-12-08T13:49:25+00:00  CRITICAL Attempt to tamper with AttackGuard Pro
+2026-12-08T13:49:34.3707069Z        C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe (pid 1248) changed C:\agp-live-data\config.json which belongs to the security agent. Response: killed 0 process(es): ; could not kill: pid 1248 (1248): Access is denied. (os error 5).
+2026-12-08T13:49:34.3708181Z 
+2026-12-08T13:49:34.3708501Z #5    2026-12-08T13:49:25+00:00  CRITICAL Attempt to tamper with AttackGuard Pro
+2026-12-08T13:49:34.3709915Z        C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe (pid 1248) changed C:\agp-live-data\config.json which belongs to the security agent. Response: killed 2 process(es): conhost.exe (6584), powershell.exe (1248).
+2026-12-08T13:49:34.3711152Z 
+2026-12-08T13:49:34.3711572Z #4    2026-12-08T13:49:21+00:00  CRITICAL Ransomware behaviour stopped: powershell.exe
+2026-12-08T13:49:34.3713296Z        C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe (pid 2008) changed a decoy file that no person or normal program touches (C:\agp-protected\!AttackGuard-decoy.docx.txt). Response: killed 2 process(es): conhost.exe (7688), powershell.exe (2008).
+2026-12-08T13:49:34.3714273Z 
+2026-12-08T13:49:34.3714601Z #3    2026-12-08T13:49:12+00:00  CRITICAL Attempt to destroy backups: deletes Volume Shadow Copies
+2026-12-08T13:49:34.3715723Z        C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe (pid 1752) ran a command that deletes Volume Shadow Copies, a common first step of ransomware. Response: killed 2 process(es): conhost.exe (4144), powershell.exe (1752).
+2026-12-08T13:49:34.3716304Z 
+2026-12-08T13:49:34.3716476Z #2    2026-12-08T13:49:12+00:00  CRITICAL Ransomware behaviour stopped: attackguard-pro.exe
+2026-12-08T13:49:34.3717506Z        D:\a\AttackGuard\AttackGuard\dist\attackguard-pro.exe (pid 2100) renamed 12 files to a new extension '.txt' in 20s. Response: killed 1 process(es): attackguard-pro.exe (2100).
+2026-12-08T13:49:34.3718113Z 
+2026-12-08T13:49:34.3718288Z #1    2026-12-08T13:48:50+00:00  CRITICAL Ransomware behaviour detected: attackguard-pro.exe
+2026-12-08T13:49:34.3718951Z        D:\a\AttackGuard\AttackGuard\dist\attackguard-pro.exe (pid 6840) renamed 12 files to a new extension '.txt' in 20s. Response: detected only, automatic process kill needs an AttackGuard Pro licence.
+2026-12-08T13:49:34.3719431Z 
+2026-12-08T13:49:34.4024610Z Journal OK: 6 alert(s), every record decrypts and the hash chain is unbroken.
+2026-12-08T13:49:34.4045347Z PASS: journal verifies
+2026-12-08T13:49:34.4061252Z PASS: journal holds no plain text
+2026-12-08T13:49:34.4165854Z {
+2026-12-08T13:49:34.4166381Z   "version": "pro-0.3.0",
+2026-12-08T13:49:34.4166871Z   "pid": 5832,
+2026-12-08T13:49:34.4168136Z   "started": "2026-12-08T13:49:01+00:00",
+2026-12-08T13:49:34.4168505Z   "updated": "2026-12-08T13:49:27+00:00",
+2026-12-08T13:49:34.4169589Z   "tier": "pro",
+2026-12-08T13:49:34.4170502Z   "licence": "valid until 2030-12-31 [DEVELOPMENT KEY BUILD]",
+2026-12-08T13:49:34.4171023Z   "features": [
+2026-12-08T13:49:34.4172263Z     "console_link",
+2026-12-08T13:49:34.4172587Z     "deep_telemetry",
+2026-12-08T13:49:34.4173265Z     "isolation",
+2026-12-08T13:49:34.4173988Z     "ransomware_kill",
+2026-12-08T13:49:34.4174804Z     "tamper_protection"
+2026-12-08T13:49:34.4175626Z   ],
+2026-12-08T13:49:34.4176340Z   "sensors": [
+2026-12-08T13:49:34.4177315Z     "processes: ETW Microsoft-Windows-Kernel-Process",
+2026-12-08T13:49:34.4178271Z     "files: ETW Microsoft-Windows-Kernel-File (write/rename/delete)",
+2026-12-08T13:49:34.4178895Z     "network: ETW Microsoft-Windows-Kernel-Network (TCP connect)"
+2026-12-08T13:49:34.4179645Z   ],
+2026-12-08T13:49:34.4180308Z   "events": {
+2026-12-08T13:49:34.4181016Z     "file_delete": 60,
+2026-12-08T13:49:34.4181664Z     "file_rename": 14,
+2026-12-08T13:49:34.4182407Z     "file_write": 78,
+2026-12-08T13:49:34.4183142Z     "net_connect": 12,
+2026-12-08T13:49:34.4183851Z     "process_exit": 17,
+2026-12-08T13:49:34.4184543Z     "process_start": 17
+2026-12-08T13:49:34.4185210Z   },
+2026-12-08T13:49:34.4185885Z   "alerts": 5,
+2026-12-08T13:49:34.4186828Z   "last_alert": "2026-12-08T13:49:25+00:00 Attempt to tamper with AttackGuard Pro",
+2026-12-08T13:49:34.4187269Z   "console": "not enrolled",
+2026-12-08T13:49:34.4188369Z   "isolation": "none",
+2026-12-08T13:49:34.4188947Z   "canaries": 2,
+2026-12-08T13:49:34.4189780Z   "self_check": "unsigned build (no release manifest)"
+2026-12-08T13:49:34.4190497Z }
+2026-12-08T13:49:34.4195360Z 
+2026-12-08T13:49:34.4197869Z === 4. tamper protection: password and file lock
+2026-12-08T13:49:34.4573079Z Uninstall password set. It is needed to uninstall, unlock files or release isolation locally.
+2026-12-08T13:49:34.4947416Z locked   C:\agp-live-data\config.json
+2026-12-08T13:49:34.4947713Z locked   C:\agp-live-data\license.json
+2026-12-08T13:49:34.5046811Z C:\agp-live-data\license.json BUILTIN\Users:(RX)
+2026-12-08T13:49:34.5048102Z                               BUILTIN\Administrators:(RX)
+2026-12-08T13:49:34.5050083Z                               NT AUTHORITY\SYSTEM:(F)
+2026-12-08T13:49:34.5050597Z 
+2026-12-08T13:49:34.5052004Z Successfully processed 1 files; Failed processing 0 files
+2026-12-08T13:49:34.5178873Z write refused: Access to the path 'C:\agp-live-data\license.json' is denied.
+2026-12-08T13:49:34.5181203Z PASS: locked licence file cannot be changed by an administrator
+2026-12-08T13:49:34.5776407Z [31;1merror: wrong password[0m
+2026-12-08T13:49:34.5786766Z PASS: wrong password refused
+2026-12-08T13:49:34.6459448Z unlocked C:\agp-live-data\config.json
+2026-12-08T13:49:34.6460083Z unlocked C:\agp-live-data\license.json
+2026-12-08T13:49:34.6460540Z Tamper response paused for 1 minute(s). Run 'protect lock' when done.
+2026-12-08T13:49:34.6483587Z 
+2026-12-08T13:49:34.6485789Z === 5. isolation (5 seconds, then released)
+2026-12-08T13:49:41.4842930Z isolated since 2026-12-08T13:49:41+00:00 (backend: windows-firewall, allowed: [127.0.0.2] tcp/8443)
+2026-12-08T13:49:41.9042239Z 
+2026-12-08T13:49:41.9042256Z 
+2026-12-08T13:49:41.9079355Z [32;1mDisplayName              [0m[32;1m Direction[0m[32;1m Action[0m
+2026-12-08T13:49:41.9079944Z [32;1m-----------              [0m [32;1m---------[0m [32;1m------[0m
+2026-12-08T13:49:41.9080364Z AttackGuard Pro isolation   Inbound  Block
+2026-12-08T13:49:41.9080745Z AttackGuard Pro isolation   Inbound  Block
+2026-12-08T13:49:41.9081093Z AttackGuard Pro isolation   Inbound  Block
+2026-12-08T13:49:41.9081355Z AttackGuard Pro isolation  Outbound  Block
+2026-12-08T13:49:41.9081686Z AttackGuard Pro isolation  Outbound  Block
+2026-12-08T13:49:41.9081892Z AttackGuard Pro isolation  Outbound  Block
+2026-12-08T13:49:41.9082029Z 
+2026-12-08T13:50:06.1933611Z released 2026-12-08T13:50:06+00:00
+2026-12-08T13:50:06.4787795Z 1.1.1.1:443 reachable  before=True  isolated=False  after=True
+2026-12-08T13:50:06.4790326Z PASS: isolation blocks the network and release restores it
+2026-12-08T13:50:06.4791993Z 
+2026-12-08T13:50:06.4794073Z ALL LIVE TESTS PASSED
+2026-12-08T13:50:06.5188466Z ##[group]Run if [ "$RUNNER_OS" = Windows ]; then
+2026-12-08T13:50:06.5188805Z [36;1mif [ "$RUNNER_OS" = Windows ]; then[0m
+2026-12-08T13:50:06.5189134Z [36;1m  ../dist/attackguard-pro.exe install && sleep 5 && sc.exe query AttackGuardPro[0m
+2026-12-08T13:50:06.5189820Z [36;1m  if sc.exe stop AttackGuardPro; then echo "FAIL: an administrator could stop the service"; exit 1; else echo "PASS: an administrator cannot stop the service (only SYSTEM / the uninstaller)"; fi[0m
+2026-12-08T13:50:06.5190454Z [36;1m  ../dist/attackguard-pro.exe uninstall --purge[0m
+2026-12-08T13:50:06.5190888Z [36;1m  if sc.exe query AttackGuardPro; then echo "FAIL: service still there"; exit 1; else echo "PASS: service removed"; fi[0m
+2026-12-08T13:50:06.5191278Z [36;1melse[0m
+2026-12-08T13:50:06.5191462Z [36;1m  sudo ../dist/attackguard-pro install && sleep 5[0m
+2026-12-08T13:50:06.5192025Z [36;1m  if [ "$RUNNER_OS" = Linux ]; then systemctl status attackguard-pro --no-pager | head -5; else sudo launchctl print system/com.attackguard.pro | head -8; fi[0m
+2026-12-08T13:50:06.5192507Z [36;1m  sudo ../dist/attackguard-pro status[0m
+2026-12-08T13:50:06.5192751Z [36;1m  sudo ../dist/attackguard-pro uninstall --purge[0m
+2026-12-08T13:50:06.5192969Z [36;1mfi[0m
+2026-12-08T13:50:06.5204100Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-08T13:50:06.5204391Z env:
+2026-12-08T13:50:06.5204540Z   CARGO_TERM_COLOR: always
+2026-12-08T13:50:06.5204712Z   AG_LICENSE_PUBKEY: 
+2026-12-08T13:50:06.5204872Z ##[endgroup]
+2026-12-08T13:50:06.6395606Z installed C:\Program Files\AttackGuardPro\attackguard-pro.exe
+2026-12-08T13:50:06.6396162Z wrote C:\ProgramData\AttackGuardPro\config.json
+2026-12-08T13:50:06.6396836Z Windows service AttackGuardPro created (LocalSystem, auto start, restart on failure, stop restricted to SYSTEM)
+2026-12-08T13:50:11.6878523Z 
+2026-12-08T13:50:11.6878921Z SERVICE_NAME: AttackGuardPro 
+2026-12-08T13:50:11.6879219Z         TYPE               : 10  WIN32_OWN_PROCESS  
+2026-12-08T13:50:11.6879443Z         STATE              : 4  RUNNING 
+2026-12-08T13:50:11.6879687Z                                 (STOPPABLE, NOT_PAUSABLE, ACCEPTS_SHUTDOWN)
+2026-12-08T13:50:11.6879941Z         WIN32_EXIT_CODE    : 0  (0x0)
+2026-12-08T13:50:11.6880125Z         SERVICE_EXIT_CODE  : 0  (0x0)
+2026-12-08T13:50:11.6880308Z         CHECKPOINT         : 0x0
+2026-12-08T13:50:11.6880484Z         WAIT_HINT          : 0x0
+2026-12-08T13:50:11.7028099Z [SC] OpenService FAILED 5:
+2026-12-08T13:50:11.7028621Z 
+2026-12-08T13:50:11.7028733Z Access is denied.
+2026-12-08T13:50:11.7028895Z 
+2026-12-08T13:50:11.7046197Z PASS: an administrator cannot stop the service (only SYSTEM / the uninstaller)
+2026-12-08T13:50:13.7725758Z Windows service removed
+2026-12-08T13:50:13.7727958Z removed decoy files
+2026-12-08T13:50:13.7728755Z removed C:\Program Files\AttackGuardPro
+2026-12-08T13:50:13.7729219Z removed C:\ProgramData\AttackGuardPro (alerts, keys, licence)
+2026-12-08T13:50:13.7903501Z [SC] EnumQueryServicesStatus:OpenService FAILED 1060:
+2026-12-08T13:50:13.7903745Z 
+2026-12-08T13:50:13.7903876Z The specified service does not exist as an installed service.
+2026-12-08T13:50:13.7904076Z 
+2026-12-08T13:50:13.7921940Z PASS: service removed
+2026-12-08T13:50:13.8108127Z ##[group]Run actions/upload-artifact@v4
+2026-12-08T13:50:13.8108401Z with:
+2026-12-08T13:50:13.8108570Z   name: attackguard-pro-windows-x86_64
+2026-12-08T13:50:13.8108929Z   path: dist/
+2026-12-08T13:50:13.8120937Z   if-no-files-found: warn
+2026-12-08T13:50:13.8121131Z   compression-level: 6
+2026-12-08T13:50:13.8121296Z   overwrite: false
+2026-12-08T13:50:13.8121461Z   include-hidden-files: false
+2026-12-08T13:50:13.8121629Z env:
+2026-12-08T13:50:13.8121776Z   CARGO_TERM_COLOR: always
+2026-12-08T13:50:13.8121941Z   AG_LICENSE_PUBKEY: 
+2026-12-08T13:50:13.8122106Z ##[endgroup]
+2026-12-08T13:50:13.9634609Z (node:2100) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T13:50:13.9635339Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T13:50:13.9687987Z With the provided path, there will be 3 files uploaded
+2026-12-08T13:50:13.9692348Z Artifact name is valid!
+2026-12-08T13:50:13.9693934Z Root directory input is valid!
+2026-12-08T13:50:14.1779930Z Beginning upload of artifact content to blob storage
+2026-12-08T13:50:14.3224140Z (node:2100) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-08T13:50:14.5722332Z Uploaded bytes 1972430
+2026-12-08T13:50:14.5913360Z Finished uploading artifact content to blob storage!
+2026-12-08T13:50:14.5914157Z SHA256 digest of uploaded artifact zip is cde1b0daa24e27290c9b0b0503e7ab97b778c42dd8e0c62221e3c49244d7bd65
+2026-12-08T13:50:14.5916401Z Finalizing artifact upload
+2026-12-08T13:50:14.9313210Z Artifact attackguard-pro-windows-x86_64.zip successfully finalized. Artifact ID 16173986127
+2026-12-08T13:50:14.9314103Z Artifact attackguard-pro-windows-x86_64 has been successfully uploaded! Final size is 1972430 bytes. Artifact ID is 16173986127
+2026-12-08T13:50:14.9322990Z Artifact download URL: https://github.com/hksit/AttackGuard/actions/runs/48073668528/artifacts/16173986127
+2026-12-08T13:50:14.9632910Z Post job cleanup.
+2026-12-08T13:50:15.0933335Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-08T13:50:15.1213631Z git version 2.56.1.windows.1
+2026-12-08T13:50:15.1266822Z Temporarily overriding HOME='D:\a\_temp\269bab9c-9eba-4202-b9f4-e1990b1d7c07' before making global git config changes
+2026-12-08T13:50:15.1267582Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T13:50:15.1275909Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AttackGuard\AttackGuard
+2026-12-08T13:50:15.1579441Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T13:50:15.1866721Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-08T13:50:15.6512450Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T13:50:15.6773676Z http.https://github.com/.extraheader
+2026-12-08T13:50:15.6807734Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+2026-12-08T13:50:15.7107196Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-08T13:50:16.1732586Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-08T13:50:16.2028155Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-08T13:50:16.6629621Z Cleaning up orphan processes
+2026-12-08T13:50:16.6805854Z Terminate orphan process: pid (1832) (vctip)
+2026-12-08T13:50:16.7181564Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

@@ -203,7 +203,7 @@ results below come from run [48041721564](https://github.com/hksit/AttackGuard/a
 |---|---|
 | Unit tests (18): entropy, encryption and tamper detection of the journal, licence signature / expiry / grace / forgery, ransomware rules (mass encryption, extension renames, decoys, allowlisted backup tool, normal editing not flagged), backup-wipe commands, tamper rule, isolation rules, process-tree kill, token parsing, password and signed-manifest checks | **Pass** on Linux, Windows, macOS (CI) |
 | Free tier (no licence): ransomware simulation detected and alerted, **not** killed | **Pass** (Linux, Windows, macOS) |
-| Pro licence: ransomware simulation stopped (fake encryptor killed) | **Pass** on all 5 builds. Dummy files encrypted before the kill, out of 60: Linux 8 to 10 (fanotify), Windows 12 to 14 (ETW), macOS 21 to 24 (fs_usage fallback, no Apple entitlement yet) |
+| Pro licence: ransomware simulation stopped (fake encryptor killed) | **Pass** on all 5 builds. Dummy files encrypted before the kill, out of 60: Linux 6 to 10 (fanotify), Windows 12 to 14 (ETW), macOS 21 to 32 (fs_usage fallback, no Apple entitlement yet) |
 | Pro: backup-wipe command (`vssadmin delete shadows`) killed | **Pass** Linux, Windows, macOS |
 | Pro: write to a decoy file killed; write to the agent's settings killed | **Pass** Linux, Windows, macOS |
 | Windows service: installed as LocalSystem, running; an administrator's `sc stop` is refused; uninstall removes it | **Pass** |
@@ -244,7 +244,7 @@ Final pipeline run in section 8.5. Notes:
   `0xC0DEDEAD`, set by the agent).
 - **macOS without Apple's Endpoint Security entitlement** (the CI runners and any unsigned build): the agent
   falls back to polling plus `fs_usage` tracing (built into macOS) to find the exact process, and that passed
-  every test, but it is slower: 21 to 24 of 60 dummy files were encrypted before the kill, against 8 to 14 on
+  every test, but it is slower: 21 to 32 of 60 dummy files were encrypted before the kill, against 6 to 14 on
   Linux and Windows. If it cannot be sure which process wrote the files, it **alerts but does not kill**. This rule was added after the first macOS run, where
   guessing by "biggest disk writer" blamed Spotlight (`mds_stores`) and killed it (defect P1 below).
 
@@ -255,6 +255,14 @@ f705170: **all 5 jobs passed** (Windows Server x86_64, macOS 15 Apple Silicon an
 arm64 static builds). Each job ran the 18 unit tests, the hardened release build, the live protection test,
 and install/uninstall as a service; Linux also ran the isolation test. Signing steps report "NOT signed"
 because no certificates are configured yet. Full logs: `docs/evidence/pro-agent-2026-12-08/ci-run-48068335717/`.
+
+A second run on the same commit, and later runs, still failed now and then (defects P10 to P13: timing
+races in the macOS and Windows file sensors, and a crash when output was cut short). After those fixes, both
+runs on commit 2e35493 passed all 5 jobs: run
+[48073668528](https://github.com/hksit/AttackGuard/actions/runs/48073668528) (logs in
+`docs/evidence/pro-agent-2026-12-08/ci-run-48073668528/`, 13 to 16 checks passed per job and none failed)
+and run [48073656712](https://github.com/hksit/AttackGuard/actions/runs/48073656712). Dummy files encrypted
+before the kill in run 48073668528: Linux 6 and 8, Windows 14, macOS 28 and 29.
 
 ![All operating systems](images/35-pro-ci-all-os.png)
 

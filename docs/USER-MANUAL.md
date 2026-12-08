@@ -366,7 +366,7 @@ in `attackguard-pro alerts` and in the console. Without a licence you see `NOT S
 
 ### 14.5 Limits you should know
 
-- Pro stops ransomware **after** it has encrypted a handful of files (8 to 14 of 60 in tests on Windows and Linux, about 20 on macOS); keep backups.
+- Pro stops ransomware **after** it has encrypted a handful of files (6 to 14 of 60 in tests on Windows and Linux, 21 to 32 on macOS); keep backups.
 - An administrator or root user with enough effort can still disable any agent that has no kernel driver,
   including this one. Every attempt raises a critical alert, and the console shows a machine that goes silent.
 - On macOS the best sensor (Apple Endpoint Security) needs an entitlement Apple grants to the vendor. Until the
