@@ -111,13 +111,19 @@ fn lock_one(p: &Path, lock: bool) -> Result<(), String> {
         vec![vec!["/setowner", "*S-1-5-18"],
              vec!["/inheritance:r", "/grant:r", "*S-1-5-18:F", "*S-1-5-32-544:RX", "*S-1-5-32-545:RX"]]
     } else {
-        vec![vec!["/setowner", "*S-1-5-32-544"],
-             vec!["/inheritance:r", "/grant:r", "*S-1-5-18:F", "*S-1-5-32-544:F"]]
+        vec![vec!["/inheritance:r", "/grant:r", "*S-1-5-18:F", "*S-1-5-32-544:F"]]
     };
+    if !lock {
+        // administrators may always take ownership back (SeTakeOwnershipPrivilege)
+        let o = std::process::Command::new("takeown").arg("/F").arg(p).arg("/A").output().map_err(|e| e.to_string())?;
+        if !o.status.success() {
+            return Err(format!("takeown: {}", String::from_utf8_lossy(&o.stdout).trim()));
+        }
+    }
     for a in steps {
         let o = std::process::Command::new("icacls").arg(p).args(&a).output().map_err(|e| e.to_string())?;
         if !o.status.success() {
-            return Err(String::from_utf8_lossy(&o.stdout).trim().to_string());
+            return Err(format!("icacls {}: {}{}", a.join(" "), String::from_utf8_lossy(&o.stdout).trim(), String::from_utf8_lossy(&o.stderr).trim()));
         }
     }
     Ok(())

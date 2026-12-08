@@ -135,7 +135,10 @@ pub fn fs_usage_attributor(cfg: &Config) -> Option<(super::poll::Attributor, Str
                 continue;
             }
             let now = Instant::now();
-            for t in toks.iter().filter(|t| t.starts_with('/')) {
+            // fs_usage prints most paths without the leading slash ("private/tmp/x")
+            for t in toks.iter().skip(2).filter(|t| t.contains('/') && !t.starts_with('(') && !t.contains('=')) {
+                let full = if t.starts_with('/') { t.to_string() } else { format!("/{t}") };
+                let t = &full.as_str();
                 let mut p = PathBuf::from(t);
                 if p.starts_with("/private/") && !roots.iter().any(|r| p.starts_with(r)) {
                     p = PathBuf::from(t.trim_start_matches("/private"));
@@ -166,19 +169,31 @@ pub fn fs_usage_attributor(cfg: &Config) -> Option<(super::poll::Attributor, Str
     Some((attr, "files: fs_usage write tracing for exact process attribution (no Endpoint Security entitlement)".into()))
 }
 
-/// fs_usage prints "name.id"; depending on the macOS version the id is the pid or a thread id. Accept it as a
-/// pid only if that process has that name; otherwise use the only running process with that name.
-fn resolve_pid(id: u32, name: &str) -> Option<u32> {
+/// fs_usage prints "name.threadid". Find the process with that name that owns the thread.
+fn resolve_pid(tid: u32, name: &str) -> Option<u32> {
     use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System};
     let mut s = System::new();
     s.refresh_processes_specifics(ProcessesToUpdate::All, true, ProcessRefreshKind::nothing());
     let short: String = name.chars().take(15).collect();
-    let matches = |n: &str| !short.is_empty() && n.starts_with(&short);
-    if let Some(p) = s.process(sysinfo::Pid::from_u32(id)) {
-        if matches(&p.name().to_string_lossy()) {
-            return Some(id);
+    if short.is_empty() {
+        return None;
+    }
+    let cands: Vec<u32> = s.processes().iter()
+        .filter(|(_, p)| p.name().to_string_lossy().starts_with(&short))
+        .map(|(k, _)| k.as_u32()).collect();
+    for pid in &cands {
+        if *pid == tid || owns_thread(*pid, tid as u64) {
+            return Some(*pid);
         }
     }
-    let found: Vec<u32> = s.processes().iter().filter(|(_, p)| matches(&p.name().to_string_lossy())).map(|(k, _)| k.as_u32()).collect();
-    if found.len() == 1 { Some(found[0]) } else { None }
+    None
+}
+
+fn owns_thread(pid: u32, tid: u64) -> bool {
+    const PROC_PIDLISTTHREADIDS: i32 = 28;
+    let mut buf = vec![0u64; 4096];
+    let n = unsafe {
+        libc::proc_pidinfo(pid as i32, PROC_PIDLISTTHREADIDS, 0, buf.as_mut_ptr() as *mut libc::c_void, (buf.len() * 8) as i32)
+    };
+    n > 0 && buf[..(n as usize / 8).min(buf.len())].contains(&tid)
 }

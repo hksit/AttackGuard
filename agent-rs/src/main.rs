@@ -251,6 +251,7 @@ fn main() {
                 tamper::start_maintenance(&data, minutes).unwrap_or_else(|e| fail(e));
                 for (f, r) in tamper::set_locked(&tamper::protected_files(&cfg.install_dir, &data), false) {
                     println!("{} {}", if r.is_ok() { "unlocked" } else { "FAILED  " }, f.display());
+                    if let Err(e) = r { println!("         {e}"); }
                 }
                 println!("Tamper response paused for {minutes} minute(s). Run 'protect lock' when done.");
             }

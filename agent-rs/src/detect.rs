@@ -23,6 +23,7 @@ struct Proc {
     judged: VecDeque<(Instant, bool)>, // (when, looked encrypted)
     ext_renames: VecDeque<(Instant, String)>,
     flagged: bool,
+    quiet_until: Option<Instant>,
 }
 
 pub struct Detector {
@@ -119,10 +120,13 @@ impl Detector {
                 }
                 let now = ev.at;
                 let p = self.proc_mut(ev.pid);
-                if p.flagged {
+                if p.flagged || p.quiet_until.is_some_and(|q| now < q) {
                     return out;
                 }
                 if canary {
+                    if ev.guessed {
+                        p.quiet_until = Some(now + window);
+                    }
                     p.flagged = !ev.guessed;
                     let reason = format!("changed a decoy file that no person or normal program touches ({})", from.as_ref().unwrap_or(path).display());
                     out.push(Verdict::Ransomware { pid: ev.pid, exe, reason, files: vec![path.clone()], guessed: ev.guessed });
@@ -183,7 +187,8 @@ impl Detector {
                 if let Some(reason) = reason {
                     let files = p.touched.iter().rev().take(10).map(|(_, f)| f.clone()).collect();
                     if ev.guessed {
-                        // unknown writer: alert again if it continues after this window
+                        // unknown writer: alert again only if it is still going after this window
+                        p.quiet_until = Some(now + window);
                         p.touched.clear();
                         p.judged.clear();
                         p.ext_renames.clear();
