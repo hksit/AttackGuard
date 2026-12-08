@@ -96,6 +96,7 @@ jobs:
 
       - name: Live protection test (Linux/macOS, root)
         if: runner.os != 'Windows'
+        env: { ATTACKGUARD_PRO_DEBUG: "1" }
         run: sudo -E bash tests/live/unix.sh ../dist 2>&1 | tee ../dist/live-test-${{ matrix.name }}.log; exit ${PIPESTATUS[0]}
       - name: Live isolation test (Linux, network namespace)
         if: runner.os == 'Linux'
