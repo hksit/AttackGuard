@@ -1,0 +1,141 @@
+$ sudo tests/live/unix.sh target/release
+
+=== version and licence (none installed)
+attackguard-pro pro-0.3.0
+Tier:      free
+Status:    no licence installed: detection and alerts only (free tier)
+Features:  detection and alerts only
+WARNING:   this build trusts the DEVELOPMENT licence key. Do not ship it to customers.
+
+=== 1. free tier: simulation is detected, not stopped
+[attackguard-pro] sensor files: fanotify writes (/tmp/agp-protected.Nphj [filesystem], /tmp/agp-live.qPVT [filesystem])
+[attackguard-pro] sensor files+: fanotify renames/deletes (/tmp/agp-protected.Nphj [filesystem], /tmp/agp-live.qPVT [filesystem])
+[attackguard-pro] sensor processes: kernel process connector (netlink)
+[attackguard-pro] sensor network: /proc/net/tcp{,6} every 2s with owning process
+Creating 40 dummy documents in /tmp/agp-protected.Nphj/free-sim and starting a fake encryptor (20 files/s)...
+{
+  "files_created": 40,
+  "files_encrypted": 40,
+  "stopped_by_agent": false,
+  "child_exit": "finished normally (NOT stopped)",
+  "seconds": 7.113745144
+}
+NOT STOPPED: the encryptor ran to the end. Is the agent running with a Pro licence, and is /tmp/agp-protected.Nphj/free-sim protected?
+[attackguard-pro] ALERT CRITICAL Ransomware behaviour detected: attackguard-pro: target/release/attackguard-pro (pid 11978) wrote 12 files in 20s and 9 of 9 sampled look encrypted (entropy >= 7.2 bits/byte). Response: detected only, automatic process kill needs an AttackGuard Pro licence.
+PASS: free tier does not kill
+PASS: free tier still alerts
+
+=== 2. install a Pro licence (issued with the development key)
+Wrote /tmp/agp-live.qPVT/ci-licence.json for CI Test Pty Ltd (AGP-16FCC17BBD8C, 3 machines, expires 2030-12-31)
+Licence installed. Restart the service to apply it.
+Tier:      pro
+Status:    valid until 2030-12-31
+Customer:  CI Test Pty Ltd
+Licence:   AGP-16FCC17BBD8C
+Machines:  3
+Issued:    2026-12-08
+Features:  console_link, deep_telemetry, isolation, ransomware_kill, tamper_protection
+WARNING:   this build trusts the DEVELOPMENT licence key. Do not ship it to customers.
+
+=== 2a. Pro: ransomware simulation is stopped
+[attackguard-pro] sensor files: fanotify writes (/tmp/agp-protected.Nphj [filesystem], /tmp/agp-live.qPVT [filesystem])
+[attackguard-pro] sensor files+: fanotify renames/deletes (/tmp/agp-protected.Nphj [filesystem], /tmp/agp-live.qPVT [filesystem])
+[attackguard-pro] sensor processes: kernel process connector (netlink)
+[attackguard-pro] sensor network: /proc/net/tcp{,6} every 2s with owning process
+Creating 60 dummy documents in /tmp/agp-protected.Nphj/pro-sim and starting a fake encryptor (20 files/s)...
+{
+  "files_created": 60,
+  "files_encrypted": 8,
+  "stopped_by_agent": true,
+  "child_exit": "terminated: signal: 9 (SIGKILL)",
+  "seconds": 0.401208919
+}
+PASS: the agent stopped the encryptor after 8 of 60 files.
+PASS: encryptor killed
+
+=== 2b. Pro: backup-destruction command is killed
+tests/live/unix.sh: line 47: 11995 Killed                  sh -c "sleep 30 # $V delete shadows /all /quiet"
+PASS: backup-wipe process killed
+
+=== 2c. Pro: changing a decoy file is treated as ransomware
+decoy: /tmp/agp-protected.Nphj/!AttackGuard-decoy.docx.txt
+tests/live/unix.sh: line 55: 12001 Killed                  sh -c "echo encrypted >> '$DECOY'; sleep 30"
+PASS: decoy writer killed
+
+=== 2d. Pro: tampering with the agent's settings is stopped
+tests/live/unix.sh: line 61: 12004 Killed                  sh -c "echo '{}' > '$ATTACKGUARD_PRO_DATA/config.json'; sleep 30"
+PASS: tampering process killed
+[attackguard-pro] ALERT CRITICAL Ransomware behaviour stopped: attackguard-pro: target/release/attackguard-pro (pid 11994) wrote 12 files in 20s and 8 of 8 sampled look encrypted (entropy >= 7.2 bits/byte). Response: killed 1 process(es): attackguard-pro (11994).
+[attackguard-pro] ALERT CRITICAL Attempt to destroy backups: deletes Volume Shadow Copies: /usr/bin/dash (pid 11995) ran a command that deletes Volume Shadow Copies, a common first step of ransomware. Response: killed 1 process(es): sh (11995).
+[attackguard-pro] ALERT CRITICAL Ransomware behaviour stopped: dash: /usr/bin/dash (pid 12001) changed a decoy file that no person or normal program touches (/tmp/agp-protected.Nphj/!AttackGuard-decoy.docx.txt). Response: killed 2 process(es): sleep (12003), sh (12001).
+[attackguard-pro] ALERT CRITICAL Attempt to tamper with AttackGuard Pro: /usr/bin/dash (pid 12004) changed /tmp/agp-live.qPVT/config.json which belongs to the security agent. Response: killed 2 process(es): sleep (12006), sh (12004).
+
+=== 3. encrypted journal
+#5    2026-12-08T12:31:12+00:00  CRITICAL Attempt to tamper with AttackGuard Pro
+       /usr/bin/dash (pid 12004) changed /tmp/agp-live.qPVT/config.json which belongs to the security agent. Response: killed 2 process(es): sleep (12006), sh (12004).
+
+#4    2026-12-08T12:31:08+00:00  CRITICAL Ransomware behaviour stopped: dash
+       /usr/bin/dash (pid 12001) changed a decoy file that no person or normal program touches (/tmp/agp-protected.Nphj/!AttackGuard-decoy.docx.txt). Response: killed 2 process(es): sleep (12003), sh (12001).
+
+#3    2026-12-08T12:31:04+00:00  CRITICAL Attempt to destroy backups: deletes Volume Shadow Copies
+       /usr/bin/dash (pid 11995) ran a command that deletes Volume Shadow Copies, a common first step of ransomware. Response: killed 1 process(es): sh (11995).
+
+#2    2026-12-08T12:31:04+00:00  CRITICAL Ransomware behaviour stopped: attackguard-pro
+       target/release/attackguard-pro (pid 11994) wrote 12 files in 20s and 8 of 8 sampled look encrypted (entropy >= 7.2 bits/byte). Response: killed 1 process(es): attackguard-pro (11994).
+
+#1    2026-12-08T12:30:49+00:00  CRITICAL Ransomware behaviour detected: attackguard-pro
+       target/release/attackguard-pro (pid 11978) wrote 12 files in 20s and 9 of 9 sampled look encrypted (entropy >= 7.2 bits/byte). Response: detected only, automatic process kill needs an AttackGuard Pro licence.
+
+Journal OK: 5 alert(s), every record decrypts and the hash chain is unbroken.
+PASS: journal verifies
+PASS: journal holds no plain text
+{
+  "version": "pro-0.3.0",
+  "pid": 11985,
+  "started": "2026-12-08T12:30:58+00:00",
+  "updated": "2026-12-08T12:31:19+00:00",
+  "tier": "pro",
+  "licence": "valid until 2030-12-31 [DEVELOPMENT KEY BUILD]",
+  "features": [
+    "console_link",
+    "deep_telemetry",
+    "isolation",
+    "ransomware_kill",
+    "tamper_protection"
+  ],
+  "sensors": [
+    "files: fanotify writes (/tmp/agp-protected.Nphj [filesystem], /tmp/agp-live.qPVT [filesystem])",
+    "files+: fanotify renames/deletes (/tmp/agp-protected.Nphj [filesystem], /tmp/agp-live.qPVT [filesystem])",
+    "processes: kernel process connector (netlink)",
+    "network: /proc/net/tcp{,6} every 2s with owning process"
+  ],
+  "events": {
+    "file_delete": 60,
+    "file_rename": 8,
+    "file_write": 70,
+    "net_connect": 4,
+    "process_exit": 17,
+    "process_start": 16
+  },
+  "alerts": 4,
+  "last_alert": "2026-12-08T12:31:12+00:00 Attempt to tamper with AttackGuard Pro",
+  "console": "not enrolled",
+  "isolation": "none",
+  "canaries": 2,
+  "self_check": "unsigned build (no release manifest)"
+}
+
+=== 4. tamper protection: password and file lock
+Uninstall password set. It is needed to uninstall, unlock files or release isolation locally.
+locked   /tmp/agp-live.qPVT/config.json
+locked   /tmp/agp-live.qPVT/license.json
+tests/live/unix.sh: line 76: /tmp/agp-live.qPVT/license.json: Operation not permitted
+write refused
+PASS: locked licence file cannot be changed, even by root
+error: wrong password
+PASS: wrong password refused
+unlocked /tmp/agp-live.qPVT/config.json
+unlocked /tmp/agp-live.qPVT/license.json
+Tamper response paused for 1 minute(s). Run 'protect lock' when done.
+
+ALL LIVE TESTS PASSED

@@ -205,8 +205,10 @@ fn respond_to(sh: &Arc<Shared>, v: Verdict) {
     let can_kill = sh.ent.allows(license::F_KILL);
     let upsell = "detected only, automatic process kill needs an AttackGuard Pro licence";
     match v {
-        Verdict::Ransomware { pid, exe, reason, files } => {
-            let action = if !sh.cfg.ransomware.kill {
+        Verdict::Ransomware { pid, exe, reason, files, guessed } => {
+            let action = if guessed {
+                format!("not killed: the polling sensor cannot be sure which program did this (most likely {exe}, pid {pid}); check it now")
+            } else if !sh.cfg.ransomware.kill {
                 "process kill is turned off in config.json (ransomware.kill)".to_string()
             } else if can_kill {
                 respond::kill_tree(pid).summary()
@@ -223,7 +225,7 @@ fn respond_to(sh: &Arc<Shared>, v: Verdict) {
             let mut a = Alert::new("pro_ransomware", "critical", format!("Ransomware behaviour stopped: {}",
                 std::path::Path::new(&exe).file_name().map(|f| f.to_string_lossy().into_owned()).unwrap_or(exe.clone())), detail, "T1486");
             a.evidence = files.iter().map(|f| f.display().to_string()).collect::<Vec<_>>().join("\n");
-            if !can_kill || !sh.cfg.ransomware.kill {
+            if guessed || !can_kill || !sh.cfg.ransomware.kill {
                 a.title = a.title.replace("stopped", "detected");
             }
             sh.alert(a);
@@ -235,11 +237,17 @@ fn respond_to(sh: &Arc<Shared>, v: Verdict) {
             a.evidence = cmdline;
             sh.alert(a);
         }
-        Verdict::Tamper { pid, exe, path } => {
+        Verdict::Tamper { pid, exe, path, guessed } => {
             if crate::tamper::in_maintenance(&sh.cfg.data_dir) {
                 return;
             }
-            let action = if sh.ent.allows(license::F_TAMPER) { respond::kill_tree(pid).summary() } else { "alert only (no licence)".into() };
+            let action = if guessed {
+                format!("alert only: the polling sensor cannot be sure which program did this (most likely {exe}, pid {pid})")
+            } else if sh.ent.allows(license::F_TAMPER) {
+                respond::kill_tree(pid).summary()
+            } else {
+                "alert only (no licence)".into()
+            };
             let a = Alert::new("pro_tamper", "critical", "Attempt to tamper with AttackGuard Pro",
                 format!("{exe} (pid {pid}) changed {} which belongs to the security agent. Response: {action}.", path.display()), "T1562.001");
             sh.alert(a);
@@ -265,6 +273,9 @@ fn console_loop(sh: Arc<Shared>, stop: Arc<AtomicBool>) {
                 delay = 0;
                 if let Some(t) = r.threat_ips {
                     *sh.threat_ips.write().unwrap() = t.into_iter().map(|s| s.split('/').next().unwrap_or("").to_string()).collect();
+                }
+                if r.isolate == Some(false) && !iso.isolated {
+                    isolate::sweep(&sh.cfg.data_dir);
                 }
                 if let Some(want) = r.isolate {
                     if want != iso.isolated {

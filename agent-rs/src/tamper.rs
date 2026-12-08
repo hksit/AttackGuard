@@ -107,7 +107,8 @@ fn lock_one(p: &Path, lock: bool) -> Result<(), String> {
 fn lock_one(p: &Path, lock: bool) -> Result<(), String> {
     // Deny write/delete to Administrators and Users; SYSTEM (the service) keeps full control.
     let args: Vec<&str> = if lock {
-        vec!["/deny", "*S-1-5-32-544:(W,D,DC,WDAC,WO)", "/deny", "*S-1-5-32-545:(W,D,DC)"]
+        // specific rights only: the generic (W) right also carries SYNCHRONIZE and READ_CONTROL, which would block reads
+        vec!["/deny", "*S-1-5-32-544:(WD,AD,WEA,WA,D,DC,WDAC,WO)", "/deny", "*S-1-5-32-545:(WD,AD,WEA,WA,D,DC)"]
     } else {
         vec!["/remove:d", "*S-1-5-32-544", "/remove:d", "*S-1-5-32-545"]
     };

@@ -1,6 +1,6 @@
 //! attackguard-pro: the AttackGuard advanced (paid tier) endpoint agent.
 use attackguard_pro::config::Config;
-use attackguard_pro::{console, detect, engine, isolate, journal, license, service, simulate, tamper};
+use attackguard_pro::{console, engine, isolate, journal, license, service, simulate, tamper};
 use clap::{Parser, Subcommand};
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
@@ -289,7 +289,6 @@ fn main() {
             tamper::SelfCheck::Modified(s) => fail(format!("MODIFIED: {s}")),
         },
     }
-    let _ = detect::Verdict::Tamper { pid: 0, exe: String::new(), path: PathBuf::new() };
 }
 
 fn open_journal(data: &std::path::Path) -> journal::Journal {

@@ -95,6 +95,17 @@ pub fn isolate(data_dir: &Path, console_ips: &[IpAddr], port: u16, reason: &str)
     s
 }
 
+/// When not isolated, make sure none of our rules are left behind. The Standard edition restores an exported
+/// Windows Firewall policy when it releases its own isolation; if that export was taken while our rules were
+/// in place, it would bring them back. Called on every console check-in. Never touches the Standard edition's
+/// own rules (Linux chain AG_ISOLATE, pf anchor "attackguard", its exported policy).
+pub fn sweep(data_dir: &Path) {
+    let mut s = load(data_dir);
+    if !s.isolated {
+        let _ = remove(&mut s);
+    }
+}
+
 pub fn release(data_dir: &Path) -> State {
     let mut s = load(data_dir);
     match remove(&mut s) {

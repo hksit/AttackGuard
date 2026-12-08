@@ -282,3 +282,92 @@ Hardening fixes stay in place, because they protect you. Run `attackguard harden
 - See [SECURE-BY-DESIGN.md](SECURE-BY-DESIGN.md) for how AttackGuard follows ASD's Secure by Design guidance.
 
 AttackGuard adds to antivirus/EDR, patching, MFA and backups. It does not replace them.
+
+---
+
+## 13. AttackGuard Pro (paid edition)
+
+AttackGuard comes in two editions that work together:
+
+| | **AttackGuard Standard** (this manual, sections 1 to 12) | **AttackGuard Pro** (paid add-on) |
+|---|---|---|
+| What it is | The app you install first and try | A second, separate agent written in Rust, installed next to Standard |
+| Detects | Attacks in logs, scans, web attacks, tampered files | Ransomware as it happens, backup wiping, tampering with the agent, programs talking to known-bad addresses |
+| Responds | Blocks attacker IP addresses | **Kills** the ransomware process, **isolates** the machine from the network |
+| Hardening | ASD Essential Eight check and fixes | (uses Standard's) |
+| Console | Shows as a machine | Shows on the **same machine row** as "Standard + Pro", with its own alerts and an Isolate button |
+| Licence | Free | Licence file from AttackGuard |
+
+You do not need to remove Standard to add Pro. Pro without a licence only detects and alerts, so a customer
+can see it working before paying. Full details: [PRO-AGENT.md](PRO-AGENT.md).
+
+![Pro agent stops a ransomware simulation](images/30-pro-ransomware-stopped.png)
+
+### 13.1 Upgrade a machine from Standard to Pro
+
+1. Keep AttackGuard Standard installed and connected to your console (section on the console: `attackguard agent enroll`).
+2. Copy the Pro agent for that OS to the machine (`attackguard-pro` / `attackguard-pro.exe`) and the licence file you received (`licence.json`).
+3. Open a terminal **as Administrator** (Windows) or use `sudo` (Linux/macOS), go to the folder with the files, and run:
+   ```
+   attackguard-pro install
+   attackguard-pro license install licence.json
+   attackguard-pro enroll <token>
+   attackguard-pro protect set-password "<a long password only IT knows>"
+   attackguard-pro protect lock
+   ```
+   The token comes from the console's **Add machines** page, the same as for Standard. Use a new token: tokens are one-use.
+4. Restart the service so the licence is used: `sudo systemctl restart attackguard-pro` (Linux),
+   `sudo launchctl kickstart -k system/com.attackguard.pro` (macOS), or reboot (Windows: only SYSTEM may stop the service).
+5. Check it: `attackguard-pro status` shows `"tier": "pro"`, the sensors in use and the console connection.
+   In the console the machine's **Edition** column now says **Standard + Pro**.
+
+### 13.2 Prove it works (safe ransomware test)
+
+Run this on the machine, as Administrator/root, into a folder the agent protects (by default every user's
+folders: `C:\Users`, `/Users`, `/home`):
+
+```
+attackguard-pro simulate --dir C:\Users\Public\ag-test          (Windows)
+sudo attackguard-pro simulate --dir /home/ag-test                (Linux)
+sudo attackguard-pro simulate --dir /Users/Shared/ag-test        (macOS)
+```
+
+It creates 60 dummy documents and starts a fake encryptor that overwrites them with random bytes and renames
+them. It only touches the files it created, and deletes them afterwards. Expected result:
+
+`PASS: the agent stopped the encryptor after 6 of 60 files.` and a critical alert "Ransomware behaviour stopped"
+in `attackguard-pro alerts` and in the console. Without a licence you see `NOT STOPPED` and the alert says "detected".
+
+### 13.3 Everyday commands
+
+| Task | Command |
+|---|---|
+| What is the agent doing | `attackguard-pro status` |
+| Recent alerts | `attackguard-pro alerts -n 20` |
+| Check nobody edited or deleted alerts | `attackguard-pro verify-journal` |
+| Licence details and expiry | `attackguard-pro license show` |
+| Isolate this machine now (only the console stays reachable) | `attackguard-pro isolate on` |
+| End isolation | `attackguard-pro isolate off --password "<password>"`, or the **Release** button in the console |
+| Allow a backup tool that writes many encrypted files | add its name to `ransomware.allow_exes` in `config.json`, restart the service |
+| Upgrade the Pro agent | `attackguard-pro protect unlock --password "<password>"`, then run the new version's `install`, then `protect lock` |
+| Remove the Pro agent | `attackguard-pro uninstall --password "<password>"` (add `--purge` to delete alerts, keys and licence) |
+
+`config.json` is in `C:\ProgramData\AttackGuardPro`, `/var/lib/attackguard-pro` or `/Library/Application Support/AttackGuardPro`.
+
+### 13.4 What happens on an alert
+
+| Alert | What it means | What the agent did (with licence) | What you do |
+|---|---|---|---|
+| Ransomware behaviour stopped | A program encrypted or renamed many of your files quickly, or touched a decoy file | Killed the program and the programs it started | Do not restart the program. Check the files listed in the alert's evidence; restore them from backup. Isolate the machine and call IT if you do not know the program. |
+| Attempt to destroy backups | A command tried to delete shadow copies / backups (a ransomware first step) | Killed it | Treat the machine as compromised: isolate it and investigate. |
+| Attempt to tamper with AttackGuard Pro | Something changed the agent's files or settings | Killed it (unless you unlocked for maintenance) | If it was not your IT team, isolate the machine. |
+| ... connected to a known-bad address | A program connected to an address on the console's threat list | Alert only | Find out what the program is; isolate if unknown. |
+| AttackGuard Pro binary was modified | The agent file does not match the signed release | Alert only | Reinstall from the official download. |
+
+### 13.5 Limits you should know
+
+- Pro stops ransomware **after** it has encrypted a handful of files (typically 5 to 12 in tests); keep backups.
+- An administrator or root user with enough effort can still disable any agent that has no kernel driver,
+  including this one. Every attempt raises a critical alert, and the console shows a machine that goes silent.
+- On macOS the best sensor (Apple Endpoint Security) needs an entitlement Apple grants to the vendor. Until the
+  release build has it, macOS uses a polling sensor that is slower and less exact (`status` shows which one runs).

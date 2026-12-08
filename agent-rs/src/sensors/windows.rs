@@ -98,6 +98,13 @@ pub fn start(cfg: &Config, tx: Sender<Event>) -> Vec<String> {
                         let mut n = names.lock().unwrap();
                         if n.len() > 200_000 { n.clear(); }
                         n.insert(*fo, path.display().to_string());
+                        drop(n);
+                        // CreateOptions high byte = disposition. Supersede/create/overwrite(-if) replace the
+                        // content even if the (cached) write is later issued by the system on our behalf.
+                        let disp = p.try_parse::<u32>("CreateOptions").map(|o| o >> 24).unwrap_or(1);
+                        if r.event_id() == 30 || matches!(disp, 0 | 2 | 4 | 5) {
+                            written.lock().unwrap().insert(*fo, pid);
+                        }
                     }
                 }
             }

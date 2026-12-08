@@ -12,7 +12,10 @@ use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
 const SKIP: &[&str] = &["node_modules", ".git", "Library", "AppData", ".cache", "$Recycle.Bin", "proc", "sys", ".npm", ".cargo", ".rustup", "target"];
 const MAX_FILES: usize = 300_000;
 
-pub fn start(cfg: &Config, tx: Sender<Event>, procs: bool, files: bool, _net: bool) -> Vec<String> {
+/// Optional exact attribution: given a changed file, the process that wrote it (macOS: fs_usage).
+pub type Attributor = std::sync::Arc<dyn Fn(&Path) -> Option<u32> + Send + Sync>;
+
+pub fn start(cfg: &Config, tx: Sender<Event>, procs: bool, files: bool, _net: bool, attr: Option<Attributor>) -> Vec<String> {
     if !procs && !files {
         return vec![];
     }
@@ -22,10 +25,11 @@ pub fn start(cfg: &Config, tx: Sender<Event>, procs: bool, files: bool, _net: bo
         out.push("processes: polling every 1s (fallback)".into());
     }
     if files {
-        out.push(format!("files: polling {} every 2s, attributed by disk writes (fallback)",
+        out.push(format!("files: polling {} every 2s, attributed {} (fallback)",
+            if attr.is_some() { "by fs_usage (exact)" } else { "by disk writes (a guess: alert only, no kill)" },
             cfg.protected_paths.iter().map(|p| p.display().to_string()).collect::<Vec<_>>().join(", ")));
     }
-    std::thread::Builder::new().name("poll".into()).spawn(move || run(cfg, tx, procs, files)).ok();
+    std::thread::Builder::new().name("poll".into()).spawn(move || run(cfg, tx, procs, files, attr)).ok();
     out
 }
 
@@ -52,7 +56,7 @@ fn scan(root: &Path, since: SystemTime, out: &mut Vec<PathBuf>, count: &mut usiz
     }
 }
 
-fn run(cfg: Config, tx: Sender<Event>, procs: bool, files: bool) {
+fn run(cfg: Config, tx: Sender<Event>, procs: bool, files: bool, attr: Option<Attributor>) {
     let mut sys = System::new();
     let kind = ProcessRefreshKind::nothing().with_exe(UpdateKind::OnlyIfNotSet).with_cmd(UpdateKind::OnlyIfNotSet).with_disk_usage();
     sys.refresh_processes_specifics(ProcessesToUpdate::All, true, kind);
@@ -83,9 +87,11 @@ fn run(cfg: Config, tx: Sender<Event>, procs: bool, files: bool) {
             let started = SystemTime::now();
             let mut changed = vec![];
             let mut count = 0;
-            for r in &cfg.protected_paths {
+            for r in cfg.protected_paths.iter().chain([&cfg.install_dir, &cfg.data_dir]) {
                 scan(r, last_scan, &mut changed, &mut count, 0);
             }
+            // our own bookkeeping files in the data folder
+            changed.retain(|p| !(p.starts_with(&cfg.data_dir) && !p.ends_with("config.json") && !p.ends_with("license.json") && !p.starts_with(cfg.data_dir.join("keys"))));
             last_scan = started - Duration::from_millis(50);
             if changed.is_empty() {
                 continue;
@@ -96,7 +102,10 @@ fn run(cfg: Config, tx: Sender<Event>, procs: bool, files: bool) {
                 .max_by_key(|(_, p)| p.disk_usage().written_bytes)
                 .map(|(p, _)| p.as_u32()).unwrap_or(0);
             for path in changed {
-                let _ = tx.send(Event::new(writer, EventKind::FileWrite { path, entropy: None }));
+                let exact = attr.as_ref().and_then(|a| a(&path));
+                let mut ev = Event::new(exact.unwrap_or(writer), EventKind::FileWrite { path, entropy: None });
+                ev.guessed = exact.is_none();
+                let _ = tx.send(ev);
             }
         }
     }

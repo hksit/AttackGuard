@@ -1,0 +1,28 @@
+$ sudo tests/live/isolation-netns.sh target/release
+== before isolation
+console :8443 -> 200   other :9000 -> 200
+== attackguard-pro isolate on --console-ip 10.77.0.1 --port 8443
+isolated since 2026-12-08T12:31:20+00:00 (backend: nftables, allowed: [10.77.0.1] tcp/8443)
+table inet attackguard_isolate {
+	chain input {
+		type filter hook input priority raw; policy drop;
+		iif "lo" accept
+		ip saddr 10.77.0.1 tcp sport 8443 accept
+	}
+
+	chain forward {
+		type filter hook forward priority raw; policy drop;
+	}
+
+	chain output {
+		type filter hook output priority raw; policy drop;
+		oif "lo" accept
+		ip daddr 10.77.0.1 tcp dport 8443 accept
+	}
+}
+console :8443 -> 200   other :9000 -> 000   (000 = blocked)
+== attackguard-pro isolate off (needs the password once one is set)
+error: this machine is protected: give the uninstall password with --password
+released 2026-12-08T12:31:23+00:00
+console :8443 -> 200   other :9000 -> 200
+PASS: isolation keeps only the console reachable, and release restores the network

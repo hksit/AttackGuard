@@ -19,13 +19,15 @@ pub enum EventKind {
 #[derive(Debug, Clone)]
 pub struct Event {
     pub pid: u32,
+    /// The process id is a best guess (polling sensor), not reported by the OS. Never kill on a guess.
+    pub guessed: bool,
     pub kind: EventKind,
     pub at: std::time::Instant,
 }
 
 impl Event {
     pub fn new(pid: u32, kind: EventKind) -> Self {
-        Event { pid, kind, at: std::time::Instant::now() }
+        Event { pid, kind, at: std::time::Instant::now(), guessed: false }
     }
 }
 

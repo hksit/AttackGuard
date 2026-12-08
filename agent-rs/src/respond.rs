@@ -55,7 +55,8 @@ pub fn kill_tree(pid: u32) -> KillReport {
     s.refresh_processes_specifics(ProcessesToUpdate::All, true, ProcessRefreshKind::nothing());
     let root = Pid::from_u32(pid);
     let name = s.process(root).map(|p| p.name().to_string_lossy().into_owned()).unwrap_or_default();
-    if critical(pid, &name) {
+    let sys_path = describe(pid).0;
+    if critical(pid, &name) || sys_path.starts_with("/System/") || sys_path.starts_with("/usr/libexec/") || sys_path.starts_with("/sbin/") {
         return KillReport { killed: vec![], failed: vec![], refused: Some(format!("{name} ({pid}) is a critical system process")) };
     }
     let mut tree = vec![pid];

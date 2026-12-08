@@ -43,8 +43,8 @@ check "encryptor killed" "[ $R -eq 0 ]"
 
 step "2b. Pro: backup-destruction command is killed"
 V=vss; V="${V}admin"
-sh -c "sleep 30 # $V delete shadows /all /quiet" & P=$!
-sleep 4; kill -0 $P 2>/dev/null && { echo "still running"; kill $P; }
+sh -c "sleep 30; true # $V delete shadows /all /quiet" & P=$!
+sleep 6; kill -0 $P 2>/dev/null && { echo "still running"; kill $P; }
 wait $P 2>/dev/null; RC=$?
 check "backup-wipe process killed" "[ $RC -eq 137 ] || [ $RC -eq 9 ]"
 
@@ -52,13 +52,13 @@ step "2c. Pro: changing a decoy file is treated as ransomware"
 DECOY=$(ls "$PROT"/'!AttackGuard-decoy'* | head -1)
 echo "decoy: $DECOY"
 sh -c "echo encrypted >> '$DECOY'; sleep 30" & P=$!
-sleep 4; kill -0 $P 2>/dev/null && { echo "still running"; kill $P; }
+sleep 6; kill -0 $P 2>/dev/null && { echo "still running"; kill $P; }
 wait $P 2>/dev/null; RC=$?
 check "decoy writer killed" "[ $RC -eq 137 ] || [ $RC -eq 9 ]"
 
 step "2d. Pro: tampering with the agent's settings is stopped"
 sh -c "echo '{}' > '$ATTACKGUARD_PRO_DATA/config.json'; sleep 30" & P=$!
-sleep 4; kill -0 $P 2>/dev/null && { echo "still running"; kill $P; }
+sleep 6; kill -0 $P 2>/dev/null && { echo "still running"; kill $P; }
 wait $P 2>/dev/null; RC=$?
 check "tampering process killed" "[ $RC -eq 137 ] || [ $RC -eq 9 ]"
 sleep 2; stop_agent

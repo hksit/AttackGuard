@@ -21,10 +21,16 @@ function Start-Agent($secs, $tag) {
 }
 function Stop-Agent($p) { if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }; Start-Sleep 2 }
 function Run-Victim($command) {
-  $v = Start-Process powershell -ArgumentList "-NoProfile","-Command",$command -PassThru -WindowStyle Hidden
+  # .NET Process.Start: if the agent kills the process while Windows is still starting it, the start itself
+  # fails ("side-by-side configuration is incorrect") - that also counts as stopped.
+  try {
+    $psi = New-Object System.Diagnostics.ProcessStartInfo "powershell.exe", "-NoProfile -Command `"$command`""
+    $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true
+    $v = [System.Diagnostics.Process]::Start($psi)
+  } catch { Write-Host "killed while starting: $($_.Exception.Message)"; return $true }
   Start-Sleep 6
   $killed = $v.HasExited
-  if (-not $killed) { Write-Host "still running"; Stop-Process -Id $v.Id -Force }
+  if ($killed) { Write-Host ("exit code 0x{0:X}" -f $v.ExitCode) } else { Write-Host "still running"; $v.Kill() }
   return $killed
 }
 

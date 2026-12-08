@@ -9,9 +9,9 @@ use std::time::{Duration, Instant};
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Verdict {
-    Ransomware { pid: u32, exe: String, reason: String, files: Vec<PathBuf> },
+    Ransomware { pid: u32, exe: String, reason: String, files: Vec<PathBuf>, guessed: bool },
     BackupDestruction { pid: u32, exe: String, cmdline: String, what: &'static str },
-    Tamper { pid: u32, exe: String, path: PathBuf },
+    Tamper { pid: u32, exe: String, path: PathBuf, guessed: bool },
 }
 
 #[derive(Default)]
@@ -102,7 +102,7 @@ impl Detector {
                 // tampering with the agent itself
                 if self.guarded.iter().any(|g| path.starts_with(g) || from.as_ref().is_some_and(|f| f.starts_with(g))) {
                     let exe = self.exe_of(ev.pid);
-                    out.push(Verdict::Tamper { pid: ev.pid, exe, path: path.clone() });
+                    out.push(Verdict::Tamper { pid: ev.pid, exe, path: path.clone(), guessed: ev.guessed });
                     return out;
                 }
                 if !self.cfg.ransomware.enabled {
@@ -125,7 +125,7 @@ impl Detector {
                 if canary {
                     p.flagged = true;
                     let reason = format!("changed a decoy file that no person or normal program touches ({})", from.as_ref().unwrap_or(path).display());
-                    out.push(Verdict::Ransomware { pid: ev.pid, exe, reason, files: vec![path.clone()] });
+                    out.push(Verdict::Ransomware { pid: ev.pid, exe, reason, files: vec![path.clone()], guessed: ev.guessed });
                     return out;
                 }
                 p.touched.push_back((now, path.clone()));
@@ -179,7 +179,7 @@ impl Detector {
                 if let Some(reason) = reason {
                     p.flagged = true;
                     let files = p.touched.iter().rev().take(10).map(|(_, f)| f.clone()).collect();
-                    out.push(Verdict::Ransomware { pid: ev.pid, exe, reason, files });
+                    out.push(Verdict::Ransomware { pid: ev.pid, exe, reason, files, guessed: ev.guessed });
                 }
             }
             EventKind::NetConnect { .. } => {}

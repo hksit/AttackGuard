@@ -32,6 +32,15 @@ pub fn start(cfg: &Config, tx: Sender<Event>) -> Vec<String> {
     let have_files = active.iter().any(|a| a.starts_with("files:"));
     let have_procs = active.iter().any(|a| a.starts_with("processes:"));
     let have_net = active.iter().any(|a| a.starts_with("network:"));
-    active.extend(poll::start(cfg, tx, !have_procs, !have_files, !have_net));
+    #[allow(unused_mut)]
+    let mut attr: Option<poll::Attributor> = None;
+    #[cfg(target_os = "macos")]
+    if !have_files {
+        if let Some((a, desc)) = macos::fs_usage_attributor(cfg) {
+            attr = Some(a);
+            active.push(desc);
+        }
+    }
+    active.extend(poll::start(cfg, tx, !have_procs, !have_files, !have_net, attr));
     active
 }
