@@ -207,7 +207,7 @@ fn respond_to(sh: &Arc<Shared>, v: Verdict) {
     match v {
         Verdict::Ransomware { pid, exe, reason, files, guessed } => {
             let action = if guessed {
-                format!("not killed: the polling sensor cannot be sure which program did this (most likely {exe}, pid {pid}); check it now")
+                "not killed: the polling sensor cannot tell which program did this; find and stop it now".to_string()
             } else if !sh.cfg.ransomware.kill {
                 "process kill is turned off in config.json (ransomware.kill)".to_string()
             } else if can_kill {
@@ -242,7 +242,7 @@ fn respond_to(sh: &Arc<Shared>, v: Verdict) {
                 return;
             }
             let action = if guessed {
-                format!("alert only: the polling sensor cannot be sure which program did this (most likely {exe}, pid {pid})")
+                "alert only: the polling sensor cannot tell which program did this".to_string()
             } else if sh.ent.allows(license::F_TAMPER) {
                 respond::kill_tree(pid).summary()
             } else {

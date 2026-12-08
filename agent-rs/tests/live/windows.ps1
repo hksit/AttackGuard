@@ -14,7 +14,7 @@ function Check($name, $ok) { if ($ok) { Write-Host "PASS: $name" } else { Write-
 $Exe = Join-Path $Bin "attackguard-pro.exe"
 function Start-Agent($secs, $tag) {
   $log = "$env:ATTACKGUARD_PRO_DATA\agent-$tag.log"
-  $p = Start-Process -FilePath $Exe -ArgumentList "run","--protect",$Prot,"--seconds",$secs -RedirectStandardError $log -RedirectStandardOutput "$log.out" -PassThru -WindowStyle Hidden
+  $p = Start-Process -FilePath $Exe -ArgumentList "run","--verbose","--protect",$Prot,"--seconds",$secs -RedirectStandardError $log -RedirectStandardOutput "$log.out" -PassThru -WindowStyle Hidden
   Start-Sleep 10
   Get-Content $log | Select-String "sensor|ETW"
   return $p
@@ -68,6 +68,8 @@ Step "2d. Pro: tampering with the agent's settings is stopped"
 Check "tampering process killed" (Run-Victim "Set-Content -LiteralPath '$env:ATTACKGUARD_PRO_DATA\config.json' '{}'; Start-Sleep 30")
 Start-Sleep 2; Stop-Agent $a
 Get-Content "$env:ATTACKGUARD_PRO_DATA\agent-pro.log" | Select-String "ALERT"
+Write-Host "-- file events the agent saw in its data folder:"
+Get-Content "$env:ATTACKGUARD_PRO_DATA\agent-pro.log" | Select-String "agp-live-data|config.json" | Select-Object -First 15
 
 Step "3. encrypted journal"
 & $Exe alerts -n 10

@@ -97,7 +97,7 @@ pub fn fs_usage_attributor(cfg: &Config) -> Option<(super::poll::Attributor, Str
     let mut child = std::process::Command::new("/usr/bin/fs_usage")
         .args(["-w", "-f", "filesys"])
         .stdout(std::process::Stdio::piped())
-        .stderr(std::process::Stdio::null())
+        .stderr(std::process::Stdio::inherit())
         .spawn()
         .ok()?;
     let out = child.stdout.take()?;
@@ -110,7 +110,12 @@ pub fn fs_usage_attributor(cfg: &Config) -> Option<(super::poll::Attributor, Str
     std::thread::Builder::new().name("fs_usage".into()).spawn(move || {
         let _child = child; // keep it alive
         let mut printed = 0;
+        let mut raw = 0;
         for line in std::io::BufReader::new(out).lines().map_while(Result::ok) {
+            if raw < 5 && std::env::var_os("ATTACKGUARD_PRO_DEBUG").is_some() {
+                eprintln!("[fs_usage raw] {line}");
+                raw += 1;
+            }
             let toks: Vec<&str> = line.split_whitespace().collect();
             if toks.len() < 4 {
                 continue;

@@ -25,8 +25,8 @@ pub fn start(cfg: &Config, tx: Sender<Event>, procs: bool, files: bool, _net: bo
         out.push("processes: polling every 1s (fallback)".into());
     }
     if files {
-        out.push(format!("files: polling {} every 2s, attributed {} (fallback)",
-            if attr.is_some() { "by fs_usage (exact)" } else { "by disk writes (a guess: alert only, no kill)" },
+        let how = if attr.is_some() { "by fs_usage (exact)" } else { "unknown process (alert only, no kill)" };
+        out.push(format!("files: polling {} every 2s, process attributed {how} (fallback)",
             cfg.protected_paths.iter().map(|p| p.display().to_string()).collect::<Vec<_>>().join(", ")));
     }
     std::thread::Builder::new().name("poll".into()).spawn(move || run(cfg, tx, procs, files, attr)).ok();
@@ -63,7 +63,6 @@ fn run(cfg: Config, tx: Sender<Event>, procs: bool, files: bool, attr: Option<At
     let mut known: HashSet<u32> = sys.processes().keys().map(|p| p.as_u32()).collect();
     let mut last_scan = SystemTime::now();
     let mut tick = 0u64;
-    let me = std::process::id();
     loop {
         std::thread::sleep(Duration::from_millis(1000));
         tick += 1;
@@ -96,14 +95,9 @@ fn run(cfg: Config, tx: Sender<Event>, procs: bool, files: bool, attr: Option<At
             if changed.is_empty() {
                 continue;
             }
-            // attribute to the biggest writer in this interval
-            let writer = sys.processes().iter()
-                .filter(|(p, _)| p.as_u32() != me)
-                .max_by_key(|(_, p)| p.disk_usage().written_bytes)
-                .map(|(p, _)| p.as_u32()).unwrap_or(0);
             for path in changed {
                 let exact = attr.as_ref().and_then(|a| a(&path));
-                let mut ev = Event::new(exact.unwrap_or(writer), EventKind::FileWrite { path, entropy: None });
+                let mut ev = Event::new(exact.unwrap_or(0), EventKind::FileWrite { path, entropy: None });
                 ev.guessed = exact.is_none();
                 let _ = tx.send(ev);
             }
