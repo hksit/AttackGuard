@@ -12,5 +12,9 @@ AttackGuard includes the following third-party software:
    MIT License - Copyright (c) 2008-2020 Kohsuke Kawaguchi, Sun Microsystems, Inc., CloudBees, Inc.,
    Oleg Nenashev and other contributors - https://github.com/winsw/winsw
 
-4. OpenSSL / SQLite / libffi and other libraries bundled with the Python runtime are covered by
+4. cryptography (PyCA) - used by the AttackGuard Console and agent for certificates
+   Apache License 2.0 or BSD 3-Clause (dual licensed) - https://github.com/pyca/cryptography
+   Includes OpenSSL (Apache 2.0) and Rust crates under MIT / Apache 2.0.
+
+5. OpenSSL / SQLite / libffi and other libraries bundled with the Python runtime are covered by
    their own permissive licenses (Apache 2.0 / public domain / MIT).

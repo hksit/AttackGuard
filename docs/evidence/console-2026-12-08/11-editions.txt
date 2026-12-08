@@ -1,0 +1,37 @@
+# The console (new build) upgrades its database: two new columns on start-up
+$ python3 -c "import sqlite3;print([r[1] for r in sqlite3.connect('/tmp/ev/c/console.db').execute('pragma table_info(agents)')][-2:])"
+['edition', 'linked_to']
+
+# web-server-01 already runs the Standard agent (id 7bb483483d7a4661ab6dd04887be25a7).
+# A Pro agent is added on the same machine; it sends edition=pro and the Standard agent's id from <data>/console/agent.json
+$ attackguard-pro enroll AG1.<token>   (stand-in client, same protocol as the Rust agent)
+Pro agent 'web-server-01' enrolled as cea7fc80662b46318230b8a39e9001eb; check-in accepted 1 alert(s); isolate=False
+
+# A Pro agent on ANOTHER machine (RECEPTION-PC, 10.99.0.2) claims web-server-01's id: the link is refused
+$ ip netns exec office attackguard-pro enroll AG1.<token>
+Pro agent 'RECEPTION-PC' enrolled as 64c133b2ffd4451291037487fc3bf3ee; check-in accepted 1 alert(s); isolate=False
+
+$ python3 -c "import sqlite3;[print(*r,sep=' | ') for r in sqlite3.connect('/tmp/ev/c/console.db').execute('select hostname,edition,version,addr,coalesce(linked_to,\'-\') from agents where revoked=0 order by hostname,edition')]"
+FILESERVER | standard | 0.2.0 | 10.99.0.1 | -
+RECEPTION-PC | pro | pro-0.3.0 | 10.99.0.2 | -
+RECEPTION-PC | standard | 0.2.0 | 10.99.0.2 | -
+web-server-01 | pro | pro-0.3.0 | 10.99.0.1 | 7bb483483d7a4661ab6dd04887be25a7
+web-server-01 | standard | 0.2.0 | 10.99.0.1 | -
+
+# Admin revokes that wrongly linked Pro agent (done here in the console database, same effect as the Revoke button);
+# RECEPTION-PC's Pro agent is installed correctly, with RECEPTION-PC's own Standard agent id
+$ ip netns exec office attackguard-pro enroll AG1.<new token>
+Pro agent 'RECEPTION-PC' enrolled as cb496807ede6405a8cc3141ac437463b; check-in accepted 1 alert(s); isolate=False
+
+$ python3 -c "import sqlite3;[print(*r,sep=' | ') for r in sqlite3.connect('/tmp/ev/c/console.db').execute('select hostname,edition,version,addr,coalesce(linked_to,\'-\') from agents where revoked=0 order by hostname,edition')]"
+FILESERVER | standard | 0.2.0 | 10.99.0.1 | -
+RECEPTION-PC | pro | pro-0.3.0 | 10.99.0.2 | 84fb0348e2db46df93cffeec09366b92
+RECEPTION-PC | standard | 0.2.0 | 10.99.0.2 | -
+web-server-01 | pro | pro-0.3.0 | 10.99.0.1 | 7bb483483d7a4661ab6dd04887be25a7
+web-server-01 | standard | 0.2.0 | 10.99.0.1 | -
+
+# The console counts machines, not agents: 3 machines online; each Pro agent is shown as part of its machine
+$ GET /api/overview  -> agents
+{'online': 3, 'offline': 0, 'revoked': 2}
+[('FILESERVER', 'standard', False, False), ('RECEPTION-PC', 'standard', True, False), ('RECEPTION-PC', 'pro', False, True), ('web-server-01', 'standard', True, False), ('web-server-01', 'pro', False, True)]
+

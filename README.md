@@ -11,6 +11,7 @@ with automatic fixes that can be undone.
 | **Quick start guide** | Install and protect one computer in about 10 minutes | [Read](docs/QUICK-START.md) | [Download](docs/pdf/AttackGuard-Quick-Start.pdf) |
 | **User manual** | Every feature, setting and command, with troubleshooting | [Read](docs/USER-MANUAL.md) | [Download](docs/pdf/AttackGuard-User-Manual.pdf) |
 | **Test report** | How AttackGuard was tested on Windows, macOS and Linux, with screenshots and logs | [Read](docs/TEST-REPORT.md) | [Download](docs/pdf/AttackGuard-Test-Report.pdf) |
+| **Console guide** | Central console: set-up, all machines in one place, block everywhere, isolate a hacked PC, alerts to email/Teams/Slack/SIEM | [Read](docs/CONSOLE.md) | [Download](docs/pdf/AttackGuard-Console-Guide.pdf) |
 | **Why AttackGuard** | How it compares with other tools, honestly | [Read](docs/WHY-ATTACKGUARD.md) | [Download](docs/pdf/Why-AttackGuard.pdf) |
 | Secure by design | How AttackGuard protects itself | [Read](docs/SECURE-BY-DESIGN.md) | |
 | Test evidence | Raw build and test logs behind the test report | [Open](docs/evidence/) | |
@@ -63,6 +64,22 @@ the check daily and alerts if a setting gets weaker. See the [user manual](docs/
    Linux: SSH root/password login, file permissions, extra root accounts, firewall, exposed databases;
    macOS: firewall, stealth mode, SIP, Gatekeeper, FileVault, Remote Login).
 3. **Alerts** - console, `alerts.jsonl`, email (SMTP) and Slack / Teams / any webhook.
+
+## Central console (many machines)
+
+The **AttackGuard Console** shows every Windows, Linux and macOS machine in one web dashboard: all alerts, online
+status and ASD Essential Eight levels side by side, with one-click **block everywhere**, automatic blocking of
+attackers that hit several machines, alerts to email / Teams / Slack / SIEM (syslog CEF), and threat-intel IP feeds.
+Machines connect over mutual TLS; admins sign in with password + authenticator code.
+See the [console guide](docs/CONSOLE.md).
+
+```bash
+sudo attackguard console init --name console.office.local     # on one always-on machine
+sudo attackguard console add-user yourname && sudo systemctl enable --now attackguard-console
+sudo attackguard agent enroll AG1.xxxx                          # on each machine (token from the console)
+```
+
+![Console](docs/images/43-console-machines.png)
 
 ## Install
 

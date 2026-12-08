@@ -11,6 +11,23 @@ from datetime import timedelta
 from urllib.parse import unquote_plus
 
 SEV_ORDER = {"low": 1, "medium": 2, "high": 3, "critical": 4}
+RAISE = {"low": "medium", "medium": "high", "high": "critical", "critical": "critical"}
+# rules that, when the source is inside your own network, mean a device there may be compromised
+LATERAL_RULES = {"brute_force", "password_spray", "bruteforce_success", "port_scan", "admin_remote_login",
+                 "new_remote_login", "web_attack_campaign", "web_command_injection", "web_sql_injection",
+                 "web_webshell_access", "web_path_traversal", "web_log4shell", "web_scanner_tool", "web_enumeration"}
+REMOTE_SERVICES = {"ssh", "rdp", "vnc", "winrm", "screensharing", "network"}
+ADMIN_NAMES = {"root", "administrator", "admin"}
+LEARN_DAYS = 7
+
+
+def is_internal(ip):
+    """True for addresses inside a private network (LAN, VPN), not loopback."""
+    try:
+        a = ipaddress.ip_address(ip)
+    except (ValueError, TypeError):
+        return False
+    return a.is_private and not (a.is_loopback or a.is_link_local or a.is_unspecified)
 
 
 def alert(ev, rule, severity, title, detail, mitre="", ip=None, user=None):
@@ -19,6 +36,42 @@ def alert(ev, rule, severity, title, detail, mitre="", ip=None, user=None):
             "user": user if user is not None else ev.get("user"),
             "title": title, "detail": detail, "mitre": mitre, "source": ev["source"],
             "evidence": ev["raw"][:500]}
+
+
+class ThreatSet:
+    """Known-bad addresses: single IPs and CIDR ranges (e.g. from threat-intelligence feeds). Fast lookups:
+    one set probe per distinct prefix length."""
+
+    def __init__(self, entries=()):
+        self.ips, self.nets = set(), {}
+        for e in entries:
+            try:
+                n = ipaddress.ip_network(str(e).strip(), strict=False)
+            except ValueError:
+                continue
+            if n.num_addresses == 1:
+                self.ips.add(str(n.network_address))
+            else:
+                self.nets.setdefault((n.version, n.prefixlen), set()).add(int(n.network_address))
+
+    def __len__(self):
+        return len(self.ips) + sum(len(v) for v in self.nets.values())
+
+    def __contains__(self, ip):
+        if ip in self.ips:
+            return True
+        if not self.nets:
+            return False
+        try:
+            a = ipaddress.ip_address(ip)
+        except ValueError:
+            return False
+        bits = 32 if a.version == 4 else 128
+        v = int(a)
+        for (ver, plen), nets in self.nets.items():
+            if ver == a.version and (v >> (bits - plen)) << (bits - plen) in nets:
+                return True
+        return False
 
 
 class Window:
@@ -55,7 +108,8 @@ class Engine:
         self.cooldown = timedelta(seconds=d.get("alert_cooldown_seconds", 900))
         self.offhours = d.get("work_hours_utc", None)  # e.g. [6, 20]
         self.allow = [ipaddress.ip_network(n, strict=False) for n in cfg.get("allowlist", [])]
-        self.bad_ips = set(cfg.get("_threat_ips", []))
+        self.local_threats = list(cfg.get("_threat_ips", []))
+        self.bad_ips = ThreatSet(self.local_threats)
 
         self.fails = Window(self.bf_window)
         self.fail_hist = Window(3600)          # remember failures for success-after-failure
@@ -63,6 +117,24 @@ class Engine:
         self.web_hits = Window(600)
         self.web_nf = Window(60)
         self.last_alert = {}
+        self.store = None
+        self.known = set()
+        self.learning_until = None
+
+    def attach_store(self, store):
+        """Remember remote logins between runs. The first 7 days only learn (no "new login" alerts)."""
+        from datetime import datetime, timedelta, timezone
+        self.store = store
+        self.known = store.known_logins()
+        since = store.meta_get("logins_learning_since")
+        if not since:
+            since = datetime.now(timezone.utc).isoformat()
+            store.meta_set("logins_learning_since", since)
+        self.learning_until = datetime.fromisoformat(since) + timedelta(days=LEARN_DAYS)
+
+    def set_shared_threats(self, entries):
+        """Add threat-intelligence entries from the console to the local threat list (replaces earlier ones)."""
+        self.bad_ips = ThreatSet(self.local_threats + list(entries))
 
     # --------------------------------------------------------------- helpers
     def allowed(self, ip):
@@ -77,6 +149,13 @@ class Engine:
     def _emit(self, out, a, key=None):
         """Suppress duplicate alerts for the same rule + key within the cooldown."""
         key = key or (a["rule"], a["ip"], a["user"])
+        if a["rule"] in LATERAL_RULES and is_internal(a.get("ip")):
+            # the attacker is already inside: a device on your network may be compromised (lateral movement)
+            a["severity"] = RAISE[a["severity"]]
+            a["title"] = f"Inside your network: {a['title']}"
+            a["detail"] += (" The source is a device on your own network, so it may be compromised. Check it, "
+                            "and isolate it from the AttackGuard Console if you cannot explain this.")
+            a["mitre"] = (a.get("mitre") + " / " if a.get("mitre") else "") + "TA0008 Lateral Movement"
         last = self.last_alert.get(key)
         if last and a["ts"] - last < self.cooldown:
             return
@@ -150,6 +229,17 @@ class Engine:
                                   "that was guessing passwords. Treat as possibly compromised: reset the password, "
                                   "check the session and block the IP.", "T1110 / T1078"))
             self.fail_hist.clear(ip)
+        svc = str(ev["extra"].get("service") or "").lower()
+        if self.store is not None and ev["user"] and svc in REMOTE_SERVICES and (ev["user"], ip) not in self.known:
+            self.known.add((ev["user"], ip))
+            self.store.add_known_login(ev["user"], ip, ts.isoformat())
+            if self.learning_until and ts > self.learning_until:
+                admin = ev["user"].lower() in ADMIN_NAMES
+                self._emit(out, alert(ev, "new_remote_login", "high" if admin else "medium",
+                                      f"First {svc} login{' as admin' if admin else ''} to '{ev['user']}' from {ip}",
+                                      f"'{ev['user']}' has not logged in from {ip} before. Confirm this was the "
+                                      "real person; attackers reuse stolen passwords to move between machines.",
+                                      "T1078 / T1021"))
         if ev["user"] in ("root", "Administrator") and ev["extra"].get("service") in ("ssh", "rdp"):
             self._emit(out, alert(ev, "admin_remote_login", "medium",
                                   f"Direct remote login as {ev['user']} from {ip}",

@@ -9,7 +9,7 @@ $parts = ($ver.Split('.') + @('0','0','0'))[0..3] -join ', '
 (Get-Content packaging\windows\version_info.txt) -replace '\(0, 1, 0, 0\)', "($parts)" -replace "'0\.1\.0'", "'$ver'" |
   Set-Content packaging\windows\version_info.generated.txt
 
-python -m pip install --upgrade pyinstaller | Out-Null
+python -m pip install --upgrade pyinstaller "cryptography>=42" | Out-Null
 (Get-Content packaging\attackguard.spec) -replace 'version_info\.txt', 'version_info.generated.txt' | Set-Content packaging\attackguard.generated.spec
 python -m PyInstaller packaging\attackguard.generated.spec --noconfirm --distpath dist --workpath build
 

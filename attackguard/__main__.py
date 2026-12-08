@@ -8,6 +8,8 @@
     python -m attackguard dashboard   open the local web dashboard
     python -m attackguard demo        run against the bundled sample attack logs
     python -m attackguard unblock     remove firewall blocks AttackGuard added (one IP or --all)
+    python -m attackguard agent       connect this machine to an AttackGuard Console (enroll / status / sync / leave)
+    python -m attackguard console     run the central AttackGuard Console (init / add-user / token / serve)
 """
 from __future__ import annotations
 
@@ -66,6 +68,7 @@ class Runner:
         self.cfg = cfg
         self.store = Store(cfg["database"])
         self.engine = Engine(cfg)
+        self.engine.attach_store(self.store)
         self.notify = Notifier(cfg)
         self.notify.quiet = quiet
         self.respond = Responder(cfg, self.store)
@@ -170,8 +173,22 @@ def cmd_watch(args):
                   token=dashboard_token(cfg), data_dir=data_dir(cfg))
         except OSError as e:
             print(f"[attackguard] dashboard not started: {e}", file=sys.stderr)
+    from .agent import Agent, console_dir
+    agent_file = os.path.join(console_dir(cfg), "agent.json")
+    linked = None
+
+    def link():  # the console link gets its own database connection and thread; detection never waits for it
+        try:
+            ag = Agent(cfg, Store(cfg["database"]))
+            ag.start(r.engine)
+            print(f"Reporting to AttackGuard Console {ag.state.get('url')}")
+            return ag
+        except Exception as e:
+            print(f"[attackguard] console link not started: {e}", file=sys.stderr)
     try:
         while True:
+            if linked is None and os.path.exists(agent_file):   # enrolled now, or since the service started
+                linked = link() or False
             r.cycle()
             time.sleep(every)
     except KeyboardInterrupt:
@@ -329,6 +346,80 @@ def cmd_demo(args):
     print(f"Results in {work}. See the dashboard with:\n  {prog} dashboard --db {cfg['database']}")
 
 
+def cmd_agent(args):
+    from .agent import Agent, AgentError
+    cfg = load(args.config)
+    ag = Agent(cfg, Store(cfg["database"]))
+    try:
+        if args.action == "enroll":
+            if not args.token:
+                sys.exit("give the enrolment token from the console's 'Add machines' page")
+            if ag.enrolled and not args.force:
+                sys.exit(f"already enrolled with {ag.state['url']} (use --force to enrol again)")
+            aid = ag.enroll(args.token, hostname=args.name)
+            ag.sync()
+            print(f"Enrolled with {ag.state['url']} as {aid}. The AttackGuard service starts reporting within a minute.")
+        elif args.action == "status":
+            if not ag.enrolled:
+                print("Not connected to a console.")
+                return
+            st = ag.state
+            print(f"Console:       {st['url']}\nAgent id:      {st['agent_id']}\nEnrolled:      {st.get('enrolled_at')}\n"
+                  f"Last check-in: {st.get('last_checkin', 'never')}\nShared blocks: "
+                  f"{ag.store.db.execute('SELECT COUNT(*) FROM console_blocks').fetchone()[0]}\n"
+                  f"Threat-intel entries: {len(ag.cached_threats())}\n"
+                  f"Network isolation: {st.get('isolation_status', 'none')}")
+        elif args.action == "sync":
+            r = ag.sync()
+            print(f"Checked in: sent {r['sent_alerts']} alerts" + (f", {r['blocks']} shared blocks" if r['blocks'] is not None else ""))
+        elif args.action == "release":
+            ag.release_isolation()
+            print("Network isolation released on this machine. If the console still says 'isolate', "
+                  "it will isolate again at the next check-in: release it in the console too.")
+        elif args.action == "leave":
+            ag.leave()
+            print("Disconnected from the console and removed the blocks it added. Revoke the machine in the console too.")
+    except (AgentError, OSError, ValueError) as e:
+        sys.exit(f"Console: {e}")
+
+
+def cmd_console(args):
+    from .console import server
+    d = args.dir or server.default_dir()
+    if args.action == "init":
+        try:
+            cfg, fp = server.init(d, (args.name or "").split(","), args.agent_port, args.admin_port, args.force)
+        except FileExistsError as e:
+            sys.exit(str(e))
+        print(f"Console created in {d}\n  names in certificate: {', '.join(cfg['names'])}\n  CA fingerprint: {fp}\n"
+              f"Next: attackguard console add-user <name>   then   attackguard console serve")
+        return
+    if not os.path.exists(os.path.join(d, "console.json")):
+        sys.exit(f"No console in {d}. Create one with: attackguard console init --name <dns-name-or-ip>")
+    c = server.Console(d)
+    if args.action == "add-user":
+        import getpass
+        if not args.user:
+            sys.exit("give a user name")
+        pw = os.environ.get("ATTACKGUARD_NEW_PASSWORD") or getpass.getpass("Password (12+ characters): ")
+        try:
+            secret, uri = c.add_user(args.user, pw, args.role)
+        except ValueError as e:
+            sys.exit(str(e))
+        print(f"User {args.user} ({args.role}) added.\nAdd this key to an authenticator app (Microsoft Authenticator, "
+              f"Google Authenticator, 1Password...):\n  {secret}\nor the setup link:\n  {uri}")
+    elif args.action == "token":
+        tok, exp = c.new_enroll_token("cli", args.hours, args.uses, args.note or "")
+        c.db.audit("cli", "-", "enroll_token_created", f"uses={args.uses} expires={exp}")
+        print(f"Enrolment token (valid until {exp} UTC, {args.uses} machine(s)):\n{tok}\n\n"
+              f"On each machine run as Administrator/root:\n  attackguard agent enroll {tok}")
+    elif args.action == "unlock":
+        c.db.x("UPDATE users SET failed=0, locked_until=0 WHERE name=?", (args.user,))
+        print(f"Unlocked {args.user}")
+    elif args.action == "serve":
+        c.serve()
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="attackguard", description="Detect and track attacks on your own systems.")
     p.add_argument("-c", "--config", default=None, help="config file (default: ./attackguard.json, "
@@ -361,6 +452,25 @@ def main(argv=None):
     s.add_argument("--facts", help="evaluate a facts JSON file instead of this machine")
     s.add_argument("--platform", default="windows", choices=["windows", "linux", "macos"])
     s.set_defaults(fn=cmd_harden)
+    s = sub.add_parser("agent", help="connect this machine to an AttackGuard Console")
+    s.add_argument("action", choices=["enroll", "status", "sync", "leave", "release"])
+    s.add_argument("token", nargs="?")
+    s.add_argument("--force", action="store_true")
+    s.add_argument("--name", help="enroll: name to show in the console (default: the computer name)")
+    s.set_defaults(fn=cmd_agent)
+    s = sub.add_parser("console", help="run the central AttackGuard Console")
+    s.add_argument("action", choices=["init", "add-user", "token", "serve", "unlock"])
+    s.add_argument("user", nargs="?", help="user name (add-user / unlock)")
+    s.add_argument("--dir", help="console data folder (default: <AttackGuard data folder>/console-server)")
+    s.add_argument("--name", help="init: DNS names / IPs agents use to reach the console, comma separated")
+    s.add_argument("--agent-port", type=int, default=8443)
+    s.add_argument("--admin-port", type=int, default=8444)
+    s.add_argument("--force", action="store_true")
+    s.add_argument("--role", default="admin", choices=["admin", "viewer"])
+    s.add_argument("--hours", type=int, default=24, help="token: hours valid")
+    s.add_argument("--uses", type=int, default=1, help="token: how many machines may use it")
+    s.add_argument("--note")
+    s.set_defaults(fn=cmd_console)
     args = p.parse_args(argv)
     if args.config is None:
         args.config = "attackguard.json" if args.cmd == "init" else find_config()

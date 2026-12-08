@@ -1,0 +1,35 @@
+[Unit]
+Description=AttackGuard Console (central dashboard for AttackGuard machines)
+Documentation=file:///opt/attackguard/README.md
+After=network-online.target
+Wants=network-online.target
+# Only starts once the console has been created: sudo attackguard console init --name <dns-name-or-ip>
+ConditionPathExists=/var/lib/attackguard/console-server/console.json
+
+[Service]
+Type=simple
+ExecStart=/opt/attackguard/attackguard console serve --dir /var/lib/attackguard/console-server
+Restart=on-failure
+RestartSec=10
+# Least privilege: runs as root only to read its own 0600 key files; every capability is dropped,
+# the file system is read-only except the console folder, and it cannot gain privileges.
+User=root
+CapabilityBoundingSet=
+AmbientCapabilities=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/attackguard/console-server
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

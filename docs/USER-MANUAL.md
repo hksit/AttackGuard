@@ -114,7 +114,9 @@ Settings are in the `response` section of the settings file (section 8).
 | `"auto"` | AttackGuard blocks high and critical attackers on the computer's firewall straight away (Windows Firewall, ufw, firewalld, iptables or macOS pf) |
 
 **Before turning on `auto`, add your own office, VPN and monitoring IP addresses to `allowlist`.**
-AttackGuard never blocks private (LAN) addresses, loopback, or anything on the allowlist.
+On its own, AttackGuard does not block private (LAN) addresses, loopback, or anything on the allowlist.
+If an attacker is **inside your network** (a compromised PC or device), use the AttackGuard Console: it can block
+LAN addresses on every machine and cut a compromised machine off the network. See section 13.
 
 To remove blocks:
 ```
@@ -191,6 +193,12 @@ your MDM for them; the report tells you which setting to use.
 | Restart after changing settings | Services > AttackGuard > Restart | `sudo systemctl restart attackguard` | `sudo launchctl kickstart -k system/com.attackguard.agent` |
 | Service log | `C:\ProgramData\AttackGuard\logs` | `journalctl -u attackguard` | `/Library/Logs/AttackGuard/attackguard.log` |
 
+### Many machines: the AttackGuard Console
+
+With more than a few machines, set up the **AttackGuard Console**: one web dashboard showing every machine's alerts
+and Essential Eight levels, with one-click blocking on all machines and alerts to email, Teams, Slack or your SIEM.
+Section 13 shows how to set it up and use it, step by step. The [console guide](CONSOLE.md) has the full reference.
+
 ## 8. Settings
 
 | OS | Settings file |
@@ -241,6 +249,10 @@ After planned changes to watched files, run `attackguard baseline` so they are n
 | `attackguard unblock IP` / `--all` | Remove blocks AttackGuard added |
 | `attackguard demo --out DIR` | Run on built-in sample attacks |
 | `attackguard init --system` | Re-create the default settings file |
+| `attackguard agent enroll TOKEN [--name NAME]` | Connect this machine to an AttackGuard Console (section 13) |
+| `attackguard agent status` / `sync` / `leave` | Show the console link, check in now, disconnect |
+| `attackguard agent release` | Emergency: remove network isolation locally (section 13.7) |
+| `attackguard console init` / `add-user` / `token` / `unlock` / `serve` | Run the central AttackGuard Console (section 13) |
 | `attackguard --version` | Show the version |
 
 ## 10. Upgrade and uninstall
@@ -282,3 +294,250 @@ Hardening fixes stay in place, because they protect you. Run `attackguard harden
 - See [SECURE-BY-DESIGN.md](SECURE-BY-DESIGN.md) for how AttackGuard follows ASD's Secure by Design guidance.
 
 AttackGuard adds to antivirus/EDR, patching, MFA and backups. It does not replace them.
+
+## 13. AttackGuard Console: protect many machines together
+
+The console is one web page for all your machines. Each machine with AttackGuard reports to it every minute. From
+the console you can see every alert, block an attacker on every machine at once, cut a hacked machine off the
+network, and send alerts to email, Teams, Slack or your SIEM. Every step below was tested; the results are in the
+test report (section 4.9).
+
+![Console overview](images/42-console-overview.png)
+
+### 13.1 Set up the console (once, about 10 minutes)
+
+Use one always-on machine that all your other machines can reach, such as a small Linux VM or a Windows server.
+
+1. Create the console. After `--name`, give the DNS name and the IP address that the other machines will use:
+
+   ```
+   sudo attackguard console init --name console.office.local,192.168.1.10
+   ```
+
+   On Windows, open a Command Prompt as Administrator and leave out `sudo`.
+
+2. Add yourself as an administrator. Type a password of 12 or more characters (a short sentence is easiest).
+   Then add the key it shows to an authenticator app on your phone (Microsoft Authenticator, Google
+   Authenticator, 1Password and so on):
+
+   ```
+   sudo attackguard console add-user yourname
+   ```
+
+3. Start the console as a service:
+    * Linux: `sudo systemctl enable --now attackguard-console`
+    * Windows: `"C:\Program Files\AttackGuard\attackguard-console-service.exe" install`, then the same with `start`
+    * To try it in a terminal first: `sudo attackguard console serve`
+
+4. On the console machine's firewall, open port **8443** to your machines and port **8444** to admin PCs only.
+   Never open 8444 to the internet.
+
+5. **Back up** the console folder (`/var/lib/attackguard/console-server` on Linux,
+   `C:\ProgramData\AttackGuard\console-server` on Windows). It holds the console's keys.
+
+### 13.2 Sign in
+
+1. Open `https://console.office.local:8444/` in your browser. Until you install the console's certificate (13.3,
+   step 2), the browser warns about the certificate. That is expected.
+2. Enter your user name, your password and the 6-digit code from your authenticator app.
+
+![Sign in with password and authenticator code](images/40-console-login.png)
+
+A wrong code is refused, even with the right password. After 5 failures the account is locked for 15 minutes.
+Another admin can unlock it under **Users**, or on the console machine you can run
+`sudo attackguard console unlock yourname`.
+
+![Wrong code refused](images/41-console-login-wrong-code.png)
+
+### 13.3 Add machines
+
+1. Install AttackGuard on the machine as usual (section 2).
+2. In the console, open **Add machines**. Choose how many machines the token is for and how long it lasts, then
+   press **Create enrolment token**. On the same page you can download the console's CA certificate. Install it as a
+   trusted root on admin PCs to stop the browser warning.
+3. On the machine, as Administrator or root, run the command the page shows:
+
+   ```
+   sudo attackguard agent enroll AG1.xxxxx --name RECEPTION-PC
+   ```
+
+   `--name` is optional. Without it, the computer name is used.
+4. The machine shows up under **Machines** within a minute. You do not need to restart anything.
+
+![Add machines](images/47-console-add-machines.png)
+
+To roll out to many PCs at once, use `setup.exe /VERYSILENT /ENROLL=AG1.xxxxx` on Windows (Intune, Group Policy
+or RMM) or `sudo ATTACKGUARD_ENROLL=AG1.xxxxx ./install.sh` on Linux and macOS.
+
+To check a machine's link, run `sudo attackguard agent status`. It shows the console, the last check-in, the number
+of shared blocks and whether the machine is isolated.
+
+![Machines](images/43-console-machines.png)
+
+### 13.4 Work through alerts
+
+1. **Overview** shows open critical and high alerts, the machines that need attention, the top attacking
+   addresses, and your ASD Essential Eight level across all machines.
+2. **Alerts** lists the alerts from every machine. Filter by severity, or type an IP address, user, machine or
+   word in the search box. Press **Resolve** once you have dealt with an alert, or **Resolve all shown**.
+3. Click a machine under **Machines** to see its details, its recent alerts, the blocks it has applied and its full
+   ASD report.
+
+### 13.5 Block an attacker on every machine
+
+1. On **Overview**, press **Block everywhere** next to an attacking address. Or open **Blocking**, type the
+   address and a reason, choose how long, and press **Block on every machine**.
+2. Within a minute, each machine adds the block to its own firewall. The machine's page shows "ok" next to each
+   block it applied.
+3. To undo a block, press **Unblock** on the **Blocking** page. Every machine removes it at its next check-in.
+
+The console refuses to block loopback, the console itself, your own computer and the addresses on your
+protected list (13.6), so you cannot lock yourself out.
+
+**Automatic blocking** (on the **Blocking** page): critical attacks, such as a successful login after password
+guessing, are blocked on every machine by themselves. So is any address that attacks 2 or more of your machines.
+Automatic blocks expire after 168 hours (7 days) unless you change it.
+
+### 13.6 When the attacker is inside your network
+
+An attacker who takes over one PC or device on your network gets a private (LAN) address such as 192.168.1.25.
+The console handles this as follows:
+
+* **Inside-network alerts are raised one level.** Password guessing, port scans and break-ins that come from a
+  device on your own network show as **"Inside your network: ..."**, and a password-guessing attack from
+  inside becomes **critical**. If one inside device attacks 2 or more machines, you get a critical alert:
+  "Device X inside your network is attacking N of your machines".
+* **New remote logins are reported.** After a 7-day learning period, the first remote login of an account from an
+  inside address it has not used before raises an alert (high for admin accounts).
+* **LAN addresses can be blocked.** On **Blocking**, under *Attackers inside your network*:
+    1. Tick **Allow blocking addresses inside my network** (on by default).
+    2. Choose the severity that blocks an inside attacker automatically (critical by default).
+    3. Tick **If that device runs AttackGuard, also isolate it from the network automatically** (on by default).
+    4. Press **Save blocking rules**.
+* **Some addresses are never blocked.** Each machine never blocks its own addresses, its router (gateway) or its
+  DNS servers. The console never blocks itself or the PC you are using.
+* **Protected list.** Under **Protected addresses (never blocked)**, add your other important devices, one per
+  line, such as servers, admin PCs and network gear (`192.168.1.5` or `192.168.1.0/28`). Press **Save blocking
+  rules**. The console asks for a **new code from your authenticator app** before it saves the list. The change
+  is written to the audit log and raises a high alert. This stops an attacker who has a stolen session from
+  quietly adding their own address.
+
+![LAN blocking and protected list](images/46-console-blocking-lan.png)
+
+If someone edits the never-block list (`allowlist`) in a machine's own settings file, the console raises a high
+alert, **"Allowlist changed on <machine>"**. Attackers add their own address there so they are never blocked.
+Check with whoever changed it.
+
+![Inside-network alerts](images/45-console-alerts-lateral.png)
+
+### 13.7 Isolate a compromised machine
+
+Isolation cuts a machine off the network. It can only talk to the console, so you can still see it and release
+it. Use it as soon as you believe a machine is hacked, then investigate.
+
+1. Open **Machines** and click the machine.
+2. Under **Contain a compromised machine**, press **Isolate machine** and confirm.
+3. Within a minute the machine blocks all other traffic, in and out. Its page shows **"This machine is ISOLATED
+   from the network"** and the status the machine reports, such as "isolated since 12:03".
+4. When the machine is clean, press **Release from isolation**. It reconnects at its next check-in.
+
+![Isolated machine](images/44-console-machine-isolated.png)
+
+If the auto-isolate setting in 13.6 is ticked, a machine running AttackGuard that attacks others is isolated
+automatically. A device without AttackGuard, such as a printer or camera, cannot be isolated. Every machine
+blocks it instead.
+
+Isolation uses iptables on Linux, Windows Firewall on Windows (the previous rules are saved and restored on
+release) and pf on macOS. Isolation survives a restart of the AttackGuard service.
+
+**Emergency release:** if the console is lost while a machine is isolated, sign in on that machine as
+Administrator or root and run:
+
+```
+sudo attackguard agent release
+```
+
+`attackguard agent leave` also releases isolation, and it disconnects the machine from the console.
+
+### 13.8 What to do with an inside-network alert
+
+| Alert | What to do |
+|---|---|
+| Inside your network: Brute-force / Successful login after failures | Isolate the source machine (13.7) and change the password of the account it used. Check the target machine for new accounts and changes. |
+| Device X inside your network is attacking N machines | Treat it as a hacked device. Isolate it, or unplug it if it has no AttackGuard. |
+| Inside your network: Port scan | Find the device (your router's DHCP list shows who has the address). Isolate it unless the scan was a planned IT task. |
+| First remote login to ... from ... | Ask the account owner whether it was them. If not, reset the password and isolate the source machine. |
+| Allowlist changed / Protected list changed | Confirm with whoever made the change. If no one did, undo it and treat the machine as compromised. |
+
+### 13.9 Alerts to email, Teams, Slack or a SIEM
+
+1. Open **Alerts & feeds**.
+2. Turn on a channel and fill in its settings:
+    * **Email**: SMTP server and port, user and password, and the address to send from and to.
+    * **Teams**: in Teams, create a Workflow from the template "Post to a channel when a webhook request is
+     received" and paste its URL.
+    * **Slack**: paste an incoming-webhook URL.
+    * **Webhook**: any HTTPS address, for example for a ticketing tool.
+    * **SIEM (syslog)**: host, port, protocol (UDP, TCP or TLS) and format (CEF or JSON).
+3. Choose the minimum severity for each channel.
+4. Press **Save & send test** and check that the test message arrives.
+
+Saved passwords and webhook URLs are never shown again; the page shows `********` instead.
+
+![Alert channels](images/48-console-integrations.png)
+
+**Threat-intelligence feeds** are on the same page and are off until you turn one on. Once on, every machine
+raises a "Known-bad IP" alert for any contact from a listed address. Check each feed provider's terms before
+commercial use.
+
+### 13.10 Users and the audit log
+
+* **Users**: add admins (who can change everything) and viewers (who can see everything and resolve alerts).
+  Each new user gets their own authenticator key. You can also unlock a locked account here.
+* **Audit log**: every sign-in, failed sign-in, block, isolation, settings change and enrolment, with the user,
+  time and address.
+
+![Users](images/49-console-users.png)
+
+![Audit log](images/50-console-audit.png)
+
+### 13.11 Removing a machine
+
+* On the machine's page, press **Revoke machine**. The console refuses it straight away.
+* On the machine itself, `sudo attackguard agent leave` disconnects it. It also removes the blocks the console
+  added and releases isolation.
+
+### 13.12 Standard and Pro on the same machine
+
+A machine can run the standard AttackGuard agent and, with a Pro licence, the AttackGuard Pro agent as well.
+The console shows them as **one machine**:
+
+1. Install and enrol AttackGuard (Standard) as in 13.3.
+2. Install AttackGuard Pro on the same machine and enrol it with a token from **Add machines**. Pro finds the
+   Standard agent on that machine by itself and tells the console.
+3. Under **Machines**, the **Edition** column shows **Standard + Pro**. The machine is counted once, and its open
+   alerts include the Pro agent's alerts.
+4. Click the machine. The page says "This machine also runs the AttackGuard Pro agent" with a link to the Pro
+   agent's own page (its alerts, status and isolation button).
+
+The console only links the two when both report from the same address, so an agent on another machine cannot
+attach itself to yours. A Pro agent that is not linked shows as its own row with a **Pro** badge.
+
+![Edition column](images/60-console-machines-editions.png)
+
+![Machine with Standard and Pro](images/61-console-machine-standard-pro.png)
+
+### 13.13 Console troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `agent enroll` says "certificate does not match the token: possible interception" | The machine reached a different server than the console. Check the DNS name or IP in the token. Do not enrol until it is fixed. |
+| `agent enroll` says "token is invalid, used up or expired" | Create a new token under **Add machines**. |
+| A machine shows **offline** | Check that it can reach the console on port 8443, then run `sudo attackguard agent sync` on it to see the error. |
+| `agent sync` says "401: unknown, revoked or replaced agent certificate" | The machine was revoked or enrolled again elsewhere. Enrol it again with a new token. |
+| A machine is isolated and the console is gone | On the machine: `sudo attackguard agent release`. |
+| Locked out of the web console | On the console machine: `sudo attackguard console unlock <name>`. To add a new admin: `sudo attackguard console add-user <name>`. |
+| A block shows "skipped: allowlisted, protected or private" on a machine | The address is that machine's own address, gateway or DNS server, is on its allowlist, or LAN blocking is off. |
+| A block shows "skipped: AttackGuard machine on the console server" | Expected. The console machine keeps the link to an attacking machine open, because that machine is isolated instead. |
+| The protected list will not save | Type a **new** code from your authenticator app when asked. A code cannot be used twice. |
+| A Pro agent shows as a separate machine | Enrol the Standard agent on that machine first, then restart the Pro agent. Both must reach the console from the same address (not through different proxies or VPNs). |

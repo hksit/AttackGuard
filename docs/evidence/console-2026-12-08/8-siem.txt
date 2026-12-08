@@ -1,0 +1,13 @@
+# a syslog receiver on udp/5514 stands in for the SIEM; admin turns on 'SIEM (syslog)' and presses 'Save & send test'
+$ POST /api/settings/test {"channel":"syslog"}
+{"ok": true, "error": null}
+
+# a new critical alert on web-server-01 is forwarded as it arrives:
+$ attackguard -c /tmp/ev/web/attackguard.json agent sync
+Checked in: sent 1 alerts, 4 shared blocks
+
+# received by the SIEM:
+$ cat syslog-received.txt
+<166>1 2026-12-08T12:03:02Z attackguard-console attackguard - - - CEF:0|AttackGuard|AttackGuard Console|0.2.0|test|Test message from AttackGuard Console|3|rt=2026-12-08T12:03:02.331170+00:00 dhost=test msg=If you can read this, alerts will reach you here. cs1Label=mitre cs2Label=logSource cs3Label=agentId
+<162>1 2026-12-08T12:03:02Z attackguard-console attackguard - - - CEF:0|AttackGuard|AttackGuard Console|0.2.0|bruteforce_success|Successful login after 8 failures from 185.220.101.45|10|rt=2026-12-08T12:03:02.396990+00:00 src=185.220.101.45 suser=admin dhost=web-server-01 msg=8 failed then success cs1Label=mitre cs1=T1110 cs2Label=logSource cs2=auth cs3Label=agentId cs3=7bb483483d7a4661ab6dd04887be25a7
+

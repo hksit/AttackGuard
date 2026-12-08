@@ -17,13 +17,14 @@ web attacks, backdoor accounts and file tampering, alerts you and can block atta
 mkdir -p %{buildroot}/opt/attackguard %{buildroot}/usr/lib/systemd/system %{buildroot}/usr/bin
 cp -a %{ag_src}/dist/attackguard/. %{buildroot}/opt/attackguard/
 cp %{ag_src}/README.md %{ag_src}/LICENSE.txt %{ag_src}/THIRD-PARTY-NOTICES.txt %{buildroot}/opt/attackguard/
-cp %{ag_src}/packaging/linux/attackguard.service %{buildroot}/usr/lib/systemd/system/
+cp %{ag_src}/packaging/linux/attackguard.service %{ag_src}/packaging/linux/attackguard-console.service %{buildroot}/usr/lib/systemd/system/
 ln -s /opt/attackguard/attackguard %{buildroot}/usr/bin/attackguard
 
 %files
 /opt/attackguard
 /usr/bin/attackguard
 /usr/lib/systemd/system/attackguard.service
+/usr/lib/systemd/system/attackguard-console.service
 
 %post
 mkdir -p /var/lib/attackguard /etc/attackguard
@@ -36,9 +37,9 @@ if [ -d /run/systemd/system ]; then
 fi
 
 %preun
-if [ -d /run/systemd/system ]; then systemctl stop attackguard >/dev/null 2>&1 || :; fi
+if [ -d /run/systemd/system ]; then systemctl stop attackguard attackguard-console >/dev/null 2>&1 || :; fi
 if [ $1 -eq 0 ]; then
-  if [ -d /run/systemd/system ]; then systemctl disable attackguard >/dev/null 2>&1 || :; fi
+  if [ -d /run/systemd/system ]; then systemctl disable attackguard attackguard-console >/dev/null 2>&1 || :; fi
   /opt/attackguard/attackguard unblock --all || :
 fi
 

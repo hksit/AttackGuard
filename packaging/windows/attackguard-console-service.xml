@@ -1,0 +1,19 @@
+<!-- WinSW service definition for the optional AttackGuard Console (central dashboard).
+     Not installed by default. After "attackguard console init", run as Administrator:
+       "C:\Program Files\AttackGuard\attackguard-console-service.exe" install
+       "C:\Program Files\AttackGuard\attackguard-console-service.exe" start -->
+<service>
+  <id>AttackGuardConsole</id>
+  <name>AttackGuard Console</name>
+  <description>Central dashboard for AttackGuard machines (agents connect on port 8443, web console on 8444).</description>
+  <executable>%BASE%\attackguard.exe</executable>
+  <arguments>console serve</arguments>
+  <workingdirectory>%ProgramData%\AttackGuard</workingdirectory>
+  <startmode>Automatic</startmode>
+  <delayedAutoStart>true</delayedAutoStart>
+  <onfailure action="restart" delay="10 sec"/>
+  <resetfailure>1 hour</resetfailure>
+  <stoptimeout>15 sec</stoptimeout>
+  <logpath>%ProgramData%\AttackGuard\logs</logpath>
+  <log mode="roll-by-size"><sizeThreshold>10240</sizeThreshold><keepFiles>5</keepFiles></log>
+</service>
