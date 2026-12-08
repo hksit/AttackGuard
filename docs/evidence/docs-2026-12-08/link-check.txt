@@ -1,0 +1,15 @@
+README link check on github.com/hksit/AttackGuard, commit aeaad4a, 2026-12-08 12:19 UTC
+
+OK   docs/QUICK-START.md  (3711 bytes)
+OK   docs/USER-MANUAL.md  (17106 bytes)
+OK   docs/TEST-REPORT.md  (12489 bytes)
+OK   docs/WHY-ATTACKGUARD.md  (6762 bytes)
+OK   docs/SECURE-BY-DESIGN.md  (2738 bytes)
+OK   docs/evidence  (folder, 2 items)
+OK   packaging/RELEASE-CHECKLIST.md  (5285 bytes)
+OK   docs/pdf/AttackGuard-Quick-Start.pdf  (188366 bytes)
+OK   docs/pdf/AttackGuard-User-Manual.pdf  (1576847 bytes)
+OK   docs/pdf/AttackGuard-Test-Report.pdf  (3949541 bytes)
+OK   docs/pdf/Why-AttackGuard.pdf  (134409 bytes)
+OK   docs/images/01-dashboard.png  (81594 bytes)
+HTTP 200  https://raw.githubusercontent.com/hksit/AttackGuard/main/docs/pdf/AttackGuard-User-Manual.pdf  -> Pages: 13
