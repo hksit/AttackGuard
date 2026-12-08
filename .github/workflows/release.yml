@@ -122,6 +122,11 @@ jobs:
       # Signing: add your certificate (see RELEASE-CHECKLIST.md) and set WINDOWS_SIGN_CERT_THUMBPRINT
       - run: packaging\windows\build-windows.ps1
       - run: dist\attackguard\attackguard.exe demo --out $env:TEMP\demo
+      - name: hardening collector timing
+        continue-on-error: true
+        timeout-minutes: 8
+        env: { ATTACKGUARD_TRACE: "1" }
+        run: powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File attackguard\harden\windows_collect.ps1 > $env:TEMP\facts.json
       - run: dist\attackguard\attackguard.exe harden
         timeout-minutes: 10
       - name: install / uninstall test

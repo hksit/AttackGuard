@@ -66,18 +66,29 @@ AD_BLOCKERS = {"ddkjiahejlhfcafbddmgiahcphecmpfh", "cjpalhdlnbpafiamejdnhcphjbke
                "gighmmpiobklfepjocnamgkkbiglidom", "bgnkhhnnamicmpeenaelnjfhikgbkllg"}
 
 
-def collect():
+def collect(timeout=300):
+    """Run the read-only PowerShell collector and return its JSON facts.
+
+    Output goes to temporary files rather than pipes, and on timeout the whole process tree is
+    killed, so a stuck cmdlet (or a child process it started) can never hang AttackGuard.
+    """
+    import tempfile
     ps = os.path.join(HERE, "windows_collect.ps1")
-    try:
-        r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", ps],
-                           capture_output=True, text=True, timeout=300, encoding="utf-8", errors="replace",
-                           stdin=subprocess.DEVNULL)
-    except subprocess.TimeoutExpired:
-        raise RuntimeError("collecting Windows settings took longer than 5 minutes; try again, or run "
-                           "'attackguard harden --facts FILE' with a saved collection")
-    out = r.stdout.strip()
+    with tempfile.TemporaryFile() as out_f, tempfile.TemporaryFile() as err_f:
+        p = subprocess.Popen(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", ps],
+                             stdin=subprocess.DEVNULL, stdout=out_f, stderr=err_f)
+        try:
+            p.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)
+            p.kill()
+            raise RuntimeError(f"collecting Windows settings took longer than {timeout // 60} minutes; set "
+                               "ATTACKGUARD_TRACE=1 and run again to see which section is slow")
+        out_f.seek(0); err_f.seek(0)
+        out = out_f.read().decode("utf-8-sig", "replace").strip()
+        err = err_f.read().decode("utf-8", "replace").strip()
     if not out.startswith("{"):
-        raise RuntimeError(f"could not collect Windows settings (run as Administrator): {r.stderr.strip()[:300]}")
+        raise RuntimeError(f"could not collect Windows settings (run as Administrator): {err[:300]}")
     return json.loads(out)
 
 

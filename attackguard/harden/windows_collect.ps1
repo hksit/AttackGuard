@@ -4,11 +4,15 @@
 $ErrorActionPreference = 'SilentlyContinue'
 $f = [ordered]@{}
 
+# Set ATTACKGUARD_TRACE=1 to print the time each section starts (to stderr) when a collection is slow.
+function Step($name) { if ($env:ATTACKGUARD_TRACE) { [Console]::Error.WriteLine("$(Get-Date -Format HH:mm:ss) $name") } }
+
 function RegVal($path, $name) {
   try { $v = (Get-ItemProperty -Path ("Registry::" + $path) -Name $name -ErrorAction Stop).$name; return $v } catch { return $null }
 }
 
 # ---------- OS
+Step 'OS'
 $cv = 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
 $os = Get-CimInstance Win32_OperatingSystem
 $cs = Get-CimInstance Win32_ComputerSystem
@@ -20,6 +24,7 @@ $f.os = [ordered]@{
 }
 
 # ---------- Updates
+Step 'Updates'
 $hf = Get-HotFix | Where-Object { $_.InstalledOn } | Sort-Object InstalledOn -Descending | Select-Object -First 1
 $f.last_hotfix = if ($hf) { $hf.InstalledOn.ToString('yyyy-MM-dd') } else { $null }
 try {
@@ -33,6 +38,7 @@ $f.wuauserv_start = (Get-Service wuauserv).StartType.ToString()
 $f.wu_no_auto_update = RegVal 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' 'NoAutoUpdate'
 
 # ---------- Installed applications
+Step 'Installed applications'
 $apps = @()
 foreach ($k in 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*') {
   Get-ItemProperty $k | Where-Object { $_.DisplayName -and -not $_.SystemComponent } | ForEach-Object {
@@ -45,6 +51,7 @@ $f.office_c2r = [ordered]@{ products = RegVal $c2r 'ProductReleaseIds'; version 
   updates_enabled = RegVal $c2r 'UpdatesEnabled'; channel = RegVal $c2r 'CDNBaseUrl' }
 
 # ---------- Office macro / OLE policies (machine and every loaded user hive)
+Step 'Office macro / OLE policies (machine and every loaded user hive)'
 $officeApps = 'word', 'excel', 'powerpoint', 'access', 'visio', 'publisher', 'outlook', 'project'
 $hives = @('HKLM')
 Get-ChildItem 'Registry::HKEY_USERS' | Where-Object { $_.PSChildName -match '^S-1-5-21-[\d-]+$' } | ForEach-Object { $hives += "HKU\$($_.PSChildName)" }
@@ -62,6 +69,7 @@ foreach ($hv in $hives) {
 $f.office_policies = $mac
 
 # ---------- Defender / ASR
+Step 'Defender / ASR'
 $mp = Get-MpComputerStatus
 $pref = Get-MpPreference
 $f.defender = [ordered]@{
@@ -73,6 +81,7 @@ $f.defender = [ordered]@{
 $f.third_party_av = @(Get-CimInstance -Namespace root/SecurityCenter2 -ClassName AntiVirusProduct | ForEach-Object { $_.displayName })
 
 # ---------- Application control
+Step 'Application control'
 $alp = Get-AppLockerPolicy -Effective -Xml
 $al = @()
 if ($alp) {
@@ -94,6 +103,7 @@ $f.smart_app_control = RegVal 'HKLM\SYSTEM\CurrentControlSet\Control\CI\Policy' 
 $f.vuln_driver_blocklist = RegVal 'HKLM\SYSTEM\CurrentControlSet\Control\CI\Config' 'VulnerableDriverBlocklistEnable'
 
 # ---------- Credentials / admin
+Step 'Credentials / admin'
 $lsa = 'HKLM\SYSTEM\CurrentControlSet\Control\Lsa'
 $f.lsa = [ordered]@{ run_as_ppl = RegVal $lsa 'RunAsPPL'; lm_compat = RegVal $lsa 'LmCompatibilityLevel'
   no_lm_hash = RegVal $lsa 'NoLMHash'; restrict_anonymous = RegVal $lsa 'RestrictAnonymous'
@@ -123,6 +133,7 @@ $f.laps = [ordered]@{
 $f.whfb = RegVal 'HKLM\SOFTWARE\Policies\Microsoft\PassportForWork' 'Enabled'
 
 # ---------- Features
+Step 'Features'
 $feat = [ordered]@{}
 # One fast CIM query instead of Get-WindowsOptionalFeature (DISM), which can take minutes per feature on servers.
 $states = @{ 1 = 'Enabled'; 2 = 'Disabled'; 3 = 'NotPresent' }
@@ -136,6 +147,7 @@ $f.features = $feat
 $f.ps_lockdown = [Environment]::GetEnvironmentVariable('__PSLockdownPolicy', 'Machine')
 
 # ---------- Logging
+Step 'Logging'
 $psp = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\PowerShell'
 $f.ps_logging = [ordered]@{ script_block = RegVal "$psp\ScriptBlockLogging" 'EnableScriptBlockLogging'
   module = RegVal "$psp\ModuleLogging" 'EnableModuleLogging'; transcription = RegVal "$psp\Transcription" 'EnableTranscripting' }
@@ -146,6 +158,7 @@ $f.auditpol = $audit
 $f.security_log_max_mb = [int]((Get-WinEvent -ListLog Security).MaximumSizeInBytes / 1MB)
 
 # ---------- Browsers, PDF
+Step 'Browsers, PDF'
 $edge = 'HKLM\SOFTWARE\Policies\Microsoft\Edge'; $chr = 'HKLM\SOFTWARE\Policies\Google\Chrome'
 function Forcelist($p) { $o = @(); $k = Get-Item ("Registry::$p\ExtensionInstallForcelist"); if ($k) { foreach ($v in $k.GetValueNames()) { $o += $k.GetValue($v) } }; return $o }
 $f.browsers = [ordered]@{
@@ -159,6 +172,7 @@ $f.pdf = [ordered]@{ reader_protected_mode = RegVal $ar 'bProtectedMode'; reader
   acrobat_protected_mode = RegVal $aa 'bProtectedMode' }
 
 # ---------- Network / misc hardening
+Step 'Network / misc hardening'
 $f.llmnr = RegVal 'HKLM\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient' 'EnableMulticast'
 $f.smb = [ordered]@{
   server_signing = RegVal 'HKLM\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters' 'RequireSecuritySignature'
@@ -178,6 +192,7 @@ foreach ($l in $na) { if ($l -match '^(.+?):\s+(.+)$') { $acc[$Matches[1].Trim()
 $f.net_accounts = $acc
 
 # ---------- Backups
+Step 'Backups'
 $f.backup = [ordered]@{
   wbadmin_last = $null; shadow_copies = @(Get-CimInstance Win32_ShadowCopy).Count
   file_history = (Get-Service fhsvc).Status.ToString() }
@@ -185,4 +200,5 @@ $wb = wbadmin get versions 2>$null | Select-String 'Backup time:' | Select-Objec
 if ($wb) { $f.backup.wbadmin_last = ($wb.ToString() -replace '.*Backup time:\s*', '') }
 $f.backup_agents = @($apps | Where-Object { $_.name -match 'Veeam|Acronis|Backup Exec|Commvault|Datto|Carbonite|Backblaze|Rubrik|Cohesity|Arcserve|MSP360|CloudBerry|Druva|Nakivo|Altaro|Macrium' } | ForEach-Object { $_.name })
 
+Step 'done'
 $f | ConvertTo-Json -Depth 6 -Compress
