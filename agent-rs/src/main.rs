@@ -150,6 +150,12 @@ fn fail(msg: impl std::fmt::Display) -> ! {
 }
 
 fn main() {
+    // behave like other command-line tools when output is piped into `head` and the pipe closes early:
+    // stop quietly instead of panicking with "failed printing to stdout"
+    #[cfg(unix)]
+    unsafe {
+        libc::signal(libc::SIGPIPE, libc::SIG_DFL);
+    }
     let cli = Cli::parse();
     let mut cfg = Config::load(cli.data.as_deref()).unwrap_or_else(|e| fail(e));
     let data = cfg.data_dir.clone();

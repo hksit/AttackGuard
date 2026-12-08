@@ -124,7 +124,7 @@ jobs:
           else
             sudo ../dist/attackguard-pro install && sleep 5
             if [ "$RUNNER_OS" = Linux ]; then systemctl status attackguard-pro --no-pager | head -5; else sudo launchctl print system/com.attackguard.pro | head -8; fi
-            sudo ../dist/attackguard-pro status | head -20
+            sudo ../dist/attackguard-pro status
             sudo ../dist/attackguard-pro uninstall --purge
           fi
       - uses: actions/upload-artifact@v4
