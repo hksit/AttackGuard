@@ -111,7 +111,7 @@ impl Config {
         let dd = data_dir.map(Path::to_path_buf).unwrap_or_else(default_data_dir);
         let p = Self::path(&dd);
         let mut c: Config = if p.exists() {
-            serde_json::from_slice(&std::fs::read(&p)?).map_err(|e| std::io::Error::other(format!("{}: {e}", p.display())))?
+            serde_json::from_slice(&std::fs::read(&p).map_err(|e| std::io::Error::new(e.kind(), format!("{}: {e}", p.display())))?).map_err(|e| std::io::Error::other(format!("{}: {e}", p.display())))?
         } else {
             Config::default()
         };

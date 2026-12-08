@@ -94,6 +94,12 @@ jobs:
           echo "Developer ID (macOS):   ${{ secrets.APPLE_DEVELOPER_ID != '' && 'signed' || 'NOT signed - no Apple Developer ID secret' }}"
           echo "Release manifest:       ${{ secrets.AG_RELEASE_SIGNING_KEY != '' && 'signed' || 'NOT signed - no AG_RELEASE_SIGNING_KEY secret' }}"
 
+      - name: fs_usage check (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          sudo /usr/bin/fs_usage -w -f filesys > /tmp/fsu.txt 2>&1 & P=$!
+          sleep 2; echo hello > /tmp/fsu-probe.txt; sleep 2; sudo kill $P || true; sleep 1
+          wc -l /tmp/fsu.txt; head -5 /tmp/fsu.txt; grep fsu-probe /tmp/fsu.txt | head -5
       - name: Live protection test (Linux/macOS, root)
         if: runner.os != 'Windows'
         env: { ATTACKGUARD_PRO_DEBUG: "1" }

@@ -123,7 +123,7 @@ impl Detector {
                     return out;
                 }
                 if canary {
-                    p.flagged = true;
+                    p.flagged = !ev.guessed;
                     let reason = format!("changed a decoy file that no person or normal program touches ({})", from.as_ref().unwrap_or(path).display());
                     out.push(Verdict::Ransomware { pid: ev.pid, exe, reason, files: vec![path.clone()], guessed: ev.guessed });
                     return out;
@@ -133,7 +133,11 @@ impl Detector {
                     EventKind::FileWrite { entropy: e, .. } if !entropy::naturally_compressed(path) => {
                         let e = e.or_else(|| entropy::of_file(path));
                         if let Some(e) = e {
-                            p.judged.push_back((now, e >= cfg.entropy_threshold));
+                            // with an unknown writer (polling) only encrypted-looking files count, so normal
+                            // edits by other programs in the same window do not dilute the signal
+                            if !ev.guessed || e >= cfg.entropy_threshold {
+                                p.judged.push_back((now, e >= cfg.entropy_threshold));
+                            }
                         }
                     }
                     EventKind::FileRename { from, to } => {
@@ -177,8 +181,15 @@ impl Detector {
                     }
                 }
                 if let Some(reason) = reason {
-                    p.flagged = true;
                     let files = p.touched.iter().rev().take(10).map(|(_, f)| f.clone()).collect();
+                    if ev.guessed {
+                        // unknown writer: alert again if it continues after this window
+                        p.touched.clear();
+                        p.judged.clear();
+                        p.ext_renames.clear();
+                    } else {
+                        p.flagged = true;
+                    }
                     out.push(Verdict::Ransomware { pid: ev.pid, exe, reason, files, guessed: ev.guessed });
                 }
             }

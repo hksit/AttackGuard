@@ -82,6 +82,7 @@ pub fn start(cfg: &Config, tx: Sender<Event>) -> Vec<String> {
     let txf = tx.clone();
     let cfgf = cfg.clone();
     let dm = devmap.clone();
+    let debug = std::env::var_os("ATTACKGUARD_PRO_DEBUG").is_some();
     let file_cb = move |r: &EventRecord, sl: &SchemaLocator| {
         let Ok(schema) = sl.event_schema(r) else { return };
         let p = Parser::create(r, &schema);
@@ -94,6 +95,9 @@ pub fn start(cfg: &Config, tx: Sender<Event>) -> Vec<String> {
             12 | 30 => {
                 if let (Ok(fo), Ok(name)) = (p.try_parse::<Pointer>("FileObject"), p.try_parse::<String>("FileName")) {
                     let path = to_dos(&name, &dm);
+                    if debug && (name.contains("agp-") || name.contains("AttackGuard")) {
+                        eprintln!("[etw] id={} pid={pid} name={name} -> {} opts={:?}", r.event_id(), path.display(), p.try_parse::<u32>("CreateOptions"));
+                    }
                     if cfgf.is_protected(&path) || path.starts_with(&cfgf.install_dir) || path.starts_with(&cfgf.data_dir) {
                         let mut n = names.lock().unwrap();
                         if n.len() > 200_000 { n.clear(); }

@@ -105,15 +105,22 @@ fn lock_one(p: &Path, lock: bool) -> Result<(), String> {
 
 #[cfg(windows)]
 fn lock_one(p: &Path, lock: bool) -> Result<(), String> {
-    // Deny write/delete to Administrators and Users; SYSTEM (the service) keeps full control.
-    let args: Vec<&str> = if lock {
-        // specific rights only: the generic (W) right also carries SYNCHRONIZE and READ_CONTROL, which would block reads
-        vec!["/deny", "*S-1-5-32-544:(WD,AD,WEA,WA,D,DC,WDAC,WO)", "/deny", "*S-1-5-32-545:(WD,AD,WEA,WA,D,DC)"]
+    // Locked: owned by SYSTEM, read-only for Administrators and Users, full control only for SYSTEM (the
+    // service). An administrator must first take ownership back, which 'protect unlock' does after the password.
+    let steps: Vec<Vec<&str>> = if lock {
+        vec![vec!["/setowner", "*S-1-5-18"],
+             vec!["/inheritance:r", "/grant:r", "*S-1-5-18:F", "*S-1-5-32-544:RX", "*S-1-5-32-545:RX"]]
     } else {
-        vec!["/remove:d", "*S-1-5-32-544", "/remove:d", "*S-1-5-32-545"]
+        vec![vec!["/setowner", "*S-1-5-32-544"],
+             vec!["/inheritance:r", "/grant:r", "*S-1-5-18:F", "*S-1-5-32-544:F"]]
     };
-    let o = std::process::Command::new("icacls").arg(p).args(&args).output().map_err(|e| e.to_string())?;
-    if o.status.success() { Ok(()) } else { Err(String::from_utf8_lossy(&o.stdout).trim().to_string()) }
+    for a in steps {
+        let o = std::process::Command::new("icacls").arg(p).args(&a).output().map_err(|e| e.to_string())?;
+        if !o.status.success() {
+            return Err(String::from_utf8_lossy(&o.stdout).trim().to_string());
+        }
+    }
+    Ok(())
 }
 
 // ------------------------------------------------------------------ signed release manifest

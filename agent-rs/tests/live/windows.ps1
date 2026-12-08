@@ -12,9 +12,10 @@ $script:Fail = 0
 function Step($t) { Write-Host ""; Write-Host "=== $t" }
 function Check($name, $ok) { if ($ok) { Write-Host "PASS: $name" } else { Write-Host "FAIL: $name"; $script:Fail = 1 } }
 $Exe = Join-Path $Bin "attackguard-pro.exe"
+$env:ATTACKGUARD_PRO_DEBUG = "1"
 function Start-Agent($secs, $tag) {
   $log = "$env:ATTACKGUARD_PRO_DATA\agent-$tag.log"
-  $p = Start-Process -FilePath $Exe -ArgumentList "run","--verbose","--protect",$Prot,"--seconds",$secs -RedirectStandardError $log -RedirectStandardOutput "$log.out" -PassThru -WindowStyle Hidden
+  $p = Start-Process -FilePath $Exe -ArgumentList "run","--protect",$Prot,"--seconds",$secs -RedirectStandardError $log -RedirectStandardOutput "$log.out" -PassThru -WindowStyle Hidden
   Start-Sleep 10
   Get-Content $log | Select-String "sensor|ETW"
   return $p
@@ -69,7 +70,7 @@ Check "tampering process killed" (Run-Victim "Set-Content -LiteralPath '$env:ATT
 Start-Sleep 2; Stop-Agent $a
 Get-Content "$env:ATTACKGUARD_PRO_DATA\agent-pro.log" | Select-String "ALERT"
 Write-Host "-- file events the agent saw in its data folder:"
-Get-Content "$env:ATTACKGUARD_PRO_DATA\agent-pro.log" | Select-String "agp-live-data|config.json" | Select-Object -First 15
+Get-Content "$env:ATTACKGUARD_PRO_DATA\agent-pro.log" | Select-String "\[etw\].*(agp-live-data|config.json)" | Select-Object -First 15
 
 Step "3. encrypted journal"
 & $Exe alerts -n 10
@@ -80,6 +81,7 @@ Check "journal holds no plain text" (-not ((Get-Content "$env:ATTACKGUARD_PRO_DA
 Step "4. tamper protection: password and file lock"
 & $Exe protect set-password "correct horse battery"
 & $Exe protect lock
+icacls "$env:ATTACKGUARD_PRO_DATA\license.json"
 $locked = $false
 try { Add-Content -LiteralPath "$env:ATTACKGUARD_PRO_DATA\license.json" "x" -ErrorAction Stop } catch { $locked = $true; Write-Host "write refused: $($_.Exception.Message)" }
 Check "locked licence file cannot be changed by an administrator" $locked
