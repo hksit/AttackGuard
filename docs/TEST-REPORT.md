@@ -273,6 +273,7 @@ P3 to P6 below.
 | P6 | macOS paths reported as `/private/tmp/...` did not match folder settings written as `/tmp/...` | Folder settings are resolved to their real path at start |
 | P8 | Windows: a file change was sometimes blamed on the cache manager (System) or a scanner, which cannot be killed | The first user-mode writer owns the change |
 | P9 | macOS: after an agent restart the `fs_usage` tracer could not start because the old one was still running (only one trace at a time) | The tracer is stopped on exit and restarted until it runs |
+| P10 | macOS (found in a second pipeline run on the same commit, run 48068327207): the decoy-file test failed once. The `fs_usage` output arrived after the folder scan, so the change was reported as "unknown process", and that process was still in its quiet period from the previous test, so no alert was raised. Log: [macos-arm64-FAILED.log](evidence/pro-agent-2026-12-08/ci-run-48068327207/macos-arm64-FAILED.log) | The scanner now waits up to 3 seconds for the tracer to name the writer before reporting "unknown", and a decoy change always alerts, even during a quiet period (new unit test `decoy_alerts_even_while_unknown_writer_is_quiet`). Re-tested in the pipeline, see 8.5 |
 | P7 | The test's backup-wipe command line was also in the test runner's own shell, which the agent correctly killed | Test scripts moved to files |
 
 ### 8.7 Not yet tested (Pro)

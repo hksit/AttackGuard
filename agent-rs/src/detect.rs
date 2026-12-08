@@ -120,7 +120,9 @@ impl Detector {
                 }
                 let now = ev.at;
                 let p = self.proc_mut(ev.pid);
-                if p.flagged || p.quiet_until.is_some_and(|q| now < q) {
+                // a decoy change always alerts (unless this process was already stopped): the quiet period
+                // only damps repeated mass-write alerts from an unknown writer
+                if p.flagged || (!canary && p.quiet_until.is_some_and(|q| now < q)) {
                     return out;
                 }
                 if canary {
@@ -342,6 +344,21 @@ mod tests {
             write(&mut evs, 9, d.path().join(format!("b{i}.bin")), true);
         }
         assert!(evs.iter().flat_map(|e| det.on_event(e)).next().is_none());
+    }
+
+    #[test]
+    fn decoy_alerts_even_while_unknown_writer_is_quiet() {
+        let d = tempfile::tempdir().unwrap();
+        let mut det = Detector::new(&cfg(d.path()));
+        let decoy = d.path().join("!AttackGuard-decoy.docx.txt");
+        det.canaries.insert(decoy.clone());
+        let mut first = Event::new(0, EventKind::FileRename { from: d.path().join("a.doc"), to: decoy.clone() });
+        first.guessed = true;
+        assert!(!det.on_event(&first).is_empty());
+        // pid 0 is now in its quiet period; a second decoy change must still alert
+        let mut again = Event::new(0, EventKind::FileWrite { path: decoy.clone(), entropy: None });
+        again.guessed = true;
+        assert!(matches!(&det.on_event(&again)[..], [Verdict::Ransomware { reason, guessed: true, .. }] if reason.contains("decoy")));
     }
 
     #[test]

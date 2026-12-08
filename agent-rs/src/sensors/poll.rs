@@ -6,11 +6,13 @@ use crate::event::{Event, EventKind};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::Sender;
-use std::time::{Duration, SystemTime};
+use std::time::{Duration, Instant, SystemTime};
 use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
 
 const SKIP: &[&str] = &["node_modules", ".git", "Library", "AppData", ".cache", "$Recycle.Bin", "proc", "sys", ".npm", ".cargo", ".rustup", "target"];
 const MAX_FILES: usize = 300_000;
+/// How long to wait for the tracer to name the writer of a changed file before reporting it as unknown.
+const ATTR_RETRY: Duration = Duration::from_secs(3);
 
 /// Optional exact attribution: given a changed file, the process that wrote it (macOS: fs_usage).
 pub type Attributor = std::sync::Arc<dyn Fn(&Path) -> Option<u32> + Send + Sync>;
@@ -63,6 +65,9 @@ fn run(cfg: Config, tx: Sender<Event>, procs: bool, files: bool, attr: Option<At
     let mut known: HashSet<u32> = sys.processes().keys().map(|p| p.as_u32()).collect();
     let mut last_scan = SystemTime::now();
     let mut tick = 0u64;
+    // changed files the attributor could not place yet: the tracer's output can lag behind the scan,
+    // so retry for a few seconds before falling back to "unknown process"
+    let mut pending: Vec<(PathBuf, Instant)> = vec![];
     loop {
         std::thread::sleep(Duration::from_millis(1000));
         tick += 1;
@@ -82,6 +87,21 @@ fn run(cfg: Config, tx: Sender<Event>, procs: bool, files: bool, attr: Option<At
             }
         }
         known = now;
+        if let Some(a) = attr.as_ref() {
+            pending.retain(|(path, since)| {
+                if let Some(pid) = a(path) {
+                    let _ = tx.send(Event::new(pid, EventKind::FileWrite { path: path.clone(), entropy: None }));
+                    false
+                } else if since.elapsed() >= ATTR_RETRY {
+                    let mut ev = Event::new(0, EventKind::FileWrite { path: path.clone(), entropy: None });
+                    ev.guessed = true;
+                    let _ = tx.send(ev);
+                    false
+                } else {
+                    true
+                }
+            });
+        }
         if files && tick % 2 == 0 {
             let started = SystemTime::now();
             let mut changed = vec![];
@@ -96,10 +116,20 @@ fn run(cfg: Config, tx: Sender<Event>, procs: bool, files: bool, attr: Option<At
                 continue;
             }
             for path in changed {
-                let exact = attr.as_ref().and_then(|a| a(&path));
-                let mut ev = Event::new(exact.unwrap_or(0), EventKind::FileWrite { path, entropy: None });
-                ev.guessed = exact.is_none();
-                let _ = tx.send(ev);
+                match attr.as_ref() {
+                    Some(a) => match a(&path) {
+                        Some(pid) => {
+                            let _ = tx.send(Event::new(pid, EventKind::FileWrite { path, entropy: None }));
+                        }
+                        None if !pending.iter().any(|(p, _)| *p == path) => pending.push((path, Instant::now())),
+                        None => {}
+                    },
+                    None => {
+                        let mut ev = Event::new(0, EventKind::FileWrite { path, entropy: None });
+                        ev.guessed = true;
+                        let _ = tx.send(ev);
+                    }
+                }
             }
         }
     }
