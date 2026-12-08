@@ -6,7 +6,7 @@
 
 | Area | Result |
 |---|---|
-| Automated unit tests (42) on Python 3.9 and 3.13 | **Pass** (42/42; the pipeline run in section 4.8 had 26, before defect 12 and the central console) |
+| Automated unit tests (43) on Python 3.9 and 3.13 | **Pass** (43/43; the pipeline run in section 4.8 had 26, before defect 12 and the central console) |
 | Static analysis (pyflakes) | **Pass** (no findings) |
 | Attack detection on sample logs from all 3 OSes (demo) | **Pass**: 137 events, 32 alerts, all expected attack types found |
 | Live attack on an installed Linux server with automatic blocking | **Pass**: attackers blocked in iptables and unblocked again |
@@ -22,6 +22,7 @@
 | Attacker inside the network: escalated alerts, LAN blocking, automatic isolation, protected list with MFA | **Pass** |
 | Isolate and release a compromised machine (Linux, real firewall) | **Pass** |
 | Console security checks (13) and speed (179 check-ins a second) | **Pass** |
+| Standard and Pro agents on one machine shown as one machine (section 4.9, C16) | **Pass** (with a stand-in Pro client; the Rust Pro agent was tested against the console separately) |
 | Windows 10/11 desktops and real Macs used by staff | **Not run yet.** Needs manual testing (section 7). |
 
 Defects found during testing were fixed before this report (section 6).
@@ -37,17 +38,17 @@ Defects found during testing were fixed before this report (section 6).
 
 ## 3. Automated tests
 
-42 unit tests cover log parsing for every supported format, detection rules and thresholds, the allowlist,
+43 unit tests cover log parsing for every supported format, detection rules and thresholds, the allowlist,
 the rule that private addresses are never blocked, firewall commands for all 5 firewall types, file-integrity
 detection, Windows/macOS/Linux ASD evaluation (including Windows end-of-life by edition), maturity-level
 calculation, report rendering, the fix/undo journal, dashboard login and reading saved settings files (UTF-8 and UTF-16).
-15 of them cover the central console: authenticator codes (RFC 6238 test vectors), password rules, threat-feed
+16 of them cover the central console: authenticator codes (RFC 6238 test vectors), password rules, threat-feed
 parsing, CEF output, inside-network alert escalation, first-remote-login alerts and the learning period, isolation
 firewall rules, refusing to isolate without a known console address, shared blocks, and two end-to-end tests that
 start a real console and agents over mutual TLS (enrolment, alerts, correlation, LAN blocks, isolation,
-allowlist alerts, automatic isolation, revocation, sign-in with MFA, CSRF, protected-list step-up).
+allowlist alerts, automatic isolation, revocation, sign-in with MFA, CSRF, protected-list step-up), and linking a Pro agent to the Standard agent on the same machine.
 
-![Unit tests with the console, 42 of 42](images/58-console-unit-tests.png)
+![Unit tests with the console, 43 of 43](images/58-console-unit-tests.png)
 
 Output: [10-unit-tests.txt](evidence/console-2026-12-08/10-unit-tests.txt).
 
@@ -196,6 +197,7 @@ outputs are in [docs/evidence/console-2026-12-08/](evidence/console-2026-12-08/)
 | C13 | SIEM: syslog receiver on UDP, "Save & send test", then a new critical alert | Test message and the alert arrive as CEF | **Pass** |
 | C14 | Speed: 200 check-ins from 10 parallel clients | 179 check-ins/s; median 51 ms, p95 78 ms; console uses 43 MB memory | **Pass** |
 | C15 | Web console in Chrome: every page, as admin | No page errors; screenshots below | **Pass** |
+| C16 | Standard + Pro on one machine: a Pro agent (stand-in client using the same protocol as the Rust Pro agent) enrols on web-server-01 with `edition: pro` and the Standard agent's id; a Pro agent on RECEPTION-PC claims web-server-01's id | First is linked and shown as "Standard + Pro"; the false claim from another address is **not** linked; after a correct install both machines show "Standard + Pro" and the console counts 3 machines, not 5 agents | **Pass** |
 
 Security checks (C12, output in `7-security.txt`):
 
@@ -229,6 +231,8 @@ Security checks (C12, output in `7-security.txt`):
 
 ![SIEM and speed](images/57-console-siem-speed.png)
 
+![Standard and Pro editions (C16)](images/63-console-editions.png)
+
 Web console screenshots (Chrome, 1440 × 900), taken after the steps above:
 
 ![Sign-in](images/40-console-login.png)
@@ -252,6 +256,12 @@ Web console screenshots (Chrome, 1440 × 900), taken after the steps above:
 ![Users](images/49-console-users.png)
 
 ![Audit log](images/50-console-audit.png)
+
+![C16: Edition column](images/60-console-machines-editions.png)
+
+![C16: machine with Standard and Pro](images/61-console-machine-standard-pro.png)
+
+![C16: the Pro agent's own page](images/62-console-machine-pro-agent.png)
 
 The Essential Eight figures on the overview come from a real `harden` run on the Linux test host, sent by all
 three machines. Isolation on Windows (Windows Firewall) and macOS (pf) is covered by unit tests of the rules and

@@ -232,6 +232,35 @@ class EndToEnd(unittest.TestCase):
         st.add_alert({"ts": datetime.now(timezone.utc), "rule": "bruteforce", "severity": sev, "ip": ip,
                       "user": "root", "title": title, "detail": "d", "mitre": "T1110", "source": "auth"})
 
+    def test_pro_agent_links_to_standard_machine(self):
+        from attackguard.agent import cert_pem_csr
+        from attackguard.console import pki
+        c = self.console
+        tok, _ = c.new_enroll_token("alice", 1, 4)
+        secret = pki.unpack_token(tok)[1]
+        enrol = lambda ip, **kw: c.enroll(dict({"token": secret, "hostname": "OFFICE-PC", "os": "windows",
+                                                "csr": cert_pem_csr(pki.make_csr(pki.new_key(), "OFFICE-PC"))}, **kw), ip)
+        std = enrol("10.1.1.5")["agent_id"]
+        pro = enrol("10.1.1.5", edition="pro", standard_agent_id=std, version="pro-0.3.0")["agent_id"]
+        # a Pro agent elsewhere cannot attach itself to OFFICE-PC
+        other = enrol("10.1.1.99", edition="pro", standard_agent_id=std)["agent_id"]
+        rows = {a["id"]: a for a in c.agent_rows()}
+        self.assertEqual(rows[pro]["edition"], "pro")
+        self.assertEqual(rows[pro]["part_of"], std)
+        self.assertEqual(rows[std]["pro"]["id"], pro)
+        self.assertIsNone(rows[other]["part_of"])
+        self.assertEqual(rows[std]["edition"], "standard")
+        before = c.overview()["agents"]["online"]
+        self.assertEqual(before, sum(1 for a in rows.values() if not a["part_of"] and a["status"] == "online"))
+        # check-in keeps the link; dropping standard_agent_id removes it
+        agent = c.db.one("SELECT * FROM agents WHERE id=?", (pro,))
+        c.checkin(agent, {"edition": "pro", "standard_agent_id": std, "hostname": "OFFICE-PC"}, "10.1.1.5")
+        self.assertEqual(c.db.one("SELECT linked_to FROM agents WHERE id=?", (pro,))["linked_to"], std)
+        c.checkin(agent, {"edition": "pro", "standard_agent_id": None, "hostname": "OFFICE-PC"}, "10.1.1.5")
+        self.assertIsNone(c.db.one("SELECT linked_to FROM agents WHERE id=?", (pro,))["linked_to"])
+        for a in (std, pro, other):
+            c.db.x("UPDATE agents SET revoked=1 WHERE id=?", (a,))
+
     def test_full_flow(self):
         c = self.console
         tok, _ = c.new_enroll_token("alice", 1, 2)

@@ -251,8 +251,22 @@ class Console:
                   (agent_id, host, str(body.get("os", ""))[:32], str(body.get("os_detail", ""))[:200],
                    str(body.get("version", ""))[:32], ip, now_iso(), now_iso(), pki.serial_hex(cert),
                    pki.expires(cert).isoformat()))
+        self._edition(agent_id, body, ip)
         self.db.audit(t["created_by"], ip, "agent_enrolled", f"{host} ({agent_id})")
         return {"agent_id": agent_id, "cert": pki.cert_pem(cert).decode(), "checkin_seconds": self.cfg["checkin_seconds"]}
+
+    def _edition(self, agent_id, body, ip):
+        """Record the agent's edition and, for a Pro agent, the Standard agent on the same machine.
+
+        The link is only accepted when that Standard agent is enrolled, not revoked, and last reported from
+        the same address, so an agent cannot attach itself to another machine."""
+        edition = "pro" if body.get("edition") == "pro" else "standard"
+        sid, linked = body.get("standard_agent_id"), None
+        if edition == "pro" and isinstance(sid, str) and UUID_RE.match(sid) and sid != agent_id:
+            s = self.db.one("SELECT id, addr, revoked, edition FROM agents WHERE id=?", (sid,))
+            if s and not s["revoked"] and s["edition"] != "pro" and s["addr"] == ip:
+                linked = sid
+        self.db.x("UPDATE agents SET edition=?, linked_to=? WHERE id=?", (edition, linked, agent_id))
 
     def agent_from_cert(self, peer):
         """Map a verified client certificate to an agent row; None if unknown / revoked / replaced."""
@@ -300,6 +314,8 @@ class Console:
             fields["hardening_at"] = str(rep.get("generated", now_iso()))[:40]
         self.db.x(f"UPDATE agents SET {', '.join(k + '=?' for k in fields)}, offline_alerted=0 WHERE id=?",
                   (*fields.values(), aid))
+        if "edition" in body or agent.get("edition") == "pro":
+            self._edition(aid, body, ip)
         accepted = self.ingest(aid, fields["hostname"], body.get("alerts") or [])
         resp = {"checkin_seconds": self.cfg["checkin_seconds"], "accepted": accepted,
                 "isolate": bool(agent.get("isolate")), "console_port": self.cfg["agent_port"],
@@ -511,7 +527,7 @@ class Console:
         rev = int(self.db.get("blocks_rev", 0))
         out = []
         for a in self.db.q("SELECT id,hostname,os,os_detail,version,addr,enrolled_at,last_seen,cert_expires,revoked,"
-                           "hardening_at,blocks_rev,block_status,isolate,isolation,json_extract(hardening,'$.maturity') m FROM agents "
+                           "hardening_at,blocks_rev,block_status,isolate,isolation,edition,linked_to,json_extract(hardening,'$.maturity') m FROM agents "
                            "ORDER BY hostname"):
             m = json.loads(a.pop("m") or "null")
             bs = json.loads(a.pop("block_status") or "{}")
@@ -522,6 +538,16 @@ class Console:
                      blocks_synced=a["blocks_rev"] == rev, isolate=bool(a["isolate"]),
                      block_errors=sum(1 for v in bs.values() if v not in ("ok", "suggested")))
             out.append(a)
+        # A Pro agent linked to a Standard agent is part of that machine: list it under it, not as another machine.
+        by_id = {a["id"]: a for a in out}
+        for a in out:
+            a["edition"] = a.get("edition") or "standard"
+            a["pro"] = None
+            a["part_of"] = a["linked_to"] if a["linked_to"] in by_id else None
+        for a in out:
+            if a["part_of"]:
+                by_id[a["part_of"]]["pro"] = {"id": a["id"], "status": a["status"], "version": a["version"],
+                                              "open_alerts": a["open_alerts"], "isolate": a["isolate"]}
         return out
 
     def overview(self):
@@ -548,7 +574,8 @@ class Console:
                        "by_level": [sum(1 for l in levels if l == i) for i in range(4)]})
         daily = self.db.q("SELECT substr(received,1,10) d, severity, COUNT(*) n FROM alerts WHERE received>=? "
                           "GROUP BY d, severity ORDER BY d", ((datetime.now(timezone.utc) - timedelta(days=14)).isoformat(),))
-        return {"agents": {s: sum(1 for a in agents if a["status"] == s) for s in ("online", "offline", "revoked")},
+        machines = [a for a in agents if not a["part_of"]]
+        return {"agents": {s: sum(1 for a in machines if a["status"] == s) for s in ("online", "offline", "revoked")},
                 "alerts_24h": sev24, "open": open_, "top_ips": top, "e8": e8, "daily": daily,
                 "blocks": len(blocked), "threat_entries": len(feeds.all_entries(self.db)),
                 "worst": sorted([a for a in agents if a["status"] != "revoked"],
@@ -770,6 +797,10 @@ class AdminHandler(_Base):
             a["recent_alerts"] = db.q("SELECT * FROM alerts WHERE agent_id=? ORDER BY received DESC, id DESC LIMIT 50",
                                       (a["id"],))
             a["block_status"] = json.loads(a["block_status"] or "{}")
+            row = next((r for r in c.agent_rows() if r["id"] == a["id"]), {})
+            a["pro"], a["part_of"] = row.get("pro"), row.get("part_of")
+            if a["part_of"]:
+                a["part_of_name"] = (db.one("SELECT hostname FROM agents WHERE id=?", (a["part_of"],)) or {}).get("hostname")
             return self._send(200, a)
         if p == "/api/alerts":
             where, args = ["1=1"], []

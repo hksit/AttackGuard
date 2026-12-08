@@ -32,7 +32,7 @@ th{color:var(--mute);font-weight:500;font-size:12px;white-space:nowrap}td.n,th.n
 tr.click{cursor:pointer}tr.click:hover{background:#1c2733}
 .sev,.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600;color:#0f1419;white-space:nowrap}
 .sev.low{background:var(--low)}.sev.medium{background:var(--medium)}.sev.high{background:var(--high)}.sev.critical{background:var(--critical);color:#fff}
-.pill.isolated{background:#a371f7;color:#fff}.pill.online{background:var(--ok)}.pill.offline{background:var(--medium)}.pill.revoked{background:#6e7681;color:#fff}
+.pill.isolated{background:#a371f7;color:#fff}.pill.pro{background:#d29922}.pill.std{background:#30363d;color:#e6edf3}.pill.online{background:var(--ok)}.pill.offline{background:var(--medium)}.pill.revoked{background:#6e7681;color:#fff}
 .ml{display:inline-block;min-width:34px;text-align:center;padding:1px 6px;border-radius:4px;font-size:12px;font-weight:600}
 .ml0{background:#4a1d1d;color:#ffb4ae}.ml1{background:#4a3a12;color:#f5d67b}.ml2{background:#123a2b;color:#8fe0b0}.ml3{background:#0f4a2a;color:#b7f5cf}.mlx{background:#26313d;color:var(--mute)}
 button,.btn{background:#26313d;color:var(--text);border:1px solid #34414f;border-radius:6px;padding:5px 12px;cursor:pointer;font:inherit;font-size:13px}
@@ -123,18 +123,20 @@ async function overview(){const o=await api('/api/overview');const s=o.open||{};
  return [first,kp,el('section',{class:'row'},el('div',{class:'card'},el('h2',{},'Alerts, last 14 days'),spark,el('div',{class:'small mute'},'Last 24 h: '+SEV.map(s=>((o.alerts_24h||{})[s]||0)+' '+s).join(', '))),el('div',{class:'card'},el('h2',{},'Machines needing attention'),worst)),
   el('section',{class:'row'},el('div',{class:'card'},el('h2',{},'Top attackers (7 days)'),top),el('div',{class:'card'},el('h2',{},'ASD Essential Eight across your machines'),e8))];}
 
-async function machines(){const rows=await api('/api/agents');const STR=['patch_apps','patch_os','mfa','admin','app_control','macros','app_hardening','backups'];
+function edition(a){return a.edition==='pro'?el('span',{class:'pill pro'},'Pro'):a.pro?[el('span',{class:'pill std'},'Standard'),' ',el('span',{class:'pill pro',title:'Pro agent '+a.pro.status},'+ Pro')]:el('span',{class:'pill std'},'Standard');}
+async function machines(){const all=await api('/api/agents');const rows=all.filter(a=>!a.part_of);const STR=['patch_apps','patch_os','mfa','admin','app_control','macros','app_hardening','backups'];
  const SH=['Patch apps','Patch OS','MFA','Admin','App ctrl','Macros','App hard.','Backups'];
- const t=el('table',{},el('tr',{},el('th',{},'Machine'),el('th',{},'OS'),el('th',{},'Status'),el('th',{},'Last seen'),el('th',{class:'n'},'Open alerts'),SH.map(s=>el('th',{},s)),el('th',{},'Blocks')),
-  rows.map(a=>el('tr',{class:'click',onclick:()=>go('machine',a.id)},el('td',{},el('b',{},a.hostname),el('div',{class:'small mute'},a.addr||'')),el('td',{class:'small'},a.os+' ',el('span',{class:'mute'},a.version)),
-   el('td',{},el('span',{class:'pill '+a.status},a.status),a.isolate?[' ',el('span',{class:'pill isolated'},'isolated')]:null),el('td',{class:'small mute'},ago(a.last_seen)),el('td',{class:'n'},a.open_critical?el('span',{class:'sev critical'},a.open_alerts):String(a.open_alerts)),
+ const t=el('table',{},el('tr',{},el('th',{},'Machine'),el('th',{},'Edition'),el('th',{},'OS'),el('th',{},'Status'),el('th',{},'Last seen'),el('th',{class:'n'},'Open alerts'),SH.map(s=>el('th',{},s)),el('th',{},'Blocks')),
+  rows.map(a=>el('tr',{class:'click',onclick:()=>go('machine',a.id)},el('td',{},el('b',{},a.hostname),el('div',{class:'small mute'},a.addr||'')),el('td',{},edition(a),a.pro&&a.pro.status!=='online'?el('div',{class:'small err'},'Pro agent '+a.pro.status):null),el('td',{class:'small'},a.os+' ',el('span',{class:'mute'},a.version)),
+   el('td',{},el('span',{class:'pill '+a.status},a.status),a.isolate?[' ',el('span',{class:'pill isolated'},'isolated')]:null),el('td',{class:'small mute'},ago(a.last_seen)),el('td',{class:'n'},a.open_critical?el('span',{class:'sev critical'},a.open_alerts):String(a.open_alerts+(a.pro?a.pro.open_alerts:0))),
    STR.map(k=>el('td',{},a.maturity?ml(a.maturity[k]):el('span',{class:'mute small'},'-'))),
    el('td',{class:'small'},a.status==='revoked'?'':(a.block_errors?el('span',{class:'err'},a.block_errors+' failed'):a.blocks_synced?el('span',{class:'okc'},'in sync'):el('span',{class:'mute'},'syncing'))))));
- if(!rows.length)t.append(el('tr',{},el('td',{colspan:14,class:'mute'},'No machines yet. Use Add machines.')));
+ if(!rows.length)t.append(el('tr',{},el('td',{colspan:15,class:'mute'},'No machines yet. Use Add machines.')));
  return el('section',{class:'card'},el('h2',{},'Machines ('+rows.length+')'),t,el('p',{class:'small mute'},'Maturity levels are indicative, from automated checks on each machine. Open a machine for the full ASD report and what to fix.'));}
 
 async function machine(id){const a=await api('/api/agents/'+id);const h=a.hardening;
- const info=el('table',{},[['Host',a.hostname],['Operating system',a.os_detail||a.os],['AttackGuard version',a.version],['Address',a.addr],['Enrolled',a.enrolled_at],['Last check-in',a.last_seen+' ('+ago(a.last_seen)+')'],['Certificate expires',a.cert_expires],['Agent id',a.id]].map(([k,v])=>el('tr',{},el('th',{},k),el('td',{class:k==='Agent id'?'mono':''},v||'-'))));
+ const info=el('table',{},[['Host',a.hostname],['Operating system',a.os_detail||a.os],['Edition',a.edition==='pro'?'Pro':(a.pro?'Standard + Pro':'Standard')],['AttackGuard version',a.version],['Address',a.addr],['Enrolled',a.enrolled_at],['Last check-in',a.last_seen+' ('+ago(a.last_seen)+')'],['Certificate expires',a.cert_expires],['Agent id',a.id]].map(([k,v])=>el('tr',{},el('th',{},k),el('td',{class:k==='Agent id'?'mono':''},v||'-'))));
+ const link=a.pro?el('p',{class:'small'},'This machine also runs the AttackGuard Pro agent ('+a.pro.status+'). ',el('a',{href:'#',onclick:e=>{e.preventDefault();go('machine',a.pro.id);}},'Open the Pro agent')):a.part_of?el('p',{class:'small'},'Pro agent on '+(a.part_of_name||'its machine')+'. ',el('a',{href:'#',onclick:e=>{e.preventDefault();go('machine',a.part_of);}},'Open the machine')):null;
  const iso=el('div',{class:a.isolate?'warn':'note'},el('b',{},a.isolate?'This machine is ISOLATED from the network.':'Network isolation'),
   el('p',{class:'small'},a.isolate?'Only its link to this console is open. Status reported by the machine: '+(a.isolation||'-'):'If this machine may be compromised, isolate it: every network connection in and out is cut (including an attacker\'s open session) except its link to this console, so it keeps reporting and you can release it here. Works on Windows, macOS and Linux.'),
   isAdmin()&&!a.revoked?el('button',{class:a.isolate?'primary':'danger',onclick:async e=>{
@@ -149,7 +151,7 @@ async function machine(id){const a=await api('/api/agents/'+id);const h=a.harden
     Object.values(h.maturity).map(m=>el('tr',{},el('td',{},m.name),el('td',{},ml(m.level),m.unverified_above?' *':''),el('td',{class:'n'},m.fail),el('td',{class:'n'},m.warn),el('td',{class:'n'},m.manual)))),
    el('h3',{},'What to fix ('+fails.length+')'),el('table',{},fails.map(c=>el('tr',{},el('td',{},el('span',{class:'sev '+(c.status==='FAIL'?'high':'medium')},c.status)),el('td',{},el('b',{},c.title),el('div',{class:'det'},c.evidence),el('div',{class:'small'},c.fix),c.fix_id?el('div',{class:'small mute'},'Automatic fix on the machine: attackguard harden --fix '+c.fix_id):null)))));}
  const bs=Object.entries(a.block_status||{});
- return [el('div',{},el('a',{onclick:()=>go('machines')},'< All machines')),el('section',{class:'row'},el('div',{class:'card'},el('h2',{},a.hostname),info,acts),
+ return [el('div',{},el('a',{onclick:()=>go('machines')},'< All machines')),el('section',{class:'row'},el('div',{class:'card'},el('h2',{},a.hostname),info,link,acts),
   el('div',{class:'card'},el('h2',{},'Shared blocks on this machine'),bs.length?el('table',{},bs.map(([ip,s])=>el('tr',{},el('td',{class:'mono'},ip),el('td',{class:s==='ok'?'okc':s==='suggested'?'mute':'err'},s)))):el('div',{class:'mute'},'None.'))),
   el('section',{class:'card'},el('h2',{},'Contain a compromised machine'),iso),
   el('section',{class:'card'},el('h2',{},'ASD Essential Eight'),hard),el('section',{class:'card'},el('h2',{},'Recent alerts'),alertTable(a.recent_alerts.map(x=>Object.assign(x,{hostname:a.hostname}))))];}

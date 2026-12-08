@@ -17,6 +17,7 @@ test_agent_api_needs_client_cert (test_console.EndToEnd) ... ok
 test_full_flow (test_console.EndToEnd) ... [attackguard] ISOLATED from the network by the AttackGuard Console (console link kept)
 [attackguard] network isolation released by the console
 ok
+test_pro_agent_links_to_standard_machine (test_console.EndToEnd) ... ok
 test_web_login_mfa_csrf (test_console.EndToEnd) ... ok
 test_linux_rules_keep_only_console_and_loopback (test_console.Isolation) ... ok
 test_refuses_without_console_address (test_console.Isolation) ... ok
@@ -45,9 +46,9 @@ test_macros_fail_without_policy_and_pass_with (test_harden.WindowsChecks) ... ok
 test_patch_age (test_harden.WindowsChecks) ... ok
 test_reports_render (test_harden.WindowsChecks) ... ok
 test_stale_account_and_password_policy (test_harden.WindowsChecks) ... ok
-Ran 42 tests in 23.840s
+Ran 43 tests in 21.971s
 OK
 
 $ python3.13 -m unittest discover -s tests
-Ran 42 tests in 29.870s
+Ran 43 tests in 29.772s
 OK

@@ -507,7 +507,27 @@ commercial use.
 * On the machine itself, `sudo attackguard agent leave` disconnects it. It also removes the blocks the console
   added and releases isolation.
 
-### 13.12 Console troubleshooting
+### 13.12 Standard and Pro on the same machine
+
+A machine can run the standard AttackGuard agent and, with a Pro licence, the AttackGuard Pro agent as well.
+The console shows them as **one machine**:
+
+1. Install and enrol AttackGuard (Standard) as in 13.3.
+2. Install AttackGuard Pro on the same machine and enrol it with a token from **Add machines**. Pro finds the
+   Standard agent on that machine by itself and tells the console.
+3. Under **Machines**, the **Edition** column shows **Standard + Pro**. The machine is counted once, and its open
+   alerts include the Pro agent's alerts.
+4. Click the machine. The page says "This machine also runs the AttackGuard Pro agent" with a link to the Pro
+   agent's own page (its alerts, status and isolation button).
+
+The console only links the two when both report from the same address, so an agent on another machine cannot
+attach itself to yours. A Pro agent that is not linked shows as its own row with a **Pro** badge.
+
+![Edition column](images/60-console-machines-editions.png)
+
+![Machine with Standard and Pro](images/61-console-machine-standard-pro.png)
+
+### 13.13 Console troubleshooting
 
 | Problem | Fix |
 |---|---|
@@ -520,3 +540,4 @@ commercial use.
 | A block shows "skipped: allowlisted, protected or private" on a machine | The address is that machine's own address, gateway or DNS server, is on its allowlist, or LAN blocking is off. |
 | A block shows "skipped: AttackGuard machine on the console server" | Expected. The console machine keeps the link to an attacking machine open, because that machine is isolated instead. |
 | The protected list will not save | Type a **new** code from your authenticator app when asked. A code cannot be used twice. |
+| A Pro agent shows as a separate machine | Enrol the Standard agent on that machine first, then restart the Pro agent. Both must reach the console from the same address (not through different proxies or VPNs). |

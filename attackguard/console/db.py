@@ -12,7 +12,8 @@ CREATE TABLE IF NOT EXISTS agents (
     id TEXT PRIMARY KEY, hostname TEXT, os TEXT, os_detail TEXT, version TEXT, addr TEXT,
     enrolled_at TEXT, last_seen TEXT, cert_serial TEXT, cert_expires TEXT, revoked INTEGER DEFAULT 0,
     hardening TEXT, hardening_at TEXT, block_status TEXT, blocks_rev INTEGER DEFAULT 0, note TEXT DEFAULT '',
-    offline_alerted INTEGER DEFAULT 0, isolate INTEGER DEFAULT 0, isolation TEXT DEFAULT 'none', allowlist TEXT
+    offline_alerted INTEGER DEFAULT 0, isolate INTEGER DEFAULT 0, isolation TEXT DEFAULT 'none', allowlist TEXT,
+    edition TEXT DEFAULT 'standard', linked_to TEXT
 );
 CREATE TABLE IF NOT EXISTS alerts (
     id INTEGER PRIMARY KEY AUTOINCREMENT, agent_id TEXT, local_id INTEGER, ts TEXT, received TEXT,
@@ -55,7 +56,8 @@ class DB:
         self.db.executescript(SCHEMA)
         self.db.execute("PRAGMA synchronous=NORMAL")
         have = {r[1] for r in self.db.execute("PRAGMA table_info(agents)")}   # upgrade older databases
-        for col, decl in (("isolate", "INTEGER DEFAULT 0"), ("isolation", "TEXT DEFAULT 'none'"), ("allowlist", "TEXT")):
+        for col, decl in (("isolate", "INTEGER DEFAULT 0"), ("isolation", "TEXT DEFAULT 'none'"), ("allowlist", "TEXT"),
+                          ("edition", "TEXT DEFAULT 'standard'"), ("linked_to", "TEXT")):
             if col not in have:
                 self.db.execute(f"ALTER TABLE agents ADD COLUMN {col} {decl}")
 
