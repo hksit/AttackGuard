@@ -285,7 +285,10 @@ def cmd_harden(args):
         mod = {"windows": windows, "linux": linux, "macos": macos}[args.platform]
         rep = mod.evaluate(facts).to_dict()
     else:
-        rep, _ = run_hardening(cfg)
+        try:
+            rep, _ = run_hardening(cfg)
+        except RuntimeError as e:
+            sys.exit(f"attackguard harden: {e}")
     if args.json:
         print(json.dumps(rep, indent=1))
     else:
