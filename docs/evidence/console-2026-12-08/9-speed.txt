@@ -1,0 +1,9 @@
+$ python3 -I /tmp/ev/bench2.py
+200 check-ins with 10 parallel clients in 1.1s = 179/s; median 51 ms, p95 78 ms
+
+$ ps -o rss=,args= -C attackguard | grep 'console serve' | awk '{printf "console memory: %d MB\n", $1/1024}'
+console memory: 43 MB
+
+$ du -sh /tmp/pyi/dist/attackguard | cut -f1 | sed 's/^/standalone app size: /'
+standalone app size: 38M
+

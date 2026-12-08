@@ -66,7 +66,7 @@ sudo attackguard console add-user yourname && sudo systemctl enable --now attack
 sudo attackguard agent enroll AG1.xxxx                          # on each machine (token from the console)
 ```
 
-![Console](docs/images/20-console-machines.png)
+![Console](docs/images/43-console-machines.png)
 
 ## Install
 

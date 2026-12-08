@@ -4,7 +4,7 @@ Each AttackGuard installation protects its own computer. The **AttackGuard Conso
 Linux and macOS machine reports to one web dashboard, so you see all alerts and ASD Essential Eight results in one
 place, and can block an attacker on every machine at once.
 
-![Console overview](images/20-console-overview.png)
+![Console overview](images/42-console-overview.png)
 
 ## What it gives you
 
@@ -14,6 +14,9 @@ place, and can block an attacker on every machine at once.
 | **One alert list** | Alerts from every machine, searchable by IP, user, machine or text. Resolve them one at a time or in bulk. |
 | **Block everywhere** | Block an address once and every machine adds it to its own firewall within a minute (Windows Firewall, ufw, firewalld, iptables, macOS pf). Unblock just as quickly. Temporary blocks expire by themselves. |
 | **Automatic team defence** | When one machine sees a critical attack (for example a successful login after password guessing), the attacker is blocked on all machines. An address that attacks two or more of your machines raises a "campaign" alert and is blocked everywhere. Both rules can be changed or turned off. |
+| **Attackers inside your network** | Alerts from a device on your own network are marked "Inside your network" and raised one level (internal password guessing is critical). One inside device attacking 2+ machines raises a critical alert. After a 7-day learning period, an account's first remote login from a new inside address is reported. LAN addresses can be blocked on every machine; each machine still never blocks its own addresses, gateway or DNS, and the console never blocks itself or the admin's PC. |
+| **One-click isolation** | Cut a compromised Windows, Linux or Mac machine off the network from its page, leaving only its link to the console; release it the same way. Optionally automatic when a machine running AttackGuard attacks others. Emergency local release: `attackguard agent release`. |
+| **Protected list with MFA** | Addresses that are never blocked (servers, admin PCs, network gear). Changing it needs a fresh authenticator code, is audited and raises an alert. A change to a machine's own allowlist also raises an alert. |
 | **"Machine stopped reporting" alert** | Attackers often stop security tools. If a machine goes quiet for 10 minutes you get an alert. |
 | **Essential Eight across the business** | For each of the eight strategies: the lowest maturity level among your machines and how many machines are at ML0, ML1, ML2 and ML3. Open any machine for its full ASD report and the exact fixes. |
 | **Alerts where you work** | Email (Microsoft 365, Google Workspace, any SMTP), Microsoft Teams, Slack, any HTTPS webhook (ticketing / PSA), and syslog in CEF or JSON for a SIEM (Microsoft Sentinel, Splunk, Elastic, Wazuh, Graylog, QRadar). Each has its own minimum severity and a "send test" button. |
@@ -59,7 +62,7 @@ The console is part of the normal AttackGuard install; nothing else to download.
 
 ## Add machines
 
-![Add machines](images/20-console-add-machines.png)
+![Add machines](images/47-console-add-machines.png)
 
 1. Install AttackGuard on the machine as usual.
 2. In the console, open **Add machines** and create an enrolment token. A token can be for one machine or for up
@@ -79,7 +82,8 @@ The console is part of the normal AttackGuard install; nothing else to download.
 * .deb / .rpm / .pkg: install, then `sudo attackguard agent enroll AG1.xxxxx`
 
 Other agent commands: `attackguard agent status`, `attackguard agent sync` (check in now),
-`attackguard agent leave` (disconnect and remove the blocks the console added).
+`attackguard agent leave` (disconnect, remove the blocks the console added and release isolation),
+`attackguard agent release` (emergency: release network isolation without the console).
 
 ## Day to day
 
@@ -88,16 +92,29 @@ Other agent commands: `attackguard agent status`, `attackguard agent sync` (chec
 * **Machines**: every machine with its Essential Eight levels. Click one for details, its recent alerts, the
   shared blocks applied on it, and its full ASD report.
 * **Alerts**: filter, search and resolve. Viewers can resolve alerts; only admins can change anything else.
-* **Blocking**: block or unblock an address everywhere; set automatic blocking rules and your never-block list
-  (office, VPN and partner addresses). Private and local addresses are never blocked.
+* **Blocking**: block or unblock an address everywhere; set automatic blocking rules, LAN blocking, automatic
+  isolation and your protected (never-block) list. Loopback, the console and your own PC are never blocked.
+* **Machine page > Contain a compromised machine**: *Isolate machine* / *Release from isolation*.
 * **Alerts & feeds**: email / Teams / Slack / webhook / SIEM settings, and the threat-intelligence feeds.
 * **Users**: add admins and viewers, unlock accounts. **Audit log**: who changed what.
 
-![Machines](images/20-console-machines.png)
+![Machines](images/43-console-machines.png)
 
 On each machine, `"console": {"apply_shared_blocks": "auto" | "suggest" | "off"}` in `attackguard.json` controls
 whether console blocks are applied to its firewall automatically (default), only written to
 `blocklist-commands.txt` for you to run, or ignored.
+
+## Isolation: what happens on each OS
+
+| OS | Isolate | Release |
+|---|---|---|
+| Linux | iptables/ip6tables chain `AG_ISOLATE`: only loopback and TCP to the console on port 8443 | chain removed |
+| Windows | current firewall rules exported, then block inbound and outbound with one allow rule for the console | exported rules restored |
+| macOS | pf anchor `attackguard`: block all except loopback and the console | anchor rules reloaded |
+
+While isolated, the machine reaches the console by its last known IP address (DNS is blocked) and still checks
+the console's certificate by name. The isolation is re-applied if the service restarts.
+See the [user manual, section 13](USER-MANUAL.md) for step-by-step instructions.
 
 ## How it is secured
 

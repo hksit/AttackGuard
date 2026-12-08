@@ -1,0 +1,68 @@
+# 7.1 Agent API without a client certificate is refused
+$ curl -s --cacert /tmp/ev/c/ca.crt -o /dev/null -w 'HTTP %{http_code}\n' -X POST -d '{}' https://10.99.0.1:8443/api/v1/checkin
+HTTP 401
+
+# 7.2 Token already used by its 4 machines... (3 used) one more works, then it is used up
+$ attackguard -c a4.json agent enroll AG1.<token> --name LAPTOP-4
+Enrolled with https://10.99.0.1:8443 as 8008e756d5b047489ed2
+
+$ attackguard -c a5.json agent enroll AG1.<same token> --name LAPTOP-5
+Console: console said 403: enrolment token is invalid, used up or expired; create a new one in the console
+
+# 7.3 Token pointing at an impostor console (different certificate) is refused
+$ attackguard -c a5.json agent enroll AG1.<token with another fingerprint>
+Console: the console's certificate does not match the token: possible interception. Not enrolled.
+
+# 7.4 TLS 1.1 refused, TLS 1.3 used
+$ openssl s_client -connect 10.99.0.1:8443 -tls1_1 </dev/null 2>&1 | grep -oE 'no protocols available|alert protocol version|wrong version number' | head -1
+no protocols available
+
+$ openssl s_client -connect 10.99.0.1:8443 -tls1_3 </dev/null 2>/dev/null | grep -E 'New, TLS' | head -1
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+
+# 7.5 Web console needs sign-in
+$ curl -sk -o /dev/null -w 'HTTP %{http_code}\n' https://127.0.0.1:8444/api/overview
+HTTP 401
+
+# 7.6 Right password, wrong authenticator code
+$ curl -sk -w '  HTTP %{http_code}\n' -H Content-Type:application/json -d '{"user":"gagan","password":"office console phrase 2026","code":"123456"}' https://127.0.0.1:8444/api/login
+{"error": "Wrong user name, password or code."}  HTTP 403
+
+# 7.7 Signed in, but no CSRF token
+$ curl -sk -b cookies -d '{"ip":"8.8.8.8"}' https://127.0.0.1:8444/api/blocks
+{"error": "missing or wrong CSRF token; reload the page"}  HTTP 403
+
+# 7.8 Request from another web site
+$ curl -sk -b cookies -H 'Origin: https://evil.example' -H 'X-CSRF-Token: <csrf>' ... /api/blocks
+{"error": "cross-site request refused"}  HTTP 403
+
+# 7.9 Security headers and session cookie
+$ curl -sk -D - -o /dev/null -d '{...password + authenticator code...}' https://127.0.0.1:8444/api/login
+HTTP/1.1 200 OK
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'
+Strict-Transport-Security: max-age=31536000
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Set-Cookie: __Host-ag_console=<random>; Secure; HttpOnly; SameSite=Strict; Path=/
+
+# 7.10 The same code cannot be used twice
+$ curl -sk -d '{...same password and the same code again...}' https://127.0.0.1:8444/api/login
+{"error": "Wrong user name, password or code."}  HTTP 403
+
+# 7.11 Lockout after 5 wrong attempts (even the right password + code is then refused)
+$ curl -sk -d '{"user":"gagan","password":"<correct>","code":"<correct new code>"}' https://127.0.0.1:8444/api/login
+{"error": "This account is locked after repeated failures. Try again later."}
+$ attackguard console unlock gagan --dir /tmp/ev/c
+Unlocked gagan
+
+# 7.12 Private keys readable only by their owner
+$ ls -l /tmp/ev/c/*.key /tmp/ev/web/console/agent.key
+-rw------- 1 root root 241 Dec  8 12:01 /tmp/ev/c/ca.key
+-rw------- 1 root root 241 Dec  8 12:01 /tmp/ev/c/server.key
+-rw------- 1 root root 241 Dec  8 12:01 /tmp/ev/web/console/agent.key
+
+# 7.13 Revoked machine is cut off
+(admin clicks 'Revoke machine' on LAPTOP-4)
+$ attackguard -c /tmp/ev/a4/c.json agent sync
+Console: console said 401: unknown, revoked or replaced agent certificate; enrol again
+

@@ -68,6 +68,7 @@ class Runner:
         self.cfg = cfg
         self.store = Store(cfg["database"])
         self.engine = Engine(cfg)
+        self.engine.attach_store(self.store)
         self.notify = Notifier(cfg)
         self.notify.quiet = quiet
         self.respond = Responder(cfg, self.store)
@@ -355,7 +356,7 @@ def cmd_agent(args):
                 sys.exit("give the enrolment token from the console's 'Add machines' page")
             if ag.enrolled and not args.force:
                 sys.exit(f"already enrolled with {ag.state['url']} (use --force to enrol again)")
-            aid = ag.enroll(args.token)
+            aid = ag.enroll(args.token, hostname=args.name)
             ag.sync()
             print(f"Enrolled with {ag.state['url']} as {aid}. The AttackGuard service starts reporting within a minute.")
         elif args.action == "status":
@@ -366,10 +367,15 @@ def cmd_agent(args):
             print(f"Console:       {st['url']}\nAgent id:      {st['agent_id']}\nEnrolled:      {st.get('enrolled_at')}\n"
                   f"Last check-in: {st.get('last_checkin', 'never')}\nShared blocks: "
                   f"{ag.store.db.execute('SELECT COUNT(*) FROM console_blocks').fetchone()[0]}\n"
-                  f"Threat-intel entries: {len(ag.cached_threats())}")
+                  f"Threat-intel entries: {len(ag.cached_threats())}\n"
+                  f"Network isolation: {st.get('isolation_status', 'none')}")
         elif args.action == "sync":
             r = ag.sync()
             print(f"Checked in: sent {r['sent_alerts']} alerts" + (f", {r['blocks']} shared blocks" if r['blocks'] is not None else ""))
+        elif args.action == "release":
+            ag.release_isolation()
+            print("Network isolation released on this machine. If the console still says 'isolate', "
+                  "it will isolate again at the next check-in: release it in the console too.")
         elif args.action == "leave":
             ag.leave()
             print("Disconnected from the console and removed the blocks it added. Revoke the machine in the console too.")
@@ -447,9 +453,10 @@ def main(argv=None):
     s.add_argument("--platform", default="windows", choices=["windows", "linux", "macos"])
     s.set_defaults(fn=cmd_harden)
     s = sub.add_parser("agent", help="connect this machine to an AttackGuard Console")
-    s.add_argument("action", choices=["enroll", "status", "sync", "leave"])
+    s.add_argument("action", choices=["enroll", "status", "sync", "leave", "release"])
     s.add_argument("token", nargs="?")
     s.add_argument("--force", action="store_true")
+    s.add_argument("--name", help="enroll: name to show in the console (default: the computer name)")
     s.set_defaults(fn=cmd_agent)
     s = sub.add_parser("console", help="run the central AttackGuard Console")
     s.add_argument("action", choices=["init", "add-user", "token", "serve", "unlock"])

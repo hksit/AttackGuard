@@ -32,7 +32,7 @@ th{color:var(--mute);font-weight:500;font-size:12px;white-space:nowrap}td.n,th.n
 tr.click{cursor:pointer}tr.click:hover{background:#1c2733}
 .sev,.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600;color:#0f1419;white-space:nowrap}
 .sev.low{background:var(--low)}.sev.medium{background:var(--medium)}.sev.high{background:var(--high)}.sev.critical{background:var(--critical);color:#fff}
-.pill.online{background:var(--ok)}.pill.offline{background:var(--medium)}.pill.revoked{background:#6e7681;color:#fff}
+.pill.isolated{background:#a371f7;color:#fff}.pill.online{background:var(--ok)}.pill.offline{background:var(--medium)}.pill.revoked{background:#6e7681;color:#fff}
 .ml{display:inline-block;min-width:34px;text-align:center;padding:1px 6px;border-radius:4px;font-size:12px;font-weight:600}
 .ml0{background:#4a1d1d;color:#ffb4ae}.ml1{background:#4a3a12;color:#f5d67b}.ml2{background:#123a2b;color:#8fe0b0}.ml3{background:#0f4a2a;color:#b7f5cf}.mlx{background:#26313d;color:var(--mute)}
 button,.btn{background:#26313d;color:var(--text);border:1px solid #34414f;border-radius:6px;padding:5px 12px;cursor:pointer;font:inherit;font-size:13px}
@@ -127,7 +127,7 @@ async function machines(){const rows=await api('/api/agents');const STR=['patch_
  const SH=['Patch apps','Patch OS','MFA','Admin','App ctrl','Macros','App hard.','Backups'];
  const t=el('table',{},el('tr',{},el('th',{},'Machine'),el('th',{},'OS'),el('th',{},'Status'),el('th',{},'Last seen'),el('th',{class:'n'},'Open alerts'),SH.map(s=>el('th',{},s)),el('th',{},'Blocks')),
   rows.map(a=>el('tr',{class:'click',onclick:()=>go('machine',a.id)},el('td',{},el('b',{},a.hostname),el('div',{class:'small mute'},a.addr||'')),el('td',{class:'small'},a.os+' ',el('span',{class:'mute'},a.version)),
-   el('td',{},el('span',{class:'pill '+a.status},a.status)),el('td',{class:'small mute'},ago(a.last_seen)),el('td',{class:'n'},a.open_critical?el('span',{class:'sev critical'},a.open_alerts):String(a.open_alerts)),
+   el('td',{},el('span',{class:'pill '+a.status},a.status),a.isolate?[' ',el('span',{class:'pill isolated'},'isolated')]:null),el('td',{class:'small mute'},ago(a.last_seen)),el('td',{class:'n'},a.open_critical?el('span',{class:'sev critical'},a.open_alerts):String(a.open_alerts)),
    STR.map(k=>el('td',{},a.maturity?ml(a.maturity[k]):el('span',{class:'mute small'},'-'))),
    el('td',{class:'small'},a.status==='revoked'?'':(a.block_errors?el('span',{class:'err'},a.block_errors+' failed'):a.blocks_synced?el('span',{class:'okc'},'in sync'):el('span',{class:'mute'},'syncing'))))));
  if(!rows.length)t.append(el('tr',{},el('td',{colspan:14,class:'mute'},'No machines yet. Use Add machines.')));
@@ -135,6 +135,11 @@ async function machines(){const rows=await api('/api/agents');const STR=['patch_
 
 async function machine(id){const a=await api('/api/agents/'+id);const h=a.hardening;
  const info=el('table',{},[['Host',a.hostname],['Operating system',a.os_detail||a.os],['AttackGuard version',a.version],['Address',a.addr],['Enrolled',a.enrolled_at],['Last check-in',a.last_seen+' ('+ago(a.last_seen)+')'],['Certificate expires',a.cert_expires],['Agent id',a.id]].map(([k,v])=>el('tr',{},el('th',{},k),el('td',{class:k==='Agent id'?'mono':''},v||'-'))));
+ const iso=el('div',{class:a.isolate?'warn':'note'},el('b',{},a.isolate?'This machine is ISOLATED from the network.':'Network isolation'),
+  el('p',{class:'small'},a.isolate?'Only its link to this console is open. Status reported by the machine: '+(a.isolation||'-'):'If this machine may be compromised, isolate it: every network connection in and out is cut (including an attacker\'s open session) except its link to this console, so it keeps reporting and you can release it here. Works on Windows, macOS and Linux.'),
+  isAdmin()&&!a.revoked?el('button',{class:a.isolate?'primary':'danger',onclick:async e=>{
+   if(!confirm(a.isolate?'Release '+a.hostname+' and restore its network?':'Isolate '+a.hostname+' from the network now? People using it will lose network access until you release it.'))return;
+   e.target.disabled=true;try{await api('/api/agents/'+id+'/isolate',{on:!a.isolate});toast(a.isolate?'Releasing at its next check-in (within a minute)':'Isolating at its next check-in (within a minute)');render();}catch(x){toast(x.message,true);e.target.disabled=false;}}},a.isolate?'Release from isolation':'Isolate machine'):null);
  const acts=isAdmin()?el('div',{class:'tools'},a.revoked?el('button',{class:'danger',onclick:async()=>{if(!confirm('Delete this machine and its alerts from the console?'))return;await api('/api/agents/'+id+'/delete',{});go('machines');}},'Delete from console')
   :el('button',{class:'danger',onclick:async()=>{if(!confirm('Revoke '+a.hostname+'? It will no longer be able to report until enrolled again.'))return;await api('/api/agents/'+id+'/revoke',{});render();}},'Revoke machine')):null;
  let hard=el('div',{class:'mute'},'No hardening scan received yet. The service runs one at start-up and then daily.');
@@ -146,6 +151,7 @@ async function machine(id){const a=await api('/api/agents/'+id);const h=a.harden
  const bs=Object.entries(a.block_status||{});
  return [el('div',{},el('a',{onclick:()=>go('machines')},'< All machines')),el('section',{class:'row'},el('div',{class:'card'},el('h2',{},a.hostname),info,acts),
   el('div',{class:'card'},el('h2',{},'Shared blocks on this machine'),bs.length?el('table',{},bs.map(([ip,s])=>el('tr',{},el('td',{class:'mono'},ip),el('td',{class:s==='ok'?'okc':s==='suggested'?'mute':'err'},s)))):el('div',{class:'mute'},'None.'))),
+  el('section',{class:'card'},el('h2',{},'Contain a compromised machine'),iso),
   el('section',{class:'card'},el('h2',{},'ASD Essential Eight'),hard),el('section',{class:'card'},el('h2',{},'Recent alerts'),alertTable(a.recent_alerts.map(x=>Object.assign(x,{hostname:a.hostname}))))];}
 
 function alertTable(rows,reload){const t=el('table',{},el('tr',{},el('th',{},'Time (UTC)'),el('th',{},'Machine'),el('th',{},'Severity'),el('th',{},'Alert'),el('th',{},'IP'),el('th',{},'User'),el('th',{})));
@@ -172,13 +178,20 @@ async function blocks(){const b=await api('/api/blocks');const s=await api('/api
    el('td',{},isAdmin()?el('button',{onclick:async()=>{await api('/api/blocks/'+x.ip+'/delete',{});toast('Unblocking on every machine');render();}},'Unblock'):''))));
  if(!b.blocks.length)t.append(el('tr',{},el('td',{colspan:6,class:'mute'},'Nothing blocked yet.')));
  const p=s.policy;
- const pol=isAdmin()?el('form',{onsubmit:async e=>{e.preventDefault();try{await api('/api/settings/policy',{auto_block_min_severity:pol.sev.value,auto_block_multi_machine:pol.multi.checked,auto_block_hours:pol.hours.value,allowlist:pol.allow.value});toast('Saved');}catch(x){toast(x.message,true);}}},
+ const pol=isAdmin()?el('form',{onsubmit:async e=>{e.preventDefault();const body={auto_block_min_severity:pol.sev.value,auto_block_multi_machine:pol.multi.checked,auto_block_hours:pol.hours.value,block_lan:pol.lan.checked,auto_block_lan_min_severity:pol.lansev.value,auto_isolate:pol.iso.checked,allowlist:pol.allow.value};
+  if(pol.allow.value.split(/[\n,]/).map(x=>x.trim()).filter(x=>x).sort().join()!==p.allowlist.slice().sort().join()){const code=prompt('Changing the protected list needs a new 6-digit code from your authenticator app:');if(!code)return;body.code=code;}
+  try{await api('/api/settings/policy',body);toast('Saved');render();}catch(x){toast(x.message,true);}}},
   el('div',{class:'form'},el('div',{},el('label',{},'Automatically block attackers when an alert is at least'),el('select',{name:'sev'},['critical','high','medium','off'].map(v=>el('option',{value:v,selected:p.auto_block_min_severity===v},v==='off'?'never':v)))),
    el('div',{},el('label',{},'Automatic blocks expire after (hours, 0 = never)'),el('input',{name:'hours',type:'number',min:0,value:p.auto_block_hours}))),
   el('label',{class:'check'},el('input',{type:'checkbox',name:'multi',checked:p.auto_block_multi_machine}),'Block an address that attacks 2 or more of my machines'),
-  el('label',{},'Never block (your office, VPN and partner addresses; one per line). Private and local addresses are never blocked.'),el('textarea',{name:'allow'},p.allowlist.join('\n')),
+  el('h3',{},'Attackers inside your network'),
+  el('label',{class:'check'},el('input',{type:'checkbox',name:'lan',checked:p.block_lan}),'Allow blocking addresses inside my network (a compromised PC or device)'),
+  el('div',{class:'form'},el('div',{},el('label',{},'Automatically block an INTERNAL attacker when an alert is at least'),el('select',{name:'lansev'},['critical','high','off'].map(v=>el('option',{value:v,selected:p.auto_block_lan_min_severity===v},v==='off'?'never (block by hand only)':v))))),
+  el('label',{class:'check'},el('input',{type:'checkbox',name:'iso',checked:p.auto_isolate}),'If that device runs AttackGuard, also isolate it from the network automatically'),
+  el('h3',{},'Protected addresses (never blocked)'),
+  el('label',{},'Your router/gateway, DNS servers, important servers and admin PCs; one address or range per line. The console itself and the computer you are using now are always protected. Changing this list needs a new authenticator code, is logged, and raises an alert.'),el('textarea',{name:'allow'},p.allowlist.join('\n')),
   el('div',{class:'tools'},el('button',{class:'primary'},'Save blocking rules'))):null;
- return [el('section',{class:'card'},el('h2',{},'Blocked on every machine'),el('p',{class:'small mute'},'Each machine applies this list to its own firewall at its next check-in (every minute). Machines set to "apply_shared_blocks": "suggest" only write the commands for you to run.'),form,t),
+ return [el('section',{class:'card'},el('h2',{},'Blocked on every machine'),el('p',{class:'small mute'},'Each machine applies this list to its own firewall at its next check-in (every minute). Addresses inside your network can be blocked too; each machine still never blocks its own gateway, DNS servers or the console. Machines set to "apply_shared_blocks": "suggest" only write the commands for you to run.'),form,t),
   pol?el('section',{class:'card'},el('h2',{},'Automatic blocking'),pol):null];}
 
 async function enrol(){const s=await api('/api/settings');const out=el('div');

@@ -1,0 +1,56 @@
+# Before: RECEPTION-PC (10.99.0.2) can reach the file server, and the network can reach its remote-desktop port
+$ ip netns exec office curl -s -m 3 -o /dev/null -w 'PC -> file server 10.99.0.1:8080: HTTP %{http_code}\n' http://10.99.0.1:8080/
+PC -> file server 10.99.0.1:8080: HTTP 200
+
+$ curl -s -m 3 -o /dev/null -w 'network -> PC 10.99.0.2:3389: HTTP %{http_code}\n' http://10.99.0.2:3389/
+network -> PC 10.99.0.2:3389: HTTP 200
+
+# Admin clicks 'Isolate machine' on RECEPTION-PC
+$ POST /api/agents/<RECEPTION-PC>/isolate {"on":true}
+{"ok": true}
+
+$ ip netns exec office attackguard -c /tmp/ev/pc/attackguard.json agent sync
+[attackguard] ISOLATED from the network by the AttackGuard Console (console link kept)
+Checked in: sent 0 alerts, 4 shared blocks
+
+$ ip netns exec office attackguard -c /tmp/ev/pc/attackguard.json agent status | tail -1
+Network isolation: isolated since 2026-12-08T12:01:31+00:00
+
+# the firewall on RECEPTION-PC now allows only loopback and the console (10.99.0.1:8443):
+$ ip netns exec office iptables -S AG_ISOLATE
+-N AG_ISOLATE
+-A AG_ISOLATE -i lo -j ACCEPT
+-A AG_ISOLATE -o lo -j ACCEPT
+-A AG_ISOLATE -d 10.99.0.1/32 -p tcp -m tcp --dport 8443 -j ACCEPT
+-A AG_ISOLATE -s 10.99.0.1/32 -p tcp -m tcp --sport 8443 -j ACCEPT
+-A AG_ISOLATE -j DROP
+
+$ ip netns exec office curl -s -m 3 -o /dev/null -w 'HTTP %{http_code}\n' http://10.99.0.1:8080/ || echo 'PC -> file server: BLOCKED (timeout)'
+HTTP 000
+PC -> file server: BLOCKED (timeout)
+
+$ curl -s -m 3 -o /dev/null -w 'HTTP %{http_code}\n' http://10.99.0.2:3389/ || echo 'network -> PC remote desktop: BLOCKED (timeout)'
+HTTP 000
+network -> PC remote desktop: BLOCKED (timeout)
+
+# ...but it still reports to the console:
+$ ip netns exec office attackguard -c /tmp/ev/pc/attackguard.json agent sync
+Checked in: sent 0 alerts
+
+$ python3 -c "import sqlite3;print(*sqlite3.connect('/tmp/ev/c/console.db').execute(\"select hostname, isolate, isolation from agents where hostname='RECEPTION-PC'\").fetchone())"
+RECEPTION-PC 1 isolated since 2026-12-08T12:01:31+00:00
+
+# Admin clicks 'Release from isolation'
+$ POST /api/agents/<RECEPTION-PC>/isolate {"on":false}
+{"ok": true}
+
+$ ip netns exec office attackguard -c /tmp/ev/pc/attackguard.json agent sync
+[attackguard] network isolation released by the console
+Checked in: sent 0 alerts
+
+$ ip netns exec office iptables -S | grep AG_ISOLATE || echo '(isolation rules removed)'
+(isolation rules removed)
+
+$ ip netns exec office curl -s -m 3 -o /dev/null -w 'PC -> file server: HTTP %{http_code}\n' http://10.99.0.1:8080/
+PC -> file server: HTTP 200
+

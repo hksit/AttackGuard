@@ -70,6 +70,87 @@ class Pure(unittest.TestCase):
         self.assertIn("msg=a\\=b", line)
 
 
+class LateralMovement(unittest.TestCase):
+    def cfg(self):
+        c = default_config("linux")
+        c["allowlist"] = ["127.0.0.0/8"]
+        return c
+
+    def test_internal_attacker_is_escalated(self):
+        from attackguard.detectors import Engine
+        from datetime import datetime, timedelta, timezone
+        T = datetime(2026, 12, 8, 9, 0, tzinfo=timezone.utc)
+        e = Engine(self.cfg())
+        out = []
+        for i in range(6):
+            out += e.process({"ts": T + timedelta(seconds=i), "source": "auth", "kind": "login_fail",
+                              "ip": "192.168.1.50", "user": "bob", "extra": {"service": "ssh"}, "raw": ""})
+        bf = next(a for a in out if a["rule"] == "brute_force")
+        self.assertEqual(bf["severity"], "critical")                  # high -> critical when it comes from inside
+        self.assertTrue(bf["title"].startswith("Inside your network"))
+        self.assertIn("TA0008", bf["mitre"])
+        out = []
+        for i in range(12):
+            out += e.process({"ts": T + timedelta(seconds=i), "source": "fw", "kind": "fw_drop", "ip": "10.0.0.7",
+                              "user": None, "extra": {"port": 20 + i}, "raw": ""})
+        self.assertEqual(next(a for a in out if a["rule"] == "port_scan")["severity"], "high")   # medium -> high
+        # an outside attacker keeps the normal severity
+        out = []
+        for i in range(12):
+            out += e.process({"ts": T + timedelta(seconds=i), "source": "fw", "kind": "fw_drop", "ip": "45.155.205.233",
+                              "user": None, "extra": {"port": 20 + i}, "raw": ""})
+        self.assertEqual(next(a for a in out if a["rule"] == "port_scan")["severity"], "medium")
+
+    def test_first_remote_login_after_learning(self):
+        from attackguard.detectors import Engine
+        from datetime import datetime, timedelta, timezone
+        d = tempfile.mkdtemp()
+        st = Store(os.path.join(d, "a.db"))
+        st.meta_set("logins_learning_since", (datetime.now(timezone.utc) - timedelta(days=30)).isoformat())
+        st.add_known_login("alice", "10.0.0.5", "x")
+        e = Engine(self.cfg())
+        e.attach_store(st)
+        now = datetime.now(timezone.utc)
+        ev = lambda u, ip: {"ts": now, "source": "auth", "kind": "login_ok", "ip": ip, "user": u,
+                            "extra": {"service": "rdp"}, "raw": ""}
+        self.assertEqual(e.process(ev("alice", "10.0.0.5")), [])                       # seen before
+        a = e.process(ev("Administrator", "10.0.0.9"))
+        new = next(x for x in a if x["rule"] == "new_remote_login")
+        self.assertEqual(new["severity"], "critical")      # admin account (high) from inside the network (+1)
+        self.assertFalse([x for x in e.process(ev("Administrator", "10.0.0.9")) if x["rule"] == "new_remote_login"])
+        self.assertIn(("Administrator", "10.0.0.9"), Store(os.path.join(d, "a.db")).known_logins())   # persisted
+
+    def test_learning_period_is_quiet(self):
+        from attackguard.detectors import Engine
+        from datetime import datetime, timezone
+        st = Store(os.path.join(tempfile.mkdtemp(), "a.db"))
+        e = Engine(self.cfg())
+        e.attach_store(st)                                      # fresh install: learning for 7 days
+        a = e.process({"ts": datetime.now(timezone.utc), "source": "auth", "kind": "login_ok", "ip": "10.0.0.9",
+                       "user": "bob", "extra": {"service": "ssh"}, "raw": ""})
+        self.assertFalse([x for x in a if x["rule"] == "new_remote_login"])
+
+
+class Isolation(unittest.TestCase):
+    def test_linux_rules_keep_only_console_and_loopback(self):
+        from attackguard.isolate import linux_commands, linux_release_commands, windows_commands, macos_rules
+        cmds = [" ".join(c) for c in linux_commands(["10.0.0.2"], 8443) if c[0] == "iptables"]
+        self.assertIn("iptables -A AG_ISOLATE -d 10.0.0.2 -p tcp --dport 8443 -j ACCEPT", cmds)
+        self.assertIn("iptables -A AG_ISOLATE -i lo -j ACCEPT", cmds)
+        self.assertEqual(cmds[-3:], ["iptables -A AG_ISOLATE -j DROP", "iptables -I INPUT 1 -j AG_ISOLATE",
+                                     "iptables -I OUTPUT 1 -j AG_ISOLATE"])
+        self.assertIn(["iptables", "-X", "AG_ISOLATE"], linux_release_commands())
+        w = [" ".join(c) for c in windows_commands(["10.0.0.2"], 8443, "b.wfw")]
+        self.assertEqual(w[0], "netsh advfirewall export b.wfw")                 # backup first, restored on release
+        self.assertIn("blockinboundalways,blockoutbound", w[-1])
+        self.assertIn("pass out quick proto tcp to { 10.0.0.2 } port 8443", macos_rules(["10.0.0.2"], 8443))
+
+    def test_refuses_without_console_address(self):
+        from attackguard.isolate import isolate
+        with self.assertRaises(RuntimeError):
+            isolate([], 8443, tempfile.mkdtemp())
+
+
 class SharedBlocks(unittest.TestCase):
     def test_suggested_local_block_is_applied_in_auto_mode(self):
         """Regression: an IP that was only *suggested* locally must still be blocked when the console says so."""
@@ -92,6 +173,25 @@ class SharedBlocks(unittest.TestCase):
             ag.apply_blocks([])
             self.assertEqual(run.call_args[0][0], ["iptables", "-D", "INPUT", "-s", ATTACKER, "-j", "DROP"])
         self.assertNotIn(ATTACKER, st.blocked())
+
+    def test_console_host_keeps_link_of_enrolled_machine(self):
+        import subprocess
+        from unittest import mock
+        from attackguard import agent as agmod
+        d = tempfile.mkdtemp()
+        cfg = default_config("linux")
+        cfg.update(data_dir=d, database=os.path.join(d, "a.db"))
+        cfg["response"].update(firewall="iptables", blocklist_file=os.path.join(d, "bl.txt"))
+        st = Store(cfg["database"])
+        ag = agmod.Agent(cfg, st)
+        ag.state["console_ips"] = ["10.0.0.1"]
+        with mock.patch("attackguard.isolate.local_protected", return_value={"10.0.0.1"}), \
+                mock.patch.object(subprocess, "run") as run:       # this machine IS the console server
+            ag.apply_blocks([{"ip": "10.0.0.66", "reason": "x", "lan": True, "agent": True},
+                             {"ip": "10.0.0.77", "reason": "y", "lan": True, "agent": False}])
+            self.assertEqual([c[0][0][4] for c in run.call_args_list], ["10.0.0.77"])
+        status = dict(st.db.execute("SELECT ip, status FROM console_blocks").fetchall())
+        self.assertTrue(status["10.0.0.66"].startswith("skipped: AttackGuard machine"))
 
 
 @unittest.skipUnless(HAVE_CRYPTO, "needs the cryptography package")
@@ -168,8 +268,19 @@ class EndToEnd(unittest.TestCase):
         self.assertIn(ATTACKER, st1.blocked())                    # suggest mode: recorded + commands written
         with open(os.path.join(d1, "blocklist.txt")) as f:
             self.assertIn(f"ufw insert 1 deny from {ATTACKER}", f.read())
-        # private addresses are never shared-blocked
-        self.assertFalse(c.add_block("192.168.1.5", "x", "alice"))
+        # LAN addresses can be blocked (compromised device), but never loopback, the protected list,
+        # the console itself or the admin's own computer
+        self.assertTrue(c.add_block("192.168.1.5", "lateral movement", "alice"))
+        self.assertTrue(next(b for b in c.checkin(c.db.one("SELECT * FROM agents WHERE id=?", (a1.state["agent_id"],)),
+                                                   {}, "127.0.0.1")["blocks"] if b["ip"] == "192.168.1.5")["lan"])
+        c.remove_block("192.168.1.5", "alice")
+        self.assertFalse(c.add_block("127.0.0.1", "x", "alice"))
+        self.assertFalse(c.add_block("10.1.1.9", "x", "alice", requester="10.1.1.9"))   # your own PC
+        c.db.put("policy", dict(c.policy(), allowlist=["10.0.0.1"]))
+        self.assertFalse(c.add_block("10.0.0.1", "x", "alice"))                          # protected (gateway)
+        c.db.put("policy", dict(c.policy(), allowlist=[], block_lan=False))
+        self.assertFalse(c.add_block("192.168.1.6", "x", "alice"))                       # LAN blocking off
+        c.db.put("policy", dict(c.policy(), block_lan=True))
         # unblock from the console reaches the machine
         c.remove_block(ATTACKER, "alice")
         a1.sync()
@@ -184,6 +295,39 @@ class EndToEnd(unittest.TestCase):
         a1.on_threats = eng.set_shared_threats
         a1.sync()
         self.assertIn("185.0.3.4", eng.bad_ips)
+
+        # isolation: the console orders it, the agent applies it (firewall calls mocked here) and reports back
+        from unittest import mock
+        from attackguard import isolate
+        with mock.patch.object(isolate, "isolate") as iso, mock.patch.object(isolate, "is_isolated", return_value=True):
+            c.set_isolation(a1.state["agent_id"], True, "alice")
+            a1.sync()
+            self.assertEqual(iso.call_args[0][0], ["127.0.0.1"])          # only the console stays reachable
+            self.assertTrue(a1.state["isolated"])
+            a1.sync()
+            self.assertTrue(c.db.one("SELECT isolation FROM agents WHERE id=?", (a1.state["agent_id"],))["isolation"]
+                            .startswith("isolated since"))
+        with mock.patch.object(isolate, "release") as rel:
+            c.set_isolation(a1.state["agent_id"], False, "alice")
+            a1.sync()
+            self.assertTrue(rel.called)
+            self.assertFalse(a1.state["isolated"])
+        self.assertTrue(c.db.one("SELECT 1 FROM alerts WHERE rule='machine_isolated'"))
+
+        # someone edits the never-block list on a machine -> alert on the console
+        a1.cfg["allowlist"] = a1.cfg["allowlist"] + ["185.0.0.0/8"]
+        a1.sync()
+        al = c.db.one("SELECT * FROM alerts WHERE rule='allowlist_changed' AND agent_id=?", (a1.state["agent_id"],))
+        self.assertIn("added 185.0.0.0/8", al["detail"])
+
+        # a critical attack from one of our own machines (inside the network): blocked AND isolated
+        c.db.x("UPDATE agents SET addr='10.20.0.50' WHERE id=?", (a2.state["agent_id"],))
+        c.ingest(a1.state["agent_id"], "pc1", [{"id": 9001, "severity": "critical", "ip": "10.20.0.50", "rule": "bruteforce_success",
+                                                "title": "Successful login after 6 failures", "ts": "2026-12-08T10:00:00"}])
+        self.assertIn("10.20.0.50", [b["ip"] for b in c.active_blocks()])
+        self.assertEqual(c.db.one("SELECT isolate FROM agents WHERE id=?", (a2.state["agent_id"],))["isolate"], 1)
+        c.set_isolation(a2.state["agent_id"], False, "alice")
+        c.remove_block("10.20.0.50", "alice")
 
         # revoked machine is refused
         c.db.x("UPDATE agents SET revoked=1 WHERE id=?", (a2.state["agent_id"],))
@@ -234,6 +378,15 @@ class EndToEnd(unittest.TestCase):
         self.assertTrue(json.loads(b)["token"].startswith("AG1."))
         r, b = self.web("GET", "/api/settings", cookie=cookie)
         self.assertEqual(json.loads(b)["integrations"]["webhook"]["url"], "********")   # secrets never sent back
+        # changing the protected list needs a fresh authenticator code
+        r, b = self.web("POST", "/api/settings/policy", {"allowlist": "203.0.113.9"}, cookie=cookie, csrf=csrf)
+        self.assertEqual(r.status, 403)
+        self.assertTrue(json.loads(b)["need_code"])
+        time.sleep(max(0, 30.5 - time.time() % 30))      # next 30-second code (a code is accepted only once)
+        r, b = self.web("POST", "/api/settings/policy", {"allowlist": "203.0.113.9", "code": auth.totp(self.secret)},
+                        cookie=cookie, csrf=csrf)
+        self.assertEqual(r.status, 200, b)
+        self.assertTrue(self.console.db.one("SELECT 1 FROM alerts WHERE rule='allowlist_changed' AND user='alice'"))
         r, b = self.web("GET", "/api/audit", cookie=cookie)
         self.assertTrue(any(x["action"] == "block_add" for x in json.loads(b)))
 

@@ -1,0 +1,81 @@
+# 5a. RECEPTION-PC (10.99.0.2, runs AttackGuard) is compromised: it guesses passwords on web-server-01, then gets in
+$ head -2 /tmp/ev/lat/auth.log; echo ...; tail -1 /tmp/ev/lat/auth.log
+Dec  8 12:01:38 web-server-01 sshd[411]: Failed password for admin from 10.99.0.2 port 51001 ssh2
+Dec  8 12:01:38 web-server-01 sshd[412]: Failed password for admin from 10.99.0.2 port 51002 ssh2
+...
+Dec  8 12:01:38 web-server-01 sshd[420]: Accepted password for admin from 10.99.0.2 port 51010 ssh2
+
+$ attackguard -c /tmp/ev/web/attackguard.json scan 2>&1 | grep -v '^$' | cut -c1-200
+[2026-12-08 12:01:38 UTC] CRITICAL Inside your network: Brute-force ssh login from 10.99.0.2 | 5 failed logins in 5 min (accounts: admin). The source is a device on your own network, so it may be comp
+[2026-12-08 12:01:38 UTC] CRITICAL Inside your network: Successful login after 6 failures from 10.99.0.2 | Account 'admin' logged in via ssh from an IP that was guessing passwords. Treat as possibly c
+Read 7 security events, raised 2 alerts. Dashboard: attackguard open
+
+# ...and port-scans FILESERVER
+$ attackguard -c /tmp/ev/fs/attackguard.json scan 2>&1 | grep -v '^$' | cut -c1-200
+[2026-12-08 12:01:38 UTC] HIGH     Inside your network: Port scan from 10.99.0.2 | 10 different ports probed in 120 s (blocked by firewall): 21, 22, 23, 25, 53, 80, 110, 135, 139, 143 The source is a 
+Read 12 security events, raised 1 alerts. Dashboard: attackguard open
+
+$ attackguard -c /tmp/ev/web/attackguard.json agent sync
+Checked in: sent 2 alerts, 5 shared blocks
+
+$ attackguard -c /tmp/ev/fs/attackguard.json agent sync
+Checked in: sent 1 alerts, 5 shared blocks
+
+# console: critical lateral-movement alerts; the PC is blocked everywhere AND isolated automatically
+$ python3 -c "import sqlite3;[print(*r,sep=' | ') for r in sqlite3.connect('/tmp/ev/c/console.db').execute(\"select severity,title from alerts where ip='10.99.0.2' or rule like 'machine_%' order by id\")]"
+high | RECEPTION-PC isolated from the network by gagan
+medium | RECEPTION-PC released from isolation by gagan
+critical | Inside your network: Brute-force ssh login from 10.99.0.2
+critical | Inside your network: Successful login after 6 failures from 10.99.0.2
+high | RECEPTION-PC isolated from the network by auto
+high | Inside your network: Port scan from 10.99.0.2
+critical | Device 10.99.0.2 inside your network is attacking 2 of your machines
+
+$ python3 -c "import sqlite3;[print(*r,sep=' | ') for r in sqlite3.connect('/tmp/ev/c/console.db').execute(\"select ip,created_by,reason from blocks where ip='10.99.0.2'\")]"
+10.99.0.2 | auto | auto: Inside your network: Brute-force ssh login from 10.99.0.2 on web-server-01
+
+$ ip netns exec office attackguard -c /tmp/ev/pc/attackguard.json agent sync
+[attackguard] ISOLATED from the network by the AttackGuard Console (console link kept)
+Checked in: sent 0 alerts, 5 shared blocks
+
+$ ip netns exec office curl -s -m 3 -o /dev/null -w 'HTTP %{http_code}\n' http://10.99.0.1:8080/ || echo 'compromised PC -> server: BLOCKED (PC is isolated)'
+HTTP 000
+compromised PC -> server: BLOCKED (PC is isolated)
+
+# web-server-01 is also the console server: it keeps the PC's console link open (the PC is isolated instead)
+$ attackguard -c /tmp/ev/web/attackguard.json agent sync
+Checked in: sent 0 alerts
+
+$ python3 -c "import sqlite3;[print(*r,sep=' | ') for r in sqlite3.connect('/tmp/ev/web/attackguard.db').execute(\"select * from console_blocks where ip='10.99.0.2'\")]"
+10.99.0.2 | skipped: AttackGuard machine on the console server (isolated instead, keeps its console link)
+
+$ ip netns exec office attackguard -c /tmp/ev/pc/attackguard.json agent sync
+Checked in: sent 0 alerts
+
+# clean-up for the next test: admin releases the PC and removes the block
+$ ip netns exec office attackguard -c /tmp/ev/pc/attackguard.json agent sync
+[attackguard] network isolation released by the console
+Checked in: sent 0 alerts, 4 shared blocks
+
+
+# 5b. A compromised device WITHOUT AttackGuard (e.g. a printer, 10.99.0.3) attacks web-server-01
+$ attackguard -c /tmp/ev/web/attackguard.json scan 2>&1 | grep -v '^$' | cut -c1-200
+[2026-12-08 12:01:43 UTC] CRITICAL Inside your network: Brute-force ssh login from 10.99.0.3 | 5 failed logins in 5 min (accounts: root). The source is a device on your own network, so it may be compr
+[2026-12-08 12:01:43 UTC] CRITICAL Inside your network: Successful login after 6 failures from 10.99.0.3 | Account 'root' logged in via ssh from an IP that was guessing passwords. Treat as possibly co
+[2026-12-08 12:01:43 UTC] HIGH     Inside your network: Direct remote login as root from 10.99.0.3 | Direct admin logins over the network should normally be disabled. The source is a device on your ow
+Read 7 security events, raised 3 alerts. Dashboard: attackguard open
+
+$ attackguard -c /tmp/ev/web/attackguard.json agent sync
+Checked in: sent 3 alerts, 5 shared blocks
+
+# every machine blocks it at its next check-in, including RECEPTION-PC:
+$ ip netns exec office attackguard -c /tmp/ev/pc/attackguard.json agent sync
+Checked in: sent 0 alerts, 5 shared blocks
+
+$ ip netns exec office iptables -L INPUT -n | grep 10.99.0.3
+DROP       0    --  10.99.0.3            0.0.0.0/0           
+
+$ attackguard -c /tmp/ev/web/attackguard.json agent sync; iptables -L INPUT -n | grep 10.99.0.3
+Checked in: sent 0 alerts
+DROP       0    --  10.99.0.3            0.0.0.0/0           
+

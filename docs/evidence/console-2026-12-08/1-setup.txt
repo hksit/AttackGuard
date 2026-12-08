@@ -1,0 +1,25 @@
+$ attackguard console init --dir /tmp/ev/c --name 10.99.0.1,localhost
+Console created in /tmp/ev/c
+  names in certificate: 10.99.0.1, localhost, 127.0.0.1
+  CA fingerprint: 249016ea37959846bb0c44d15f270494b54545d95b187f5dd5c841b9a560c572
+Next: attackguard console add-user <name>   then   attackguard console serve
+
+$ attackguard console add-user gagan --dir /tmp/ev/c
+Password (12+ characters): ****************
+User gagan (admin) added.
+Add this key to an authenticator app (Microsoft Authenticator, Google Authenticator, 1Password...):
+  XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX  (secret hidden in this report)
+or the setup link:
+  otpauth://totp/AttackGuard%20Console:gagan?secret=XXXX&issuer=AttackGuard%20Console&algorithm=SHA1&digits=6&period=30
+
+$ attackguard console token --dir /tmp/ev/c --uses 4 --note 'office PCs'
+Enrolment token (valid until 2026-12-09T12:01:25+00:00 UTC, 4 machine(s)):
+AG1.<token>
+
+On each machine run as Administrator/root:
+  attackguard agent enroll AG1.<token>
+
+$ attackguard console serve --dir /tmp/ev/c &
+
+$ curl -s --cacert /tmp/ev/c/ca.crt https://10.99.0.1:8443/api/v1/health
+{"ok": true}

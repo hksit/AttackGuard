@@ -95,15 +95,19 @@ class Responder:
         self.store = store
         self.blocked = set(store.blocked())
 
-    def safe_to_block(self, ip):
+    def safe_to_block(self, ip, allow_lan=False, protected=()):
+        """allow_lan: the console asked to block an address inside the network (lateral movement).
+        Loopback, link-local, multicast, the allowlist and `protected` (this machine's gateway, DNS servers,
+        own addresses and the console) are never blocked."""
         try:
             a = ipaddress.ip_address(ip)
         except (ValueError, TypeError):
             return False
-        if any(a in n for n in self.allow):
+        if any(a in n for n in self.allow) or str(a) in protected:
             return False
-        if (a.is_private or a.is_loopback or a.is_link_local or a.is_multicast or a.is_reserved) \
-                and not self.allow_private:
+        if a.is_loopback or a.is_link_local or a.is_multicast or a.is_unspecified:
+            return False
+        if (a.is_private or a.is_reserved) and not (self.allow_private or (allow_lan and a.is_private)):
             return False
         return True
 

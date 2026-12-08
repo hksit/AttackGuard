@@ -1,0 +1,53 @@
+$ python3.9 -m unittest discover -s tests -v
+test_allowlist (test_attackguard.Detection) ... ok
+test_below_threshold_quiet (test_attackguard.Detection) ... ok
+test_bruteforce_then_success (test_attackguard.Detection) ... ok
+test_portscan (test_attackguard.Detection) ... ok
+test_web (test_attackguard.Detection) ... ok
+test_change_detected (test_attackguard.Integrity) ... ok
+test_firewalls (test_attackguard.Parsers) ... ok
+test_ssh (test_attackguard.Parsers) ... ok
+test_web (test_attackguard.Parsers) ... ok
+test_windows_xml (test_attackguard.Parsers) ... ok
+test_year_rollover (test_attackguard.Parsers) ... ok
+test_commands_each_os (test_attackguard.Protect) ... ok
+test_never_blocks_private_or_allowlisted (test_attackguard.Protect) ... ok
+AttackGuard Console 0.2.0
+test_agent_api_needs_client_cert (test_console.EndToEnd) ... ok
+test_full_flow (test_console.EndToEnd) ... [attackguard] ISOLATED from the network by the AttackGuard Console (console link kept)
+[attackguard] network isolation released by the console
+ok
+test_web_login_mfa_csrf (test_console.EndToEnd) ... ok
+test_linux_rules_keep_only_console_and_loopback (test_console.Isolation) ... ok
+test_refuses_without_console_address (test_console.Isolation) ... ok
+test_first_remote_login_after_learning (test_console.LateralMovement) ... ok
+test_internal_attacker_is_escalated (test_console.LateralMovement) ... ok
+test_learning_period_is_quiet (test_console.LateralMovement) ... ok
+test_cef (test_console.Pure) ... ok
+test_feed_parse (test_console.Pure) ... ok
+test_password (test_console.Pure) ... ok
+test_threatset_cidr (test_console.Pure) ... ok
+test_totp_rfc6238 (test_console.Pure) ... ok
+test_console_host_keeps_link_of_enrolled_machine (test_console.SharedBlocks) ... ok
+test_suggested_local_block_is_applied_in_auto_mode (test_console.SharedBlocks)
+Regression: an IP that was only *suggested* locally must still be blocked when the console says so. ... ok
+ok
+test_utf16_and_utf8 (test_harden.FactsFile) ... ok
+test_file_change_is_undone (test_harden.FixJournal) ... ok
+test_levels (test_harden.Maturity) ... ok
+test_linux_eol_and_sysctl (test_harden.OtherPlatforms) ... ok
+test_macos (test_harden.OtherPlatforms) ... ok
+test_asr_rules (test_harden.WindowsChecks) ... ok
+test_enterprise_24h2_still_supported (test_harden.WindowsChecks) ... ok
+test_eol_windows_detected (test_harden.WindowsChecks) ... ok
+test_fix_ids_exist (test_harden.WindowsChecks) ... ok
+test_macros_fail_without_policy_and_pass_with (test_harden.WindowsChecks) ... ok
+test_patch_age (test_harden.WindowsChecks) ... ok
+test_reports_render (test_harden.WindowsChecks) ... ok
+test_stale_account_and_password_policy (test_harden.WindowsChecks) ... ok
+Ran 42 tests in 23.840s
+OK
+
+$ python3.13 -m unittest discover -s tests
+Ran 42 tests in 29.870s
+OK

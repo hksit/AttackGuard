@@ -1,0 +1,43 @@
+# web-server-01 (this host) has the 32 sample attacks from the demo in its history
+$ attackguard agent enroll AG1.<token> --name web-server-01
+Enrolled with https://10.99.0.1:8443 as 7bb483483d7a4661ab6dd04887be25a7. The AttackGuard service starts reporting within a minute.
+
+$ attackguard agent enroll AG1.<token> --name FILESERVER        (on the file server)
+Enrolled with https://10.99.0.1:8443 as 2c14b887e9714f3191415bf65101ff69. The AttackGuard service starts reporting within a minute.
+
+$ attackguard agent enroll AG1.<token> --name RECEPTION-PC      (on the reception PC, 10.99.0.2)
+Enrolled with https://10.99.0.1:8443 as 84fb0348e2db46df93cffeec09366b92. The AttackGuard service starts reporting within a minute.
+
+$ attackguard -c /tmp/ev/web/attackguard.json agent status
+Console:       https://10.99.0.1:8443
+Agent id:      7bb483483d7a4661ab6dd04887be25a7
+Enrolled:      2026-12-08T12:01:28+00:00
+Last check-in: 2026-12-08T12:01:28+00:00
+Shared blocks: 4
+Threat-intel entries: 0
+Network isolation: none
+
+$ ls -l /tmp/ev/web/console/
+total 16
+-rw-r--r-- 1 root root 660 Dec  8 12:01 agent.crt
+-rw-r--r-- 1 root root 329 Dec  8 12:01 agent.json
+-rw------- 1 root root 241 Dec  8 12:01 agent.key
+-rw-r--r-- 1 root root 700 Dec  8 12:01 ca.crt
+-rw-r--r-- 1 root root   0 Dec  8 12:01 threat-ips.txt
+
+# on the console:
+$ python3 -c "import sqlite3;[print(*r) for r in sqlite3.connect('/tmp/ev/c/console.db').execute('select hostname,os,version,addr,last_seen from agents order by hostname')]"
+FILESERVER linux 0.2.0 10.99.0.1 2026-12-08T12:01:28+00:00
+RECEPTION-PC linux 0.2.0 10.99.0.2 2026-12-08T12:01:29+00:00
+web-server-01 linux 0.2.0 10.99.0.1 2026-12-08T12:01:28+00:00
+
+$ python3 -c "import sqlite3;d=sqlite3.connect('/tmp/ev/c/console.db');print('alerts on console:',d.execute('select count(*) from alerts').fetchone()[0]);[print(' ',*r) for r in d.execute('select severity,count(*) from alerts group by severity order by 2 desc')]"
+alerts on console: 156
+  high 81
+  medium 45
+  critical 30
+
+# check-in again: nothing is sent twice
+$ attackguard -c /tmp/ev/web/attackguard.json agent sync
+Checked in: sent 0 alerts
+

@@ -15,6 +15,8 @@ CREATE INDEX IF NOT EXISTS alerts_ts ON alerts(ts);
 CREATE TABLE IF NOT EXISTS offsets (path TEXT PRIMARY KEY, inode INTEGER, pos INTEGER);
 CREATE TABLE IF NOT EXISTS fim (path TEXT PRIMARY KEY, sha256 TEXT, size INTEGER, mode INTEGER, mtime REAL);
 CREATE TABLE IF NOT EXISTS blocks (ip TEXT PRIMARY KEY, ts TEXT, reason TEXT, applied INTEGER);
+CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE IF NOT EXISTS known_logins (user TEXT, ip TEXT, first TEXT, PRIMARY KEY(user, ip));
 """
 
 
@@ -69,6 +71,23 @@ class Store:
 
     def add_block(self, ip, ts, reason, applied):
         self.db.execute("INSERT OR REPLACE INTO blocks VALUES (?,?,?,?)", (ip, ts, reason, int(applied)))
+        self.db.commit()
+
+    # meta (small key/value settings kept with the data)
+    def meta_get(self, key, default=None):
+        r = self.db.execute("SELECT value FROM meta WHERE key=?", (key,)).fetchone()
+        return r["value"] if r else default
+
+    def meta_set(self, key, value):
+        self.db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", (key, str(value)))
+        self.db.commit()
+
+    # remote logins seen before (for "first login from a new address" alerts)
+    def known_logins(self):
+        return {(r["user"], r["ip"]) for r in self.db.execute("SELECT user, ip FROM known_logins")}
+
+    def add_known_login(self, user, ip, ts):
+        self.db.execute("INSERT OR IGNORE INTO known_logins VALUES (?,?,?)", (user, ip, ts))
         self.db.commit()
 
     def stats_json(self):

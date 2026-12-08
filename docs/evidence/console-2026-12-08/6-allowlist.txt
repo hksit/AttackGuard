@@ -1,0 +1,25 @@
+# Changing the console's protected (never-block) list without a fresh authenticator code is refused
+$ POST /api/settings/policy {"allowlist":"10.99.0.254"}
+{"error": "enter a new code from your authenticator app to change the protected list", "need_code": true}
+
+$ POST /api/settings/policy {"allowlist":"10.99.0.254","code":"<new code>"}
+{"ok": true}
+
+# Someone edits the never-block list in a machine's settings file
+$ grep -o '"allowlist": \[[^]]*\]' /tmp/ev/fs/attackguard.json
+"allowlist": ["127.0.0.0/8", "::1/128", "185.220.101.0/24"]
+
+$ attackguard -c /tmp/ev/fs/attackguard.json agent sync
+Checked in: sent 0 alerts, 4 shared blocks
+
+$ python3 -c "import sqlite3;[print(*r,sep=' | ') for r in sqlite3.connect('/tmp/ev/c/console.db').execute(\"select severity,title,detail from alerts where rule='allowlist_changed' order by id\")]"
+high | Protected list changed by gagan | Never-block list in the console: added 10.99.0.254; removed -. Confirm this was planned.
+high | Allowlist changed on FILESERVER | The never-block list in this machine's settings file changed: added 185.220.101.0/24. Attackers add their own address so they are never blocked. Confirm an administrator made this change.
+
+$ python3 -c "import sqlite3;[print(*r) for r in sqlite3.connect('/tmp/ev/c/console.db').execute(\"select substr(ts,12,8),user,action,detail from audit where action like 'policy%' or action like 'machine%'\")]"
+12:01:31 gagan machine_isolated RECEPTION-PC (84fb0348e2db46df93cffeec09366b92)
+12:01:38 gagan machine_released RECEPTION-PC (84fb0348e2db46df93cffeec09366b92)
+12:01:38 auto machine_isolated RECEPTION-PC (84fb0348e2db46df93cffeec09366b92)
+12:01:42 gagan machine_released RECEPTION-PC (84fb0348e2db46df93cffeec09366b92)
+12:02:00 gagan policy_changed {"auto_block_min_severity": "critical", "block_lan": true, "auto_block_lan_min_severity": "critical", "auto_isolate": true, "auto_block_multi_machine": true, "auto_block_hours": 168, "allowlist": ["10.99.0.254"]}
+

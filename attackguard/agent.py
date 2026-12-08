@@ -4,6 +4,7 @@
     attackguard agent status           show the connection
     attackguard agent sync             check in once now
     attackguard agent leave            disconnect and remove blocks the console added
+    attackguard agent release          end a network isolation locally (if the console cannot be reached)
 
 Once enrolled, the normal service (attackguard watch) checks in every minute on a background thread: it sends
 new alerts and the latest ASD Essential Eight result, and receives the shared block list and threat-intel IPs.
@@ -31,6 +32,19 @@ from . import __version__
 from .respond import Responder, block_commands, detect_backend, unblock
 
 BATCH = 500
+
+
+class _PinnedHTTPS(http.client.HTTPSConnection):
+    """Connect to a fixed IP but verify the certificate for the console's name (used while isolated, when
+    DNS is blocked)."""
+
+    def __init__(self, host, port, ip, **kw):
+        super().__init__(host, port, **kw)
+        self._ip = ip
+
+    def connect(self):
+        sock = socket.create_connection((self._ip, self.port), self.timeout)
+        self.sock = self._context.wrap_socket(sock, server_hostname=self.host)
 
 
 def console_dir(cfg):
@@ -82,7 +96,11 @@ class Agent:
         if len(data) > 2048:
             data = gzip.compress(data, 5)
             headers["Content-Encoding"] = "gzip"
-        conn = http.client.HTTPSConnection(u.hostname, u.port or 443, context=ctx, timeout=timeout)
+        ips = self.state.get("console_ips") or []
+        if self.state.get("isolated") and ips:
+            conn = _PinnedHTTPS(u.hostname, u.port or 443, ips[0], context=ctx, timeout=timeout)
+        else:
+            conn = http.client.HTTPSConnection(u.hostname, u.port or 443, context=ctx, timeout=timeout)
         try:
             conn.request("POST", path, body=data, headers=headers)
             r = conn.getresponse()
@@ -98,7 +116,7 @@ class Agent:
 
     # ------------------------------------------------------------ enrolment
     def enroll(self, token, hostname=None):
-        from .console.pki import cert_pem, fingerprint, key_pem, load_cert, make_csr, new_key, unpack_token, write_private
+        from .console.pki import fingerprint, key_pem, load_cert, make_csr, new_key, unpack_token, write_private
         url, secret, ca_fp = unpack_token(token)
         u = urlparse(url)
         # fetch the console CA once without verification, then accept it only if it matches the token's fingerprint
@@ -174,7 +192,11 @@ class Agent:
             "SELECT * FROM alerts WHERE id>? ORDER BY id LIMIT ?", (cursor, BATCH)).fetchall()]
         status = {r["ip"]: r["status"] for r in self.store.db.execute("SELECT * FROM console_blocks")}
         self._pending_hardening_hash = None
-        body = {"hostname": self.state.get("hostname") or socket.gethostname(), **_host_info(), "alerts": rows,
+        if not self.state.get("isolated"):
+            self._remember_console_ips()
+        body = {"isolation": self.state.get("isolation_status", "none"),
+                "allowlist": {"allowlist": list(self.cfg.get("allowlist", [])),
+                              "allow_blocking_private_ips": bool(self.cfg.get("response", {}).get("allow_blocking_private_ips"))},"hostname": self.state.get("hostname") or socket.gethostname(), **_host_info(), "alerts": rows,
                 "blocks_rev": None if any(str(v).startswith("failed") for v in status.values()) else self.state.get("blocks_rev"), "threat_version": self.state.get("threat_version"),
                 "block_status": status, "hardening": self._hardening()}
         resp = self._post(self.state["url"], "/api/v1/checkin", body, self._ctx())
@@ -188,6 +210,8 @@ class Agent:
         if "threat_ips" in resp:
             self._save_threats(resp["threat_ips"])
             self.state["threat_version"] = resp["threat_version"]
+        if "isolate" in resp:
+            self._enforce_isolation(bool(resp["isolate"]), int(resp.get("console_port") or urlparse(self.state["url"]).port or 443))
         self.state["checkin_seconds"] = resp.get("checkin_seconds", 60)
         self.state["last_checkin"] = _now()
         self._save()
@@ -198,21 +222,67 @@ class Agent:
                 print(f"[attackguard] certificate renewal failed, will retry: {e}", file=sys.stderr)
         return {"sent_alerts": len(rows), "more": len(rows) == BATCH, "blocks": len(resp.get("blocks", [])) if "blocks" in resp else None}
 
+    # ------------------------------------------------------------ isolation
+    def _remember_console_ips(self):
+        u = urlparse(self.state["url"])
+        try:
+            ips = sorted({i[4][0] for i in socket.getaddrinfo(u.hostname, u.port or 443, proto=socket.IPPROTO_TCP)})
+            if ips:
+                self.state["console_ips"] = ips
+        except OSError:
+            pass
+
+    def _enforce_isolation(self, want, port):
+        from . import isolate
+        have = bool(self.state.get("isolated"))
+        if want == have and not (want and isolate.is_isolated() is False):
+            return
+        try:
+            if want:
+                isolate.isolate(self.state.get("console_ips") or [], port, self.dir)
+                self.state.update(isolated=True, isolation_status=f"isolated since {_now()}")
+                print("[attackguard] ISOLATED from the network by the AttackGuard Console (console link kept)",
+                      file=sys.stderr)
+            else:
+                isolate.release(self.dir)
+                self.state.update(isolated=False, isolation_status=f"released {_now()}")
+                print("[attackguard] network isolation released by the console", file=sys.stderr)
+        except Exception as e:
+            self.state["isolation_status"] = f"failed: {e}"[:300]
+        self._save()
+
+    def release_isolation(self):
+        from . import isolate
+        isolate.release(self.dir)
+        self.state.update(isolated=False, isolation_status=f"released locally {_now()}")
+        if self.enrolled:
+            self._save()
+
+    # ------------------------------------------------------------ shared blocks
     def apply_blocks(self, blocks):
+        from .isolate import is_local_address, local_protected
         mode = self.opts.get("apply_shared_blocks", "auto")
         want = {b["ip"]: b.get("reason", "") for b in blocks}
+        lan = {b["ip"] for b in blocks if b.get("lan")}
+        mine = local_protected()
+        protected = mine | set(self.state.get("console_ips") or [])
+        # on the console's own server, never cut another AttackGuard machine's console link (it is isolated instead)
+        on_console_host = any(i in mine or is_local_address(i) for i in self.state.get("console_ips") or [])
+        enrolled = {b["ip"] for b in blocks if b.get("agent")} if on_console_host else set()
         ours = {r["ip"]: r["status"] for r in self.store.db.execute("SELECT * FROM console_blocks")}
         local = self.store.blocked()
         resp = Responder(self.cfg, self.store)
         backend = detect_backend() if self.cfg.get("response", {}).get("firewall", "auto") == "auto" \
             else self.cfg["response"]["firewall"]
         for ip, reason in want.items():
-            if ip in ours and ours[ip] in ("ok", "suggested", "skipped: allowlisted or private", "already blocked"):
+            if ip in ours and ours[ip] in ("ok", "suggested", "already blocked"):
                 continue
             if mode == "off":
                 st = "skipped: shared blocking is off on this machine"
-            elif not resp.safe_to_block(ip):
-                st = "skipped: allowlisted or private"
+            elif ip in enrolled:
+                st = "skipped: AttackGuard machine on the console server (isolated instead, keeps its console link)"
+            elif is_local_address(ip) or not resp.safe_to_block(ip, allow_lan=ip in lan, protected=protected):
+                st = "skipped: allowlisted, protected or private"
             elif ip in local and (local[ip]["applied"] or mode != "auto"):
                 st = "already blocked"   # a block that was only suggested locally is still applied below
             else:
@@ -261,6 +331,8 @@ class Agent:
             return [l.strip() for l in f if l.strip()]
 
     def leave(self):
+        if self.state.get("isolated"):
+            self.release_isolation()
         for ip, st in [(r["ip"], r["status"]) for r in self.store.db.execute("SELECT * FROM console_blocks")]:
             if st in ("ok", "suggested"):
                 unblock(self.store, self.cfg, {ip})
@@ -279,6 +351,12 @@ class Agent:
             cached = self.cached_threats()
             if cached:
                 engine.set_shared_threats(cached)
+
+        from . import isolate
+        if self.state.get("isolated") and isolate.is_isolated() is not True:
+            # firewall rules may not survive a restart: put them back before anything else runs
+            self.state["isolated"] = False
+            self._enforce_isolation(True, urlparse(self.state["url"]).port or 443)
 
         def loop():
             delay = 0

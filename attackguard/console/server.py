@@ -10,7 +10,6 @@ Two HTTPS listeners:
 from __future__ import annotations
 
 import gzip
-import hashlib
 import ipaddress
 import json
 import os
@@ -44,23 +43,38 @@ DEFAULT_CONFIG = {
 }
 POLICY_DEFAULTS = {
     "auto_block_min_severity": "critical",   # alerts at/above this block the attacker on every machine ("off" = never)
+    "block_lan": True,                        # addresses inside your network may be blocked (compromised devices)
+    "auto_block_lan_min_severity": "critical",  # automatic blocking of an INTERNAL attacker ("off" = only by hand)
+    "auto_isolate": True,                     # ...and if that device runs AttackGuard, isolate it too
     "auto_block_multi_machine": True,         # an IP attacking 2+ machines is blocked everywhere
     "auto_block_hours": 168,                  # auto blocks expire after 7 days (0 = never)
-    "allowlist": [],                          # never block these (your office / VPN addresses)
+    "allowlist": [],                          # protected: never blocked (gateway, DNS, servers, admin PCs)
 }
 MAX_BODY = 8 * 1024 * 1024
 MAX_ALERTS_PER_CHECKIN = 1000
 UUID_RE = re.compile(r"^[0-9a-f]{32}$")
 
 
-def _ip_ok_to_block(ip, allow):
+def is_internal(ip):
     try:
         a = ipaddress.ip_address(ip)
     except (ValueError, TypeError):
         return False
-    if a.is_private or a.is_loopback or a.is_link_local or a.is_multicast or a.is_reserved or a.is_unspecified:
+    return a.is_private and not (a.is_loopback or a.is_link_local or a.is_unspecified)
+
+
+def _ip_ok_to_block(ip, protected, lan_ok=False):
+    """Loopback, link-local, multicast and the protected list are never blocked. Addresses inside the
+    network only when LAN blocking is on (an attacker who got into a device on your network)."""
+    try:
+        a = ipaddress.ip_address(ip)
+    except (ValueError, TypeError):
         return False
-    return not any(a in ipaddress.ip_network(n, strict=False) for n in allow)
+    if a.is_loopback or a.is_link_local or a.is_multicast or a.is_unspecified:
+        return False
+    if (a.is_private and not lan_ok) or (a.is_reserved and not a.is_private):
+        return False
+    return not any(a in ipaddress.ip_network(n, strict=False) for n in protected)
 
 
 def default_dir():
@@ -152,6 +166,14 @@ class Console:
         return secret, auth.otpauth_uri(secret, name)
 
     _DUMMY_HASH = auth.hash_password(secrets.token_hex(8))
+
+    def step_up(self, name, code):
+        """Re-check the user's authenticator code before a sensitive change (one use per code)."""
+        u = self.db.one("SELECT totp_secret, totp_last FROM users WHERE name=?", (name,))
+        counter = auth.check_totp(u["totp_secret"], code, u["totp_last"]) if u else 0
+        if counter:
+            self.db.x("UPDATE users SET totp_last=? WHERE name=?", (counter, name))
+        return bool(counter)
 
     def login(self, name, password, code, ip):
         """Returns (session token, csrf) or raises PermissionError with a message safe to show."""
@@ -265,6 +287,13 @@ class Console:
                                                  list(body["block_status"].items())[:5000]})
         if isinstance(body.get("blocks_rev"), int):
             fields["blocks_rev"] = body["blocks_rev"]
+        if isinstance(body.get("isolation"), str):
+            fields["isolation"] = body["isolation"][:300]
+        if isinstance(body.get("allowlist"), dict):
+            new_al = json.dumps(body["allowlist"], sort_keys=True)[:20000]
+            if agent.get("allowlist") and agent["allowlist"] != new_al:
+                self._allowlist_changed_alert(agent, json.loads(agent["allowlist"]), body["allowlist"])
+            fields["allowlist"] = new_al
         rep = body.get("hardening")
         if isinstance(rep, dict) and isinstance(rep.get("checks"), list):
             fields["hardening"] = json.dumps(rep)[:2_000_000]
@@ -273,14 +302,52 @@ class Console:
                   (*fields.values(), aid))
         accepted = self.ingest(aid, fields["hostname"], body.get("alerts") or [])
         resp = {"checkin_seconds": self.cfg["checkin_seconds"], "accepted": accepted,
+                "isolate": bool(agent.get("isolate")), "console_port": self.cfg["agent_port"],
                 "blocks_rev": int(self.db.get("blocks_rev", 0)), "threat_version": self.db.get("threat_version", "")}
         if body.get("blocks_rev") != resp["blocks_rev"]:
-            resp["blocks"] = [{"ip": b["ip"], "reason": b["reason"]} for b in self.active_blocks()]
+            agent_ips = {r["addr"] for r in self.db.q("SELECT addr FROM agents WHERE revoked=0")}
+            resp["blocks"] = [{"ip": b["ip"], "reason": b["reason"], "lan": is_internal(b["ip"]),
+                               "agent": b["ip"] in agent_ips} for b in self.active_blocks()]
         if body.get("threat_version") != resp["threat_version"]:
             resp["threat_ips"] = feeds.all_entries(self.db)
         exp = datetime.fromisoformat(agent["cert_expires"])
         resp["renew"] = exp - datetime.now(timezone.utc) < timedelta(days=30)
         return resp
+
+    def console_alert(self, agent_id, hostname, rule, severity, title, detail, mitre="", ip=None, user=None):
+        """An alert raised by the console itself (shown with the machine, sent to integrations)."""
+        r = {"agent_id": agent_id, "local_id": None, "ts": now_iso(), "received": now_iso(), "rule": rule,
+             "severity": severity, "ip": ip, "user": user, "title": title, "detail": detail, "mitre": mitre,
+             "source": "console", "evidence": ""}
+        self.db.x("INSERT INTO alerts(agent_id,local_id,ts,received,rule,severity,ip,user,title,detail,mitre,source,"
+                  "evidence) VALUES (:agent_id,:local_id,:ts,:received,:rule,:severity,:ip,:user,:title,:detail,"
+                  ":mitre,:source,:evidence)", r)
+        self.dispatcher.submit(dict(r, hostname=hostname))
+
+    def _allowlist_changed_alert(self, agent, old, new):
+        o, n = set(old.get("allowlist", [])), set(new.get("allowlist", []))
+        parts = [f"added {', '.join(sorted(n - o))}" if n - o else "", f"removed {', '.join(sorted(o - n))}" if o - n else ""]
+        if old.get("allow_blocking_private_ips") != new.get("allow_blocking_private_ips"):
+            parts.append(f"allow_blocking_private_ips {old.get('allow_blocking_private_ips')} -> "
+                         f"{new.get('allow_blocking_private_ips')}")
+        self.console_alert(agent["id"], agent["hostname"], "allowlist_changed", "high",
+                           f"Allowlist changed on {agent['hostname']}",
+                           "The never-block list in this machine's settings file changed: "
+                           + "; ".join(p for p in parts if p) + ". Attackers add their own address so they are "
+                           "never blocked. Confirm an administrator made this change.", "T1562.004")
+
+    def set_isolation(self, agent_id, on, user, addr="-"):
+        a = self.db.one("SELECT id, hostname, revoked FROM agents WHERE id=?", (agent_id,))
+        if not a or a["revoked"]:
+            raise ValueError("no such machine")
+        self.db.x("UPDATE agents SET isolate=?, isolation=? WHERE id=?",
+                  (1 if on else 0, "isolating..." if on else "releasing...", agent_id))
+        self.db.audit(user, addr, "machine_isolated" if on else "machine_released", f"{a['hostname']} ({agent_id})")
+        self.console_alert(agent_id, a["hostname"], "machine_isolated" if on else "machine_released",
+                           "high" if on else "medium",
+                           f"{a['hostname']} {'isolated from the network' if on else 'released from isolation'} by {user}",
+                           ("Only its link to the console stays open until it is released." if on else
+                            "Normal network access is restored."), "M1030 Network Segmentation")
 
     def ingest(self, aid, hostname, alerts):
         """Store alerts from an agent (idempotent on retry); notify, correlate and auto-block. Returns the
@@ -312,8 +379,10 @@ class Console:
         for r in new:
             self.dispatcher.submit(dict(r, hostname=hostname))
             sev = SEV_ORDER[r["severity"]]
-            if r["ip"] and pol["auto_block_min_severity"] in SEV_ORDER and sev >= SEV_ORDER[pol["auto_block_min_severity"]]:
+            limit = pol["auto_block_lan_min_severity"] if is_internal(r["ip"]) else pol["auto_block_min_severity"]
+            if r["ip"] and limit in SEV_ORDER and sev >= SEV_ORDER[limit]:
                 self.add_block(r["ip"], f"auto: {r['title']} on {hostname}", "auto", pol["auto_block_hours"])
+                self.contain_internal(r["ip"], r["title"])
         self.correlate({r["ip"] for r in new if r["ip"] and SEV_ORDER[r["severity"]] >= 2}, pol)
         return newest
 
@@ -329,30 +398,62 @@ class Console:
                            (ip, since)):
                 continue
             names = ", ".join(sorted(h["hostname"] for h in hosts)[:10])
+            inside = is_internal(ip)
             a = {"agent_id": "console", "local_id": None, "ts": now_iso(), "received": now_iso(),
-                 "rule": "multi_machine", "severity": "high", "ip": ip, "user": None,
-                 "title": f"{ip} is attacking {len(hosts)} of your machines",
-                 "detail": f"The same address raised alerts on {names} in the last 24 hours.",
-                 "mitre": "TA0043 / TA0008", "source": "console correlation", "evidence": ""}
+                 "rule": "multi_machine", "severity": "critical" if inside else "high", "ip": ip, "user": None,
+                 "title": (f"Device {ip} inside your network is attacking {len(hosts)} of your machines" if inside
+                           else f"{ip} is attacking {len(hosts)} of your machines"),
+                 "detail": f"The same address raised alerts on {names} in the last 24 hours." +
+                           (" This looks like lateral movement from a compromised device: block it (done automatically "
+                            "if allowed) and isolate that device if it runs AttackGuard." if inside else ""),
+                 "mitre": "TA0008 Lateral Movement" if inside else "TA0043", "source": "console correlation",
+                 "evidence": ""}
             self.db.x("INSERT INTO alerts(agent_id,local_id,ts,received,rule,severity,ip,user,title,detail,mitre,source,"
                       "evidence) VALUES (:agent_id,:local_id,:ts,:received,:rule,:severity,:ip,:user,:title,:detail,"
                       ":mitre,:source,:evidence)", a)
             self.dispatcher.submit(dict(a, hostname="several machines"))
-            if pol["auto_block_multi_machine"]:
+            if pol["auto_block_multi_machine"] and (not inside or pol["auto_block_lan_min_severity"] != "off"):
                 self.add_block(ip, f"auto: attacked {len(hosts)} machines", "auto", pol["auto_block_hours"])
+                if inside:
+                    self.contain_internal(ip, f"attacked {len(hosts)} machines")
 
     # -------------------------------------------------------------- shared blocks
     def active_blocks(self):
         return self.db.q("SELECT * FROM blocks WHERE expires_at IS NULL OR expires_at > ? ORDER BY created_at DESC",
                          (now_iso(),))
 
-    def add_block(self, ip, reason, user, hours=0):
-        """Block an address on every machine. Returns False when refused (private, allowlisted or already blocked)."""
+    def protected(self, requester=None):
+        """Addresses that are never blocked: the protected list, the console's own addresses, and the admin
+        who is asking (so nobody can lock themselves out)."""
+        out = list(self.policy()["allowlist"])
+        for n in self.cfg["names"]:
+            try:
+                out.append(str(ipaddress.ip_address(n)))
+            except ValueError:
+                try:
+                    out += [i[4][0] for i in socket.getaddrinfo(n, None)]
+                except OSError:
+                    pass
+        if requester:
+            out.append(requester)
+        return out
+
+    def contain_internal(self, ip, reason):
+        """An internal attacker that is one of our own machines: isolate it (it keeps only its console link)."""
+        if not (is_internal(ip) and self.policy()["auto_isolate"]):
+            return
+        for a in self.db.q("SELECT id FROM agents WHERE addr=? AND revoked=0 AND isolate=0", (ip,)):
+            self.set_isolation(a["id"], True, "auto")
+            self.db.audit("auto", "-", "auto_isolate", f"{ip}: {reason}")
+
+    def add_block(self, ip, reason, user, hours=0, requester=None):
+        """Block an address on every machine. Returns False when refused (protected, local-only, LAN blocking off,
+        or already blocked)."""
         try:
             ip = str(ipaddress.ip_address(str(ip).strip()))
         except ValueError:
             raise ValueError("not an IP address")
-        if not _ip_ok_to_block(ip, self.policy()["allowlist"]):
+        if not _ip_ok_to_block(ip, self.protected(requester), self.policy()["block_lan"]):
             return False
         exp = (datetime.now(timezone.utc) + timedelta(hours=float(hours))).replace(microsecond=0).isoformat() \
             if hours and float(hours) > 0 else None
@@ -410,7 +511,7 @@ class Console:
         rev = int(self.db.get("blocks_rev", 0))
         out = []
         for a in self.db.q("SELECT id,hostname,os,os_detail,version,addr,enrolled_at,last_seen,cert_expires,revoked,"
-                           "hardening_at,blocks_rev,block_status,json_extract(hardening,'$.maturity') m FROM agents "
+                           "hardening_at,blocks_rev,block_status,isolate,isolation,json_extract(hardening,'$.maturity') m FROM agents "
                            "ORDER BY hostname"):
             m = json.loads(a.pop("m") or "null")
             bs = json.loads(a.pop("block_status") or "{}")
@@ -418,7 +519,7 @@ class Console:
             a.update(status="revoked" if a["revoked"] else ("online" if a["last_seen"] >= late else "offline"),
                      maturity={k: v["level"] for k, v in m.items()} if m else None,
                      open_alerts=oc.get("n", 0), open_critical=oc.get("c", 0), open_high=oc.get("h", 0),
-                     blocks_synced=a["blocks_rev"] == rev,
+                     blocks_synced=a["blocks_rev"] == rev, isolate=bool(a["isolate"]),
                      block_errors=sum(1 for v in bs.values() if v not in ("ok", "suggested")))
             out.append(a)
         return out
@@ -763,13 +864,18 @@ class AdminHandler(_Base):
             return self._send(200, {"ok": True})
         if p == "/api/blocks":
             ok = c.add_block(body.get("ip", ""), str(body.get("reason") or "blocked from console")[:300], user,
-                             body.get("hours") or 0)
+                             body.get("hours") or 0, requester=ip)
             if not ok:
-                raise ValueError("not blocked: the address is private, on the allowlist, or already blocked")
+                raise ValueError("not blocked: the address is protected (protected list, the console, or your own "
+                                 "computer), local-only, LAN blocking is off, or it is already blocked")
             return self._send(200, {"ok": True})
         m = re.fullmatch(r"/api/blocks/([0-9a-fA-F.:]+)/delete", p)
         if m:
             return self._send(200, {"ok": c.remove_block(m.group(1), user, ip)})
+        m = re.fullmatch(r"/api/agents/([0-9a-f]{32})/isolate", p)
+        if m:
+            c.set_isolation(m.group(1), bool(body.get("on")), user, ip)
+            return self._send(200, {"ok": True})
         m = re.fullmatch(r"/api/agents/([0-9a-f]{32})/revoke", p)
         if m:
             db.x("UPDATE agents SET revoked=1 WHERE id=?", (m.group(1),))
@@ -801,15 +907,34 @@ class AdminHandler(_Base):
                 if body["auto_block_min_severity"] not in list(SEV_ORDER) + ["off"]:
                     raise ValueError("bad severity")
                 pol["auto_block_min_severity"] = body["auto_block_min_severity"]
+            if "auto_isolate" in body:
+                pol["auto_isolate"] = bool(body["auto_isolate"])
             if "auto_block_multi_machine" in body:
                 pol["auto_block_multi_machine"] = bool(body["auto_block_multi_machine"])
             if "auto_block_hours" in body:
                 pol["auto_block_hours"] = max(0, float(body["auto_block_hours"]))
+            if "block_lan" in body:
+                pol["block_lan"] = bool(body["block_lan"])
+            if "auto_block_lan_min_severity" in body:
+                if body["auto_block_lan_min_severity"] not in list(SEV_ORDER) + ["off"]:
+                    raise ValueError("bad severity")
+                pol["auto_block_lan_min_severity"] = body["auto_block_lan_min_severity"]
             if "allowlist" in body:
                 al = body["allowlist"]
                 al = [x.strip() for x in (al.replace(",", "\n").splitlines() if isinstance(al, str) else al) if x.strip()]
                 for n in al:
                     ipaddress.ip_network(n, strict=False)
+                old = set(pol["allowlist"])
+                if set(al) != old:
+                    # attackers add their own address to never-block lists: changing it needs a fresh MFA code
+                    if not c.step_up(user, str(body.get("code", ""))):
+                        return self._send(403, {"error": "enter a new code from your authenticator app to change the "
+                                                         "protected list", "need_code": True})
+                    added, removed = sorted(set(al) - old), sorted(old - set(al))
+                    c.console_alert("console", "console", "allowlist_changed", "high",
+                                    f"Protected list changed by {user}",
+                                    f"Never-block list in the console: added {', '.join(added) or '-'}; removed "
+                                    f"{', '.join(removed) or '-'}. Confirm this was planned.", "T1562.004", user=user)
                 pol["allowlist"] = al
             db.put("policy", pol)
             db.audit(user, ip, "policy_changed", json.dumps(pol)[:500])

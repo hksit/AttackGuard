@@ -1,12 +1,12 @@
 # AttackGuard 0.2.0 test report
 
-**Date:** 7 December 2026, updated 8 December 2026 · **Tested by:** Claude (AI engineer) · **Build:** 0.2.0 (standalone PyInstaller app; commit c4e3d48)
+**Date:** 7 December 2026, updated 8 December 2026 · **Tested by:** Claude (AI engineer) · **Build:** 0.2.0 (standalone PyInstaller app; commit c4e3d48; central console from branch claude/project-thread-d6fxnc)
 
 ## 1. Summary
 
 | Area | Result |
 |---|---|
-| Automated unit tests (27) on Python 3.9 and 3.13 | **Pass** (27/27; the pipeline run in section 4.8 had 26, the 27th was added with defect 12) |
+| Automated unit tests (42) on Python 3.9 and 3.13 | **Pass** (42/42; the pipeline run in section 4.8 had 26, before defect 12 and the central console) |
 | Static analysis (pyflakes) | **Pass** (no findings) |
 | Attack detection on sample logs from all 3 OSes (demo) | **Pass**: 137 events, 32 alerts, all expected attack types found |
 | Live attack on an installed Linux server with automatic blocking | **Pass**: attackers blocked in iptables and unblocked again |
@@ -18,6 +18,10 @@
 | Windows setup.exe: build, ASD check, install, service running, uninstall (Windows Server 2025) | **Pass** in the GitHub Actions pipeline (section 4.8) |
 | macOS .pkg: build, install, ASD check, uninstall (macOS 15, Apple Silicon and Intel) | **Pass** in the GitHub Actions pipeline (section 4.8) |
 | Linux .deb with systemd service and dashboard login; .rpm on Rocky Linux 8 | **Pass** in the GitHub Actions pipeline (section 4.8) |
+| Central console: enrolment over mutual TLS, alerts from 3 machines, block everywhere (section 4.9) | **Pass** |
+| Attacker inside the network: escalated alerts, LAN blocking, automatic isolation, protected list with MFA | **Pass** |
+| Isolate and release a compromised machine (Linux, real firewall) | **Pass** |
+| Console security checks (13) and speed (179 check-ins a second) | **Pass** |
 | Windows 10/11 desktops and real Macs used by staff | **Not run yet.** Needs manual testing (section 7). |
 
 Defects found during testing were fixed before this report (section 6).
@@ -33,10 +37,19 @@ Defects found during testing were fixed before this report (section 6).
 
 ## 3. Automated tests
 
-27 unit tests cover log parsing for every supported format, detection rules and thresholds, the allowlist,
+42 unit tests cover log parsing for every supported format, detection rules and thresholds, the allowlist,
 the rule that private addresses are never blocked, firewall commands for all 5 firewall types, file-integrity
 detection, Windows/macOS/Linux ASD evaluation (including Windows end-of-life by edition), maturity-level
 calculation, report rendering, the fix/undo journal, dashboard login and reading saved settings files (UTF-8 and UTF-16).
+15 of them cover the central console: authenticator codes (RFC 6238 test vectors), password rules, threat-feed
+parsing, CEF output, inside-network alert escalation, first-remote-login alerts and the learning period, isolation
+firewall rules, refusing to isolate without a known console address, shared blocks, and two end-to-end tests that
+start a real console and agents over mutual TLS (enrolment, alerts, correlation, LAN blocks, isolation,
+allowlist alerts, automatic isolation, revocation, sign-in with MFA, CSRF, protected-list step-up).
+
+![Unit tests with the console, 42 of 42](images/58-console-unit-tests.png)
+
+Output: [10-unit-tests.txt](evidence/console-2026-12-08/10-unit-tests.txt).
 
 ![Unit tests](images/14-terminal-tests.png)
 
@@ -152,6 +165,98 @@ results below come from run [48041721564](https://github.com/hksit/AttackGuard/a
 
 ![Unit tests on Python 3.9 and 3.13](images/23-ci-unit-tests.png)
 
+### 4.9 Central console (AttackGuard Console)
+
+**Set-up:** the standalone app (38 MB, built with PyInstaller from this branch) on an Ubuntu 24.04 test host. One
+console and three enrolled machines:
+
+* **web-server-01**, on the console host, with the 32 sample attacks from 4.1 in its history;
+* **FILESERVER**, on the console host;
+* **RECEPTION-PC**, in its own Linux network namespace with its own firewall and address (10.99.0.2), connected to
+  the host (10.99.0.1) by a virtual network cable. This stands in for a separate PC on the office LAN.
+
+The script that ran every step is [run-evidence.sh](evidence/console-2026-12-08/run-evidence.sh), and the full
+outputs are in [docs/evidence/console-2026-12-08/](evidence/console-2026-12-08/). Secrets are replaced with
+`<token>`, `<code>` or `XXXX` in the outputs.
+
+| # | Test | Expected | Result |
+|---|---|---|---|
+| C1 | `console init`, `add-user` (password + authenticator key), `token --uses 4`, `serve`; health check over TLS | Console answers | **Pass** |
+| C2 | Enrol 3 machines with one token (`agent enroll ... --name`) | All 3 listed with OS, version and address; agent key file mode 600 | **Pass** |
+| C3 | Alert upload | 156 alerts reach the console (30 critical); a second check-in sends 0 (no duplicates) | **Pass** |
+| C4 | Block an internet attacker everywhere, then unblock | iptables DROP rule added at the next check-in, removed after unblock | **Pass** |
+| C5 | Try to block loopback, the console, and the admin's own PC | All refused | **Pass** |
+| C6 | Isolate RECEPTION-PC from the console | PC cannot reach the file server; network cannot reach the PC's port 3389; PC still checks in; console shows "isolated since ..." | **Pass** |
+| C7 | Release from isolation | Isolation rules removed; PC reaches the file server again (HTTP 200) | **Pass** |
+| C8 | RECEPTION-PC (runs AttackGuard) guesses SSH passwords on web-server-01, gets in, then port-scans FILESERVER | "Inside your network" alerts: brute force and break-in **critical**, port scan **high**; "Device 10.99.0.2 inside your network is attacking 2 of your machines" **critical**; PC blocked automatically **and isolated automatically**; the console host keeps the PC's console link open | **Pass** |
+| C9 | A device without AttackGuard (10.99.0.3, e.g. a printer) attacks web-server-01 | 3 inside-network alerts; every machine, including RECEPTION-PC, blocks 10.99.0.3 | **Pass** |
+| C10 | Change the console's protected list without, then with, a new authenticator code | Without: refused (`need_code`). With: saved, audited, **high** alert "Protected list changed by gagan" | **Pass** |
+| C11 | Edit the allowlist in FILESERVER's settings file (attacker adds own range) | **High** alert "Allowlist changed on FILESERVER" listing the added range | **Pass** |
+| C12 | 13 security checks (table below) | All refused or protected as designed | **Pass** |
+| C13 | SIEM: syslog receiver on UDP, "Save & send test", then a new critical alert | Test message and the alert arrive as CEF | **Pass** |
+| C14 | Speed: 200 check-ins from 10 parallel clients | 179 check-ins/s; median 51 ms, p95 78 ms; console uses 43 MB memory | **Pass** |
+| C15 | Web console in Chrome: every page, as admin | No page errors; screenshots below | **Pass** |
+
+Security checks (C12, output in `7-security.txt`):
+
+| Check | Result |
+|---|---|
+| Agent API without a client certificate | HTTP 401 |
+| Token for 4 machines used by a 5th machine | Refused: "token is invalid, used up or expired" |
+| Token whose fingerprint does not match the console (impostor console) | Refused: "possible interception. Not enrolled." |
+| TLS 1.1 | Refused; TLS 1.3 used (TLS_AES_256_GCM_SHA384) |
+| Web API without signing in | HTTP 401 |
+| Right password, wrong authenticator code | HTTP 403 |
+| Signed in but no CSRF token | HTTP 403 |
+| Request from another web site (Origin check) | HTTP 403 |
+| Security headers | CSP without inline script, HSTS, X-Frame-Options DENY, no-referrer; cookie `__Host-`, Secure, HttpOnly, SameSite=Strict |
+| Same authenticator code used twice | Refused |
+| 5 wrong attempts | Account locked, even with the right password and code; `console unlock` frees it |
+| Private key files | Mode 600 (CA, server and agent keys) |
+| Revoked machine | Check-in refused: "401: unknown, revoked or replaced agent certificate" |
+
+![Set-up and enrolment](images/51-console-setup-enrol.png)
+
+![Block everywhere](images/52-console-blocking.png)
+
+![Isolation and release](images/53-console-isolation.png)
+
+![Attacker inside the network](images/54-console-lateral.png)
+
+![Protected list and allowlist alerts](images/55-console-protected-list.png)
+
+![Security checks](images/56-console-security.png)
+
+![SIEM and speed](images/57-console-siem-speed.png)
+
+Web console screenshots (Chrome, 1440 × 900), taken after the steps above:
+
+![Sign-in](images/40-console-login.png)
+
+![Wrong code refused](images/41-console-login-wrong-code.png)
+
+![Overview](images/42-console-overview.png)
+
+![Machines](images/43-console-machines.png)
+
+![RECEPTION-PC isolated](images/44-console-machine-isolated.png)
+
+![Inside-network alerts](images/45-console-alerts-lateral.png)
+
+![Blocking: LAN and protected list](images/46-console-blocking-lan.png)
+
+![Add machines](images/47-console-add-machines.png)
+
+![Alert channels and feeds](images/48-console-integrations.png)
+
+![Users](images/49-console-users.png)
+
+![Audit log](images/50-console-audit.png)
+
+The Essential Eight figures on the overview come from a real `harden` run on the Linux test host, sent by all
+three machines. Isolation on Windows (Windows Firewall) and macOS (pf) is covered by unit tests of the rules and
+still needs a test on real machines (section 7).
+
 ## 5. Compatibility
 
 | Item | Result |
@@ -177,6 +282,11 @@ results below come from run [48041721564](https://github.com/hksit/AttackGuard/a
 | 11 | **Windows: `attackguard harden` never finished** on Windows Server. The timing trace showed it stuck in the backup check: `wbadmin get versions` can wait forever. This would also have hit customers. | wbadmin now runs with a 60-second limit and no keyboard input; shadow-copy query limited to 60 s; whole collector limited to 5 minutes with the process tree stopped; a slow collector now prints one clear message instead of a crash. Optional features read with one fast query instead of DISM. Result: collector finishes in 12 s. |
 
 | 12 | Found while writing the manual: a settings file saved with `>` in Windows PowerShell 5.1 is UTF-16, which `harden --facts` could not read | Facts files are read as UTF-16 or UTF-8; unit test added (27 tests now) |
+| 13 | Console (test C4): a console block was skipped as "already blocked" on a machine that had only *suggested* a block for that address, so the attacker was not blocked | A suggested-only block is now applied when the console asks; regression test added |
+| 14 | Console (test C8): when the console host blocked a compromised PC that runs AttackGuard, the PC also lost its link to the console, so it could no longer be isolated or released | An attacking machine that runs AttackGuard is isolated automatically; the console host skips blocking enrolled machines (they are isolated instead); regression test added |
+| 15 | Console (test C8): the check for "never block my own address" missed addresses on extra network interfaces | Each machine now tests whether an address is its own before blocking it |
+| 16 | Console: the new pipeline install test used a password containing the user name, which the password rule refuses (found when running the test locally) | User-name rule applies to names of 4+ characters; pipeline user renamed |
+| 17 | Console evidence run: the first capture of security checks 7.2, 7.3 and 7.13 reused machine folders from an earlier run, so they showed "already enrolled" instead of the real check | Test script now starts from empty folders and revokes through the web API; re-run, all pass (this was a test-script fault, not a product fault) |
 
 ![Defects found by the pipeline, before the fixes](images/24-ci-defects-before.png)
 
@@ -187,5 +297,8 @@ results below come from run [48041721564](https://github.com/hksit/AttackGuard/a
 | Windows 10 and 11 desktops, Server 2016–2022: install, Event Log reading, ASD check | Manual test (Server 2025 passed in the pipeline) |
 | macOS 14 Sonoma and macOS 26; unified log reading and pf blocking on a real Mac | Manual test (macOS 15 install, ASD check and uninstall passed in the pipeline) |
 | Windows fixes (registry, ASR, auditpol) on a real PC | Manual: apply `--fix safe`, run `harden`, then `--undo`, on a test PC |
+| Console isolation on real Windows (Windows Firewall) and macOS (pf) machines | Manual: enrol a test PC and a test Mac, isolate, check that only the console is reachable, release |
+| Console over the internet or VPN, and with 100+ machines | Pilot with a customer site |
+| Console service install on Windows (WinSW) and Linux (systemd) from the installers | Runs in the pipeline after the merge to main |
 | Load test (very large logs) | Planned |
 | Independent penetration test of the dashboard and installers | Recommended before sale |
