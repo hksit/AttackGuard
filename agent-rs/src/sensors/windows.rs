@@ -76,7 +76,7 @@ pub fn start(cfg: &Config, tx: Sender<Event>) -> Vec<String> {
     };
     let procs = Provider::by_guid(KERNEL_PROCESS).any(0x10).add_callback(proc_cb).build();
 
-    // Kernel-File: 12 Create (name<->FileObject), 16 Write, 14 Close, 26 DeletePath, 27 RenamePath
+    // Kernel-File: 12 Create (name<->FileObject), 16 Write, 13 Cleanup, 14 Close, 26 DeletePath, 27 RenamePath
     let names: Arc<Mutex<HashMap<usize, String>>> = Default::default();
     let written: Arc<Mutex<HashMap<usize, u32>>> = Default::default();
     let txf = tx.clone();
@@ -131,6 +131,18 @@ pub fn start(cfg: &Config, tx: Sender<Event>) -> Vec<String> {
                         // (pid 4) or scanners must not take the blame
                         if pid > 4 {
                             written.lock().unwrap().entry(*fo).or_insert(pid);
+                        }
+                    }
+                }
+            }
+            13 => {
+                // Cleanup = the writer closed its handle. Report now: the Close (14) of a cached file can come
+                // much later, when the cache manager lets go of it.
+                if let Ok(fo) = p.try_parse::<Pointer>("FileObject") {
+                    let name = names.lock().unwrap().get(&*fo).cloned();
+                    if let Some(name) = name {
+                        if let Some(wpid) = written.lock().unwrap().remove(&*fo) {
+                            let _ = txf.send(Event::new(wpid, EventKind::FileWrite { path: PathBuf::from(name), entropy: None }));
                         }
                     }
                 }
