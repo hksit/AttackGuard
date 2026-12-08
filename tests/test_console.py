@@ -1,0 +1,218 @@
+"""Central console: PKI, MFA, enrolment over mutual TLS, check-in, shared blocking, revocation, web sign-in."""
+import http.client
+import json
+import os
+import socket
+import ssl
+import sys
+import tempfile
+import time
+import unittest
+from datetime import datetime, timezone
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+try:
+    import cryptography  # noqa: F401
+    HAVE_CRYPTO = True
+except ImportError:
+    HAVE_CRYPTO = False
+
+from attackguard.config import default_config
+from attackguard.detectors import ThreatSet
+from attackguard.store import Store
+
+ATTACKER = "45.155.205.233"
+
+
+def free_port():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+class Pure(unittest.TestCase):
+    def test_threatset_cidr(self):
+        t = ThreatSet(["1.2.3.4", "100.64.0.0/10", "198.18.0.0/15", "2001:db8::/32", "bad"])
+        self.assertIn("1.2.3.4", t)
+        self.assertIn("198.19.255.1", t)
+        self.assertIn("2001:db8::1", t)
+        self.assertNotIn("8.8.8.8", t)
+        self.assertNotIn("not-an-ip", t)
+
+    def test_totp_rfc6238(self):
+        from attackguard.console import auth
+        import base64
+        secret = base64.b32encode(b"12345678901234567890").decode()
+        self.assertEqual(auth.totp(secret, 59, digits=6), "287082")     # RFC 6238 test vector (SHA1, 8->6 digits)
+        self.assertEqual(auth.totp(secret, 1111111109), "081804")
+        c = auth.check_totp(secret, auth.totp(secret, 1111111109), 0, t=1111111109)
+        self.assertTrue(c)
+        self.assertEqual(auth.check_totp(secret, auth.totp(secret, 1111111109), c, t=1111111109), 0)  # no replay
+
+    def test_password(self):
+        from attackguard.console import auth
+        h = auth.hash_password("correct horse battery")
+        self.assertTrue(auth.check_password("correct horse battery", h))
+        self.assertFalse(auth.check_password("wrong", h))
+        self.assertIsNotNone(auth.password_problem("short"))
+
+    def test_feed_parse(self):
+        from attackguard.console.feeds import parse
+        txt = ('# comment\n1.2.3.4\n10.0.0.1\n{"cidr":"5.6.0.0/16","sblid":"SBL1"}\n'
+               '9.9.9.9;comment\n0.0.0.0/0\n203.0.113.5\n2a00:1450::/32\n')
+        self.assertEqual(parse(txt), {"1.2.3.4", "5.6.0.0/16", "9.9.9.9", "2a00:1450::/32"})
+
+    def test_cef(self):
+        from attackguard.console.integrations import cef
+        line = cef({"rule": "ssh|bf", "title": "x", "severity": "high", "ip": "1.2.3.4", "detail": "a=b"}, "0.3")
+        self.assertTrue(line.startswith("CEF:0|AttackGuard|AttackGuard Console|0.3|ssh\\|bf|x|8|"))
+        self.assertIn("msg=a\\=b", line)
+
+
+@unittest.skipUnless(HAVE_CRYPTO, "needs the cryptography package")
+class EndToEnd(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from attackguard.console import server
+        cls.tmp = tempfile.mkdtemp()
+        cls.cdir = os.path.join(cls.tmp, "console")
+        server.init(cls.cdir, ["localhost"], free_port(), free_port())
+        cls.console = server.Console(cls.cdir)
+        cls.sent = []
+        cls.console.dispatcher._send = lambda ch, c, a: cls.sent.append((ch, a))
+        cls.console.db.put("integrations", {"webhook": {"enabled": True, "url": "https://example.invalid/x",
+                                                        "min_severity": "high"}})
+        cls.console.serve(background=True)
+        cls.secret, _ = cls.console.add_user("alice", "a long pass phrase 42", "admin")
+        time.sleep(0.2)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.console.shutdown()
+
+    def make_agent(self, name):
+        from attackguard.agent import Agent
+        d = os.path.join(self.tmp, name)
+        os.makedirs(d)
+        cfg = default_config("linux")
+        cfg["data_dir"] = d
+        cfg["database"] = os.path.join(d, "a.db")
+        cfg["response"]["blocklist_file"] = os.path.join(d, "blocklist.txt")
+        cfg["response"]["firewall"] = "ufw"
+        cfg["console"] = {"apply_shared_blocks": "suggest", "send_hardening": True}
+        st = Store(cfg["database"])
+        return Agent(cfg, st), st, d
+
+    def add_alert(self, st, sev="high", ip=ATTACKER, title="SSH brute force"):
+        st.add_alert({"ts": datetime.now(timezone.utc), "rule": "bruteforce", "severity": sev, "ip": ip,
+                      "user": "root", "title": title, "detail": "d", "mitre": "T1110", "source": "auth"})
+
+    def test_full_flow(self):
+        c = self.console
+        tok, _ = c.new_enroll_token("alice", 1, 2)
+        a1, st1, d1 = self.make_agent("pc1")
+        a2, st2, d2 = self.make_agent("pc2")
+        self.add_alert(st1)
+        with open(os.path.join(d1, "hardening-latest.json"), "w") as f:
+            json.dump({"generated": "2026-12-08", "role": "workstation", "maturity": {"mfa": {"level": 1, "name": "MFA"}},
+                       "checks": []}, f)
+        a1.enroll(tok, hostname="pc1")
+        a2.enroll(tok, hostname="pc2")
+        # token was for 2 machines only
+        a3, _, _ = self.make_agent("pc3")
+        with self.assertRaises(Exception):
+            a3.enroll(tok, hostname="pc3")
+        # key stays private on the agent
+        self.assertEqual(os.stat(os.path.join(d1, "console", "agent.key")).st_mode & 0o077, 0) if os.name != "nt" else None
+
+        r = a1.sync()
+        self.assertEqual(r["sent_alerts"], 1)
+        self.assertEqual(a1.sync()["sent_alerts"], 0)           # cursor moved, nothing re-sent
+        rows = c.agent_rows()
+        self.assertEqual({x["hostname"] for x in rows}, {"pc1", "pc2"})
+        self.assertEqual(next(x for x in rows if x["hostname"] == "pc1")["maturity"], {"mfa": 1})
+        c.dispatcher.flush()
+        self.assertTrue(any(a["title"] == "SSH brute force" for ch, a in self.sent))
+
+        # same attacker hits a second machine -> correlation alert + automatic block everywhere
+        self.add_alert(st2, sev="medium", title="Port scan")
+        a2.sync()
+        self.assertTrue(c.db.one("SELECT 1 FROM alerts WHERE rule='multi_machine' AND ip=?", (ATTACKER,)))
+        self.assertIn(ATTACKER, [b["ip"] for b in c.active_blocks()])
+        a1.sync()
+        self.assertIn(ATTACKER, st1.blocked())                    # suggest mode: recorded + commands written
+        with open(os.path.join(d1, "blocklist.txt")) as f:
+            self.assertIn(f"ufw insert 1 deny from {ATTACKER}", f.read())
+        # private addresses are never shared-blocked
+        self.assertFalse(c.add_block("192.168.1.5", "x", "alice"))
+        # unblock from the console reaches the machine
+        c.remove_block(ATTACKER, "alice")
+        a1.sync()
+        self.assertNotIn(ATTACKER, st1.blocked())
+
+        # threat-intel list reaches the agent and the detection engine
+        c.db.put("manual_threat_ips", ["185.0.0.0/16"])
+        from attackguard.console.feeds import recompute_version
+        recompute_version(c.db)
+        from attackguard.detectors import Engine
+        eng = Engine(a1.cfg)
+        a1.on_threats = eng.set_shared_threats
+        a1.sync()
+        self.assertIn("185.0.3.4", eng.bad_ips)
+
+        # revoked machine is refused
+        c.db.x("UPDATE agents SET revoked=1 WHERE id=?", (a2.state["agent_id"],))
+        with self.assertRaises(Exception) as e:
+            a2.sync()
+        self.assertIn("401", str(e.exception))
+
+    def test_agent_api_needs_client_cert(self):
+        ctx = ssl.create_default_context(cafile=os.path.join(self.cdir, "ca.crt"))
+        conn = http.client.HTTPSConnection("localhost", self.console.cfg["agent_port"], context=ctx, timeout=10)
+        conn.request("POST", "/api/v1/checkin", body=b"{}", headers={"Content-Type": "application/json"})
+        self.assertEqual(conn.getresponse().status, 401)
+
+    def web(self, method, path, body=None, cookie=None, csrf=None):
+        ctx = ssl.create_default_context(cafile=os.path.join(self.cdir, "ca.crt"))
+        conn = http.client.HTTPSConnection("localhost", self.console.cfg["admin_port"], context=ctx, timeout=10)
+        h = {"Content-Type": "application/json"}
+        if cookie:
+            h["Cookie"] = cookie
+        if csrf:
+            h["X-CSRF-Token"] = csrf
+        conn.request(method, path, body=json.dumps(body).encode() if body is not None else None, headers=h)
+        r = conn.getresponse()
+        return r, r.read()
+
+    def test_web_login_mfa_csrf(self):
+        from attackguard.console import auth
+        r, _ = self.web("GET", "/api/overview")
+        self.assertEqual(r.status, 401)
+        r, b = self.web("POST", "/api/login", {"user": "alice", "password": "a long pass phrase 42", "code": "000000"})
+        self.assertEqual(r.status, 403)                                         # wrong MFA code
+        # use the next time step so the code cannot collide with one used by another test
+        code = auth.totp(self.secret)
+        r, b = self.web("POST", "/api/login", {"user": "alice", "password": "a long pass phrase 42", "code": code})
+        self.assertEqual(r.status, 200, b)
+        cookie = r.getheader("Set-Cookie").split(";")[0]
+        self.assertIn("HttpOnly", r.getheader("Set-Cookie"))
+        self.assertIn("Secure", r.getheader("Set-Cookie"))
+        self.assertIn("script-src 'self'", r.getheader("Content-Security-Policy"))
+        csrf = json.loads(b)["csrf"]
+        r, b = self.web("GET", "/api/overview", cookie=cookie)
+        self.assertEqual(r.status, 200)
+        r, _ = self.web("POST", "/api/blocks", {"ip": "8.8.4.4"}, cookie=cookie)          # no CSRF token
+        self.assertEqual(r.status, 403)
+        r, _ = self.web("POST", "/api/blocks", {"ip": "8.8.4.4", "reason": "t"}, cookie=cookie, csrf=csrf)
+        self.assertEqual(r.status, 200)
+        r, b = self.web("POST", "/api/enroll-tokens", {"hours": 1, "uses": 1}, cookie=cookie, csrf=csrf)
+        self.assertTrue(json.loads(b)["token"].startswith("AG1."))
+        r, b = self.web("GET", "/api/settings", cookie=cookie)
+        self.assertEqual(json.loads(b)["integrations"]["webhook"]["url"], "********")   # secrets never sent back
+        r, b = self.web("GET", "/api/audit", cookie=cookie)
+        self.assertTrue(any(x["action"] == "block_add" for x in json.loads(b)))
+
+
+if __name__ == "__main__":
+    unittest.main()

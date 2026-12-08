@@ -5,7 +5,7 @@ port scans, web attacks and backdoors, blocks attackers, and audits hardening ag
 with automatic fixes that can be undone.
 
 **Docs:** [User manual](docs/USER-MANUAL.md) · [Test report](docs/TEST-REPORT.md) · [Why AttackGuard](docs/WHY-ATTACKGUARD.md) ·
-[Secure by design](docs/SECURE-BY-DESIGN.md) · [Release checklist](packaging/RELEASE-CHECKLIST.md)
+[Central console](docs/CONSOLE.md) · [Secure by design](docs/SECURE-BY-DESIGN.md) · [Release checklist](packaging/RELEASE-CHECKLIST.md)
 
 ![Dashboard](docs/images/01-docs/images/01-dashboard.png)
 
@@ -51,6 +51,22 @@ the check daily and alerts if a setting gets weaker. See the [user manual](docs/
    Linux: SSH root/password login, file permissions, extra root accounts, firewall, exposed databases;
    macOS: firewall, stealth mode, SIP, Gatekeeper, FileVault, Remote Login).
 3. **Alerts** - console, `alerts.jsonl`, email (SMTP) and Slack / Teams / any webhook.
+
+## Central console (many machines)
+
+The **AttackGuard Console** shows every Windows, Linux and macOS machine in one web dashboard: all alerts, online
+status and ASD Essential Eight levels side by side, with one-click **block everywhere**, automatic blocking of
+attackers that hit several machines, alerts to email / Teams / Slack / SIEM (syslog CEF), and threat-intel IP feeds.
+Machines connect over mutual TLS; admins sign in with password + authenticator code.
+See the [console guide](docs/CONSOLE.md).
+
+```bash
+sudo attackguard console init --name console.office.local     # on one always-on machine
+sudo attackguard console add-user yourname && sudo systemctl enable --now attackguard-console
+sudo attackguard agent enroll AG1.xxxx                          # on each machine (token from the console)
+```
+
+![Console](docs/images/20-console-machines.png)
 
 ## Install
 

@@ -18,8 +18,8 @@ if [ "$OS" = "Darwin" ]; then
   launchctl bootout system/com.attackguard.agent 2>/dev/null || true
   rm -f /Library/LaunchDaemons/com.attackguard.agent.plist
 elif command -v systemctl >/dev/null 2>&1; then
-  systemctl disable --now attackguard 2>/dev/null || true
-  rm -f /etc/systemd/system/attackguard.service
+  systemctl disable --now attackguard attackguard-console 2>/dev/null || true
+  rm -f /etc/systemd/system/attackguard.service /etc/systemd/system/attackguard-console.service
   systemctl daemon-reload 2>/dev/null || true
 fi
 

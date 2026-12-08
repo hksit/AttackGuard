@@ -45,6 +45,9 @@ Name: "enableaudit"; Description: "Turn on the Windows logging AttackGuard needs
 Source: "{#Root}\dist\attackguard\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#Root}\packaging\windows\WinSW-x64.exe"; DestDir: "{app}"; DestName: "attackguard-service.exe"; Flags: ignoreversion
 Source: "{#Root}\packaging\windows\attackguard-service.xml"; DestDir: "{app}"; Flags: ignoreversion
+; optional central console service (installed only when an admin sets up a console on this machine)
+Source: "{#Root}\packaging\windows\WinSW-x64.exe"; DestDir: "{app}"; DestName: "attackguard-console-service.exe"; Flags: ignoreversion
+Source: "{#Root}\packaging\windows\attackguard-console-service.xml"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Root}\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Root}\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Root}\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
@@ -72,12 +75,16 @@ Filename: "{sys}\auditpol.exe"; Parameters: "/set /subcategory:""User Account Ma
 Filename: "{sys}\auditpol.exe"; Parameters: "/set /subcategory:""Security Group Management"" /success:enable"; Flags: runhidden; Tasks: enableaudit
 Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""Set-NetFirewallProfile -All -LogBlocked True -LogMaxSizeKilobytes 16384"""; Flags: runhidden; Tasks: enableaudit
 Filename: "{app}\attackguard.exe"; Parameters: "baseline"; Flags: runhidden; StatusMsg: "Recording important files..."
+; Fleet roll-out: AttackGuard-setup.exe /VERYSILENT /ENROLL=<token from the console's "Add machines" page>
+Filename: "{app}\attackguard.exe"; Parameters: "agent enroll {param:ENROLL}"; Flags: runhidden waituntilterminated; StatusMsg: "Connecting to the AttackGuard Console..."; Check: HasEnrollToken
 Filename: "{app}\attackguard-service.exe"; Parameters: "install"; Flags: runhidden waituntilterminated; StatusMsg: "Installing the AttackGuard service..."
 Filename: "{app}\attackguard-service.exe"; Parameters: "start"; Flags: runhidden waituntilterminated; StatusMsg: "Starting the AttackGuard service..."
 Filename: "{app}\attackguard.exe"; Parameters: "harden"; Flags: runhidden waituntilterminated; StatusMsg: "Running the ASD Essential Eight check..."
 Filename: "{app}\attackguard.exe"; Parameters: "open"; Description: "Open the AttackGuard dashboard"; Flags: postinstall nowait skipifsilent runhidden
 
 [UninstallRun]
+Filename: "{app}\attackguard-console-service.exe"; Parameters: "stop"; Flags: runhidden waituntilterminated; RunOnceId: "StopConsole"
+Filename: "{app}\attackguard-console-service.exe"; Parameters: "uninstall"; Flags: runhidden waituntilterminated; RunOnceId: "DelConsole"
 Filename: "{app}\attackguard-service.exe"; Parameters: "stop"; Flags: runhidden waituntilterminated; RunOnceId: "StopSvc"
 Filename: "{app}\attackguard-service.exe"; Parameters: "uninstall"; Flags: runhidden waituntilterminated; RunOnceId: "DelSvc"
 Filename: "{app}\attackguard.exe"; Parameters: "unblock --all"; Flags: runhidden waituntilterminated; RunOnceId: "Unblock"
@@ -104,6 +111,11 @@ begin
   end;
 end;
 
+function HasEnrollToken: Boolean;
+begin
+  Result := ExpandConstant('{param:ENROLL}') <> '';
+end;
+
 // Upgrade: stop the running service before files are replaced.
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var Code: Integer;
@@ -112,6 +124,8 @@ begin
     Exec(ExpandConstant('{app}\attackguard-service.exe'), 'stop', '', SW_HIDE, ewWaitUntilTerminated, Code);
     Exec(ExpandConstant('{app}\attackguard-service.exe'), 'uninstall', '', SW_HIDE, ewWaitUntilTerminated, Code);
   end;
+  if FileExists(ExpandConstant('{app}\attackguard-console-service.exe')) then
+    Exec(ExpandConstant('{app}\attackguard-console-service.exe'), 'stop', '', SW_HIDE, ewWaitUntilTerminated, Code);
   Result := '';
 end;
 

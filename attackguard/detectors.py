@@ -21,6 +21,42 @@ def alert(ev, rule, severity, title, detail, mitre="", ip=None, user=None):
             "evidence": ev["raw"][:500]}
 
 
+class ThreatSet:
+    """Known-bad addresses: single IPs and CIDR ranges (e.g. from threat-intelligence feeds). Fast lookups:
+    one set probe per distinct prefix length."""
+
+    def __init__(self, entries=()):
+        self.ips, self.nets = set(), {}
+        for e in entries:
+            try:
+                n = ipaddress.ip_network(str(e).strip(), strict=False)
+            except ValueError:
+                continue
+            if n.num_addresses == 1:
+                self.ips.add(str(n.network_address))
+            else:
+                self.nets.setdefault((n.version, n.prefixlen), set()).add(int(n.network_address))
+
+    def __len__(self):
+        return len(self.ips) + sum(len(v) for v in self.nets.values())
+
+    def __contains__(self, ip):
+        if ip in self.ips:
+            return True
+        if not self.nets:
+            return False
+        try:
+            a = ipaddress.ip_address(ip)
+        except ValueError:
+            return False
+        bits = 32 if a.version == 4 else 128
+        v = int(a)
+        for (ver, plen), nets in self.nets.items():
+            if ver == a.version and (v >> (bits - plen)) << (bits - plen) in nets:
+                return True
+        return False
+
+
 class Window:
     """Per-key sliding window of (timestamp, value)."""
 
@@ -55,7 +91,8 @@ class Engine:
         self.cooldown = timedelta(seconds=d.get("alert_cooldown_seconds", 900))
         self.offhours = d.get("work_hours_utc", None)  # e.g. [6, 20]
         self.allow = [ipaddress.ip_network(n, strict=False) for n in cfg.get("allowlist", [])]
-        self.bad_ips = set(cfg.get("_threat_ips", []))
+        self.local_threats = list(cfg.get("_threat_ips", []))
+        self.bad_ips = ThreatSet(self.local_threats)
 
         self.fails = Window(self.bf_window)
         self.fail_hist = Window(3600)          # remember failures for success-after-failure
@@ -63,6 +100,10 @@ class Engine:
         self.web_hits = Window(600)
         self.web_nf = Window(60)
         self.last_alert = {}
+
+    def set_shared_threats(self, entries):
+        """Add threat-intelligence entries from the console to the local threat list (replaces earlier ones)."""
+        self.bad_ips = ThreatSet(self.local_threats + list(entries))
 
     # --------------------------------------------------------------- helpers
     def allowed(self, ip):

@@ -27,6 +27,9 @@ COMMON = {
                  "allow_blocking_private_ips": False, "blocklist_file": "blocklist-commands.txt"},
     "dashboard": {"host": "127.0.0.1", "port": 8088, "with_service": True, "require_login": True},
     "hardening": {"interval_hours": 24},
+    # AttackGuard Console (central dashboard). Join with: attackguard agent enroll <token>
+    # apply_shared_blocks: auto = apply console blocks to this firewall, suggest = only write the commands, off
+    "console": {"apply_shared_blocks": "auto", "send_hardening": True},
     "watch_interval_seconds": 30,
 }
 

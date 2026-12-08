@@ -54,6 +54,13 @@ else
   echo "systemd not found: start it yourself with  attackguard watch"
 fi
 
+if [ -f "$HERE/attackguard-console.service" ] && [ "$OS" != "Darwin" ] && [ -d /etc/systemd/system ]; then
+  cp "$HERE/attackguard-console.service" /etc/systemd/system/ && systemctl daemon-reload 2>/dev/null || true
+fi
+# fleet roll-out: sudo ATTACKGUARD_ENROLL=<token> ./install.sh
+if [ -n "${ATTACKGUARD_ENROLL:-}" ]; then
+  "$APP/attackguard" agent enroll "$ATTACKGUARD_ENROLL" || echo "Could not connect to the console; run: sudo attackguard agent enroll <token>"
+fi
 "$APP/attackguard" baseline >/dev/null 2>&1 || true
 "$APP/attackguard" harden >/dev/null 2>&1 || true
 echo

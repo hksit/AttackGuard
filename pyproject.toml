@@ -9,13 +9,16 @@ description = "Detect, track and block attacks on your own Windows, Linux and ma
 readme = "README.md"
 requires-python = ">=3.9"
 license = { file = "LICENSE.txt" }
-dependencies = []
+dependencies = ["cryptography>=42"]   # console + agent certificates (mutual TLS)
 
 [project.scripts]
 attackguard = "attackguard.__main__:main"
 
 [tool.setuptools]
-packages = ["attackguard"]
+packages = ["attackguard", "attackguard.harden", "attackguard.console"]
+
+[tool.setuptools.package-data]
+"attackguard.harden" = ["*.ps1"]
 
 [tool.setuptools.dynamic]
 version = { attr = "attackguard.__version__" }

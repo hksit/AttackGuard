@@ -1,10 +1,10 @@
 #!/bin/sh
 set -e
 if [ -d /run/systemd/system ]; then
-  systemctl stop attackguard >/dev/null 2>&1 || true
+  systemctl stop attackguard attackguard-console >/dev/null 2>&1 || true
 fi
 if [ "$1" = "remove" ]; then
-  [ -d /run/systemd/system ] && systemctl disable attackguard >/dev/null 2>&1 || true
+  [ -d /run/systemd/system ] && systemctl disable attackguard attackguard-console >/dev/null 2>&1 || true
   /opt/attackguard/attackguard unblock --all || true
 fi
 exit 0

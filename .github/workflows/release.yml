@@ -22,6 +22,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "${{ matrix.python }}" }
+      - run: python -m pip install "cryptography>=42"
       - run: python -m unittest discover -s tests -v
 
   linux:
@@ -34,9 +35,11 @@ jobs:
     steps:
       - run: dnf install -y epel-release && dnf install -y python3.12 python3.12-pip rpm-build dpkg tar gzip git
       - uses: actions/checkout@v4
+      - run: python3.12 -m pip install "cryptography>=42"
       - run: python3.12 -m unittest discover -s tests
       - run: python3.12 -m pip install pyinstaller && python3.12 -m PyInstaller packaging/attackguard.spec --noconfirm
       - run: dist/attackguard/attackguard demo --out /tmp/demo
+      - run: dist/attackguard/attackguard console init --dir /tmp/console --name localhost   # cryptography bundled
       - run: dist/attackguard/attackguard harden --facts samples/hardening/windows11_pro_office_pc.json --platform windows > /dev/null
       - run: packaging/linux/build-linux.sh
       - name: SBOM (CycloneDX)
@@ -65,6 +68,17 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8088/api/data)" = 401
           T=$(sudo cat /var/lib/attackguard/dashboard.token)
           curl -sf -H "Cookie: ag_session=$T" http://127.0.0.1:8088/api/data
+          # central console + agent on the installed package
+          C=/var/lib/attackguard/console-server
+          sudo attackguard console init --dir $C --name localhost
+          sudo ATTACKGUARD_NEW_PASSWORD='release test phrase 123' attackguard console add-user ciadmin --dir $C
+          TOK=$(sudo attackguard console token --dir $C | sed -n 2p)
+          sudo attackguard console serve --dir $C > console.log 2>&1 &
+          sleep 3
+          sudo attackguard agent enroll "$TOK"
+          sudo attackguard agent status
+          test "$(curl -sk -o /dev/null -w '%{http_code}' https://127.0.0.1:8444/api/overview)" = 401
+          sudo attackguard agent leave
           sudo dpkg --purge attackguard
           test ! -e /opt/attackguard && test ! -e /etc/attackguard
 
@@ -91,7 +105,7 @@ jobs:
           security unlock-keychain -p ci build.keychain
           security import certs.p12 -k build.keychain -P "$P12_PASSWORD" -T /usr/bin/codesign -T /usr/bin/productbuild
           security set-key-partition-list -S apple-tool:,apple: -s -k ci build.keychain
-      - run: pip install pyinstaller && pyinstaller packaging/attackguard.spec --noconfirm
+      - run: pip install pyinstaller "cryptography>=42" && pyinstaller packaging/attackguard.spec --noconfirm
       - run: dist/attackguard/attackguard demo --out /tmp/demo
       - run: packaging/macos/build-pkg.sh
       - name: notarize

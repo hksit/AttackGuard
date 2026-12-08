@@ -191,6 +191,12 @@ your MDM for them; the report tells you which setting to use.
 | Restart after changing settings | Services > AttackGuard > Restart | `sudo systemctl restart attackguard` | `sudo launchctl kickstart -k system/com.attackguard.agent` |
 | Service log | `C:\ProgramData\AttackGuard\logs` | `journalctl -u attackguard` | `/Library/Logs/AttackGuard/attackguard.log` |
 
+### Many machines: the AttackGuard Console
+
+With more than a few machines, set up the **AttackGuard Console**: one web dashboard showing every machine's alerts
+and Essential Eight levels, with one-click blocking on all machines and alerts to email, Teams, Slack or your SIEM.
+See the [console guide](CONSOLE.md).
+
 ## 8. Settings
 
 | OS | Settings file |
@@ -241,6 +247,8 @@ After planned changes to watched files, run `attackguard baseline` so they are n
 | `attackguard unblock IP` / `--all` | Remove blocks AttackGuard added |
 | `attackguard demo --out DIR` | Run on built-in sample attacks |
 | `attackguard init --system` | Re-create the default settings file |
+| `attackguard agent enroll TOKEN` / `status` / `sync` / `leave` | Connect this machine to an AttackGuard Console ([guide](CONSOLE.md)) |
+| `attackguard console init` / `add-user` / `token` / `serve` | Run the central AttackGuard Console ([guide](CONSOLE.md)) |
 | `attackguard --version` | Show the version |
 
 ## 10. Upgrade and uninstall
