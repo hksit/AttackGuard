@@ -4,10 +4,23 @@ Cross-platform attack detection and protection for Windows, Linux and macOS. Att
 port scans, web attacks and backdoors, blocks attackers, and audits hardening against the **ASD Essential Eight**,
 with automatic fixes that can be undone.
 
-**Docs:** [User manual](docs/USER-MANUAL.md) · [Test report](docs/TEST-REPORT.md) · [Why AttackGuard](docs/WHY-ATTACKGUARD.md) ·
-[Central console](docs/CONSOLE.md) · [Secure by design](docs/SECURE-BY-DESIGN.md) · [Release checklist](packaging/RELEASE-CHECKLIST.md)
+## Documentation
 
-![Dashboard](docs/images/01-docs/images/01-dashboard.png)
+| Document | What it is for | Read online | PDF |
+|---|---|---|---|
+| **Quick start guide** | Install and protect one computer in about 10 minutes | [Read](docs/QUICK-START.md) | [Download](docs/pdf/AttackGuard-Quick-Start.pdf) |
+| **User manual** | Every feature, setting and command, with troubleshooting | [Read](docs/USER-MANUAL.md) | [Download](docs/pdf/AttackGuard-User-Manual.pdf) |
+| **Test report** | How AttackGuard was tested on Windows, macOS and Linux, with screenshots and logs | [Read](docs/TEST-REPORT.md) | [Download](docs/pdf/AttackGuard-Test-Report.pdf) |
+| **Console guide** | Central console: set-up, all machines in one place, block everywhere, isolate a hacked PC, alerts to email/Teams/Slack/SIEM | [Read](docs/CONSOLE.md) | [Download](docs/pdf/AttackGuard-Console-Guide.pdf) |
+| **Why AttackGuard** | How it compares with other tools, honestly | [Read](docs/WHY-ATTACKGUARD.md) | [Download](docs/pdf/Why-AttackGuard.pdf) |
+| Secure by design | How AttackGuard protects itself | [Read](docs/SECURE-BY-DESIGN.md) | |
+| Test evidence | Raw build and test logs behind the test report | [Open](docs/evidence/) | |
+| Release checklist | What to do before selling a release | [Read](packaging/RELEASE-CHECKLIST.md) | |
+
+Installers for every system are on the [Releases page](https://github.com/hksit/AttackGuard/releases/latest),
+together with these PDFs.
+
+![Dashboard](docs/images/01-dashboard.png)
 
 ## What it detects
 
@@ -25,7 +38,7 @@ with automatic fixes that can be undone.
 | File tampering | new / changed / deleted files in configs, startup folders, web roots (new `.php`/`.aspx` = possible web shell) | yes | yes | yes |
 | Known-bad IPs | any IP from your threat list file | yes | yes | yes |
 
-\* IIS uses W3C format; nginx/Apache "combined" format is supported now, IIS parsing is planned for v0.2.
+\* IIS uses W3C format; nginx/Apache "combined" format is supported now, IIS parsing is planned for a later version.
 
 Each alert has a severity (low / medium / high / critical), the attacker IP, the account, the MITRE ATT&CK
 technique, and the log line as evidence.

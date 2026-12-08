@@ -160,8 +160,9 @@ jobs:
     needs: [linux, linux-deb-test, macos, windows]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { path: out, merge-multiple: true }
-      - run: cd out && sha256sum * > SHA256SUMS.txt
+      - run: cp docs/pdf/*.pdf out/ && cd out && sha256sum * > SHA256SUMS.txt
       - uses: softprops/action-gh-release@v2
         with: { tag_name: "${{ github.event.release.tag_name }}", files: "out/*" }
