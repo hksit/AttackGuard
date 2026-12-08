@@ -147,3 +147,14 @@ class DashboardLogin(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FactsFile(unittest.TestCase):
+    def test_utf16_and_utf8(self):
+        import tempfile
+        from attackguard.__main__ import load_facts
+        for enc in ("utf-16", "utf-8-sig", "utf-8"):
+            with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as f:
+                f.write('{"os": {"caption": "Windows 11 Pro"}}'.encode(enc))
+            self.assertEqual(load_facts(f.name)["os"]["caption"], "Windows 11 Pro")
+            os.unlink(f.name)

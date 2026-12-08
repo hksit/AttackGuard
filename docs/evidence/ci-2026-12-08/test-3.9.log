@@ -1,0 +1,216 @@
+﻿2026-12-08T10:38:09.5182729Z Current runner version: '2.338.2'
+2026-12-08T10:38:09.5204734Z ##[group]Runner Image Provisioner
+2026-12-08T10:38:09.5205625Z Hosted Compute Agent
+2026-12-08T10:38:09.5206146Z Version: 20261111.635
+2026-12-08T10:38:09.5206717Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-08T10:38:09.5207372Z Build Date: 2026-11-11T01:49:01Z
+2026-12-08T10:38:09.5207994Z Worker ID: {be9a8aaa-4435-4018-b998-65db5a3ace2f}
+2026-12-08T10:38:09.5208596Z Region: eastus2
+2026-12-08T10:38:09.5209112Z Cloud: Azure
+2026-12-08T10:38:09.5209595Z ##[endgroup]
+2026-12-08T10:38:09.5210814Z ##[group]Operating System
+2026-12-08T10:38:09.5211343Z Ubuntu
+2026-12-08T10:38:09.5211802Z 24.04.5
+2026-12-08T10:38:09.5212300Z LTS
+2026-12-08T10:38:09.5212782Z ##[endgroup]
+2026-12-08T10:38:09.5213267Z ##[group]Runner Image
+2026-12-08T10:38:09.5213845Z Image: ubuntu-24.04
+2026-12-08T10:38:09.5214310Z Version: 20261129.29.1
+2026-12-08T10:38:09.5215716Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-08T10:38:09.5216959Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-08T10:38:09.5217814Z ##[endgroup]
+2026-12-08T10:38:09.5219059Z ##[group]GITHUB_TOKEN Permissions
+2026-12-08T10:38:09.5221042Z Contents: write
+2026-12-08T10:38:09.5221547Z Metadata: read
+2026-12-08T10:38:09.5222103Z ##[endgroup]
+2026-12-08T10:38:09.5223913Z Secret source: Actions
+2026-12-08T10:38:09.5224818Z Cache mode: write
+2026-12-08T10:38:09.5225834Z Prepare workflow directory
+2026-12-08T10:38:09.5499740Z Prepare all required actions
+2026-12-08T10:38:09.5554218Z Getting action download info
+2026-12-08T10:38:09.7508956Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-08T10:38:09.8812012Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-08T10:38:10.1222387Z Complete job name: test (3.9)
+2026-12-08T10:38:10.1912773Z ##[group]Run actions/checkout@v4
+2026-12-08T10:38:10.1913488Z with:
+2026-12-08T10:38:10.1913851Z   repository: hksit/AttackGuard
+2026-12-08T10:38:10.1917334Z   token: ***
+2026-12-08T10:38:10.1917691Z   ssh-strict: true
+2026-12-08T10:38:10.1918046Z   ssh-user: git
+2026-12-08T10:38:10.1918410Z   persist-credentials: true
+2026-12-08T10:38:10.1918797Z   clean: true
+2026-12-08T10:38:10.1919153Z   sparse-checkout-cone-mode: true
+2026-12-08T10:38:10.1919568Z   fetch-depth: 1
+2026-12-08T10:38:10.1919911Z   fetch-tags: false
+2026-12-08T10:38:10.1920267Z   show-progress: true
+2026-12-08T10:38:10.1920619Z   lfs: false
+2026-12-08T10:38:10.1920947Z   submodules: false
+2026-12-08T10:38:10.1921304Z   set-safe-directory: true
+2026-12-08T10:38:10.1921699Z   allow-unsafe-pr-checkout: false
+2026-12-08T10:38:10.1922275Z ##[endgroup]
+2026-12-08T10:38:10.4287816Z Syncing repository: hksit/AttackGuard
+2026-12-08T10:38:10.4289560Z ##[group]Getting Git version info
+2026-12-08T10:38:10.4290326Z Working directory is '/home/runner/work/AttackGuard/AttackGuard'
+2026-12-08T10:38:10.4291248Z [command]/usr/bin/git version
+2026-12-08T10:38:10.4546325Z git version 2.56.1
+2026-12-08T10:38:10.4569405Z ##[endgroup]
+2026-12-08T10:38:10.4581641Z Temporarily overriding HOME='/home/runner/work/_temp/dc2f47e8-d10b-4538-9f2a-bad30602aa82' before making global git config changes
+2026-12-08T10:38:10.4583638Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T10:38:10.4585419Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AttackGuard/AttackGuard
+2026-12-08T10:38:10.4626219Z Deleting the contents of '/home/runner/work/AttackGuard/AttackGuard'
+2026-12-08T10:38:10.4630808Z ##[group]Initializing the repository
+2026-12-08T10:38:10.4634116Z [command]/usr/bin/git init /home/runner/work/AttackGuard/AttackGuard
+2026-12-08T10:38:10.4719827Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-08T10:38:10.4721345Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-08T10:38:10.4723045Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-08T10:38:10.4724095Z hint: call:
+2026-12-08T10:38:10.4724664Z hint:
+2026-12-08T10:38:10.4725486Z hint: 	git config --global init.defaultBranch <name>
+2026-12-08T10:38:10.4726322Z hint:
+2026-12-08T10:38:10.4727120Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-08T10:38:10.4728420Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-08T10:38:10.4729431Z hint:
+2026-12-08T10:38:10.4729951Z hint: 	git branch -m <name>
+2026-12-08T10:38:10.4730568Z hint:
+2026-12-08T10:38:10.4731427Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-08T10:38:10.4732790Z Initialized empty Git repository in /home/runner/work/AttackGuard/AttackGuard/.git/
+2026-12-08T10:38:10.4737618Z [command]/usr/bin/git remote add origin https://github.com/hksit/AttackGuard
+2026-12-08T10:38:10.4799770Z ##[endgroup]
+2026-12-08T10:38:10.4800712Z ##[group]Disabling automatic garbage collection
+2026-12-08T10:38:10.4801608Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-08T10:38:10.4832595Z ##[endgroup]
+2026-12-08T10:38:10.4833548Z ##[group]Setting up auth
+2026-12-08T10:38:10.4838935Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T10:38:10.4877172Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T10:38:10.5373048Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T10:38:10.5420682Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T10:38:10.5662697Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-08T10:38:10.5709747Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-08T10:38:10.5942143Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-08T10:38:10.5986703Z ##[endgroup]
+2026-12-08T10:38:10.5987788Z ##[group]Fetching the repository
+2026-12-08T10:38:10.6018476Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c4e3d483582b54435593dd599a9ef70afdd794de:refs/remotes/origin/main
+2026-12-08T10:38:10.9958275Z From https://github.com/hksit/AttackGuard
+2026-12-08T10:38:10.9959945Z  * [new ref]         c4e3d483582b54435593dd599a9ef70afdd794de -> origin/main
+2026-12-08T10:38:10.9966413Z ##[endgroup]
+2026-12-08T10:38:10.9967820Z ##[group]Determining the checkout info
+2026-12-08T10:38:10.9969510Z ##[endgroup]
+2026-12-08T10:38:10.9975345Z [command]/usr/bin/git sparse-checkout disable
+2026-12-08T10:38:11.0030141Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-08T10:38:11.0065607Z ##[group]Checking out the ref
+2026-12-08T10:38:11.0075130Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-08T10:38:11.0291107Z Switched to a new branch 'main'
+2026-12-08T10:38:11.0294331Z branch 'main' set up to track 'origin/main'.
+2026-12-08T10:38:11.0301067Z ##[endgroup]
+2026-12-08T10:38:11.0345852Z [command]/usr/bin/git log -1 --format=%H
+2026-12-08T10:38:11.0374791Z c4e3d483582b54435593dd599a9ef70afdd794de
+2026-12-08T10:38:11.0968932Z ##[group]Run actions/setup-python@v5
+2026-12-08T10:38:11.0970291Z with:
+2026-12-08T10:38:11.0971264Z   python-version: 3.9
+2026-12-08T10:38:11.0972405Z   check-latest: false
+2026-12-08T10:38:11.0983082Z   token: ***
+2026-12-08T10:38:11.0983865Z   update-environment: true
+2026-12-08T10:38:11.0984750Z   allow-prereleases: false
+2026-12-08T10:38:11.0985832Z   freethreaded: false
+2026-12-08T10:38:11.0986852Z ##[endgroup]
+2026-12-08T10:38:11.3161828Z ##[group]Installed versions
+2026-12-08T10:38:11.3483068Z Version 3.9 was not found in the local cache
+2026-12-08T10:38:11.3980444Z (node:2114) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T10:38:11.3982738Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T10:38:12.0954097Z Version 3.9 is available for downloading
+2026-12-08T10:38:12.0956205Z Download from "https://github.com/actions/python-versions/releases/download/3.9.25-19039189640/python-3.9.25-linux-24.04-x64.tar.gz"
+2026-12-08T10:38:12.8659416Z Extract downloaded archive
+2026-12-08T10:38:12.8774813Z [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/b55ea492-1637-4502-9504-c9d6d81d53de -f /home/runner/work/_temp/aee38d72-fc7c-42b0-a412-7cf960ceb9c5
+2026-12-08T10:38:14.0558103Z Execute installation script
+2026-12-08T10:38:14.0664053Z Check if Python hostedtoolcache folder exist...
+2026-12-08T10:38:14.0664497Z Create Python 3.9.25 folder
+2026-12-08T10:38:14.0677093Z Copy Python binaries to hostedtoolcache folder
+2026-12-08T10:38:14.4299872Z Create additional symlinks (Required for the UsePythonVersion Azure Pipelines task and the setup-python GitHub Action)
+2026-12-08T10:38:14.4334281Z Upgrading pip...
+2026-12-08T10:38:16.3339502Z Looking in links: /tmp/tmpw62v1gmd
+2026-12-08T10:38:16.3342028Z Requirement already satisfied: setuptools in /opt/hostedtoolcache/Python/3.9.25/x64/lib/python3.9/site-packages (79.0.1)
+2026-12-08T10:38:16.3346390Z Requirement already satisfied: pip in /opt/hostedtoolcache/Python/3.9.25/x64/lib/python3.9/site-packages (23.0.1)
+2026-12-08T10:38:17.9889949Z Collecting pip
+2026-12-08T10:38:18.0423547Z Downloading pip-26.0.1-py3-none-any.whl (1.8 MB)
+2026-12-08T10:38:18.2302475Z ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.8/1.8 MB 9.6 MB/s eta 0:00:00
+2026-12-08T10:38:18.2302815Z 
+2026-12-08T10:38:18.2756016Z Installing collected packages: pip
+2026-12-08T10:38:18.2756648Z Attempting uninstall: pip
+2026-12-08T10:38:18.2760365Z Found existing installation: pip 23.0.1
+2026-12-08T10:38:18.4130458Z Uninstalling pip-23.0.1:
+2026-12-08T10:38:18.4188902Z Successfully uninstalled pip-23.0.1
+2026-12-08T10:38:19.1588807Z Successfully installed pip-26.0.1
+2026-12-08T10:38:19.2221436Z Create complete file
+2026-12-08T10:38:19.2265340Z Successfully set up CPython (3.9.25)
+2026-12-08T10:38:19.2265939Z ##[endgroup]
+2026-12-08T10:38:19.2470209Z ##[group]Run python -m unittest discover -s tests -v
+2026-12-08T10:38:19.2470603Z [36;1mpython -m unittest discover -s tests -v[0m
+2026-12-08T10:38:19.2514183Z shell: /usr/bin/bash -e {0}
+2026-12-08T10:38:19.2514453Z env:
+2026-12-08T10:38:19.2514685Z   pythonLocation: /opt/hostedtoolcache/Python/3.9.25/x64
+2026-12-08T10:38:19.2515357Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.9.25/x64/lib/pkgconfig
+2026-12-08T10:38:19.2515697Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.9.25/x64
+2026-12-08T10:38:19.2516017Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.9.25/x64
+2026-12-08T10:38:19.2516309Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.9.25/x64
+2026-12-08T10:38:19.2516612Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.9.25/x64/lib
+2026-12-08T10:38:19.2516862Z ##[endgroup]
+2026-12-08T10:38:19.3928935Z test_allowlist (test_attackguard.Detection) ... ok
+2026-12-08T10:38:19.3929696Z test_below_threshold_quiet (test_attackguard.Detection) ... ok
+2026-12-08T10:38:19.3931841Z test_bruteforce_then_success (test_attackguard.Detection) ... ok
+2026-12-08T10:38:19.3935056Z test_portscan (test_attackguard.Detection) ... ok
+2026-12-08T10:38:19.3938143Z test_web (test_attackguard.Detection) ... ok
+2026-12-08T10:38:19.3988618Z test_change_detected (test_attackguard.Integrity) ... /home/runner/work/AttackGuard/AttackGuard/tests/test_attackguard.py:106: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpdlwc52yk/f.conf' mode='w' encoding='UTF-8'>
+2026-12-08T10:38:19.3989419Z   open(p, "w").write("a")
+2026-12-08T10:38:19.3990133Z ResourceWarning: Enable tracemalloc to get the object allocation traceback
+2026-12-08T10:38:19.4154795Z /home/runner/work/AttackGuard/AttackGuard/tests/test_attackguard.py:110: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpdlwc52yk/f.conf' mode='w' encoding='UTF-8'>
+2026-12-08T10:38:19.4155629Z   open(p, "w").write("b")
+2026-12-08T10:38:19.4155939Z ResourceWarning: Enable tracemalloc to get the object allocation traceback
+2026-12-08T10:38:19.4174805Z ok
+2026-12-08T10:38:19.4183159Z test_firewalls (test_attackguard.Parsers) ... ok
+2026-12-08T10:38:19.4183585Z test_ssh (test_attackguard.Parsers) ... ok
+2026-12-08T10:38:19.4225147Z test_web (test_attackguard.Parsers) ... ok
+2026-12-08T10:38:19.4227249Z test_windows_xml (test_attackguard.Parsers) ... ok
+2026-12-08T10:38:19.4228016Z test_year_rollover (test_attackguard.Parsers) ... ok
+2026-12-08T10:38:19.4228752Z test_commands_each_os (test_attackguard.Protect) ... ok
+2026-12-08T10:38:19.4293024Z test_never_blocks_private_or_allowlisted (test_attackguard.Protect) ... ok
+2026-12-08T10:38:19.9510809Z test_token_required (test_harden.DashboardLogin) ... /opt/hostedtoolcache/Python/3.9.25/x64/lib/python3.9/unittest/case.py:550: ResourceWarning: unclosed <socket.socket fd=4, family=AddressFamily.AF_INET, type=SocketKind.SOCK_STREAM, proto=0, laddr=('127.0.0.1', 38731)>
+2026-12-08T10:38:19.9511834Z   method()
+2026-12-08T10:38:19.9512270Z ResourceWarning: Enable tracemalloc to get the object allocation traceback
+2026-12-08T10:38:19.9512579Z ok
+2026-12-08T10:38:19.9524041Z test_file_change_is_undone (test_harden.FixJournal) ... ok
+2026-12-08T10:38:19.9525520Z test_levels (test_harden.Maturity) ... ok
+2026-12-08T10:38:19.9534435Z test_linux_eol_and_sysctl (test_harden.OtherPlatforms) ... ok
+2026-12-08T10:38:19.9541717Z test_macos (test_harden.OtherPlatforms) ... ok
+2026-12-08T10:38:19.9572753Z test_asr_rules (test_harden.WindowsChecks) ... ok
+2026-12-08T10:38:19.9596277Z test_enterprise_24h2_still_supported (test_harden.WindowsChecks) ... ok
+2026-12-08T10:38:19.9608768Z test_eol_windows_detected (test_harden.WindowsChecks) ... ok
+2026-12-08T10:38:19.9622378Z test_fix_ids_exist (test_harden.WindowsChecks) ... ok
+2026-12-08T10:38:19.9646740Z test_macros_fail_without_policy_and_pass_with (test_harden.WindowsChecks) ... ok
+2026-12-08T10:38:19.9677429Z test_patch_age (test_harden.WindowsChecks) ... ok
+2026-12-08T10:38:19.9693485Z test_reports_render (test_harden.WindowsChecks) ... ok
+2026-12-08T10:38:19.9706653Z test_stale_account_and_password_policy (test_harden.WindowsChecks) ... ok
+2026-12-08T10:38:19.9706949Z 
+2026-12-08T10:38:19.9707079Z ----------------------------------------------------------------------
+2026-12-08T10:38:19.9707610Z AttackGuard dashboard: http://127.0.0.1:0/
+2026-12-08T10:38:19.9715478Z Ran 26 tests in 0.578s
+2026-12-08T10:38:19.9715660Z 
+2026-12-08T10:38:19.9715745Z OK
+2026-12-08T10:38:19.9914566Z Post job cleanup.
+2026-12-08T10:38:20.0916403Z (node:2210) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T10:38:20.0917015Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T10:38:20.1153625Z Post job cleanup.
+2026-12-08T10:38:20.1909389Z [command]/usr/bin/git version
+2026-12-08T10:38:20.1953026Z git version 2.56.1
+2026-12-08T10:38:20.1985089Z Temporarily overriding HOME='/home/runner/work/_temp/b92dd08b-ee13-45bc-988f-32a2e9c68a6b' before making global git config changes
+2026-12-08T10:38:20.1986346Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T10:38:20.1990874Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AttackGuard/AttackGuard
+2026-12-08T10:38:20.2028328Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T10:38:20.2061397Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T10:38:20.2306220Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T10:38:20.2365847Z http.https://github.com/.extraheader
+2026-12-08T10:38:20.2367063Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-08T10:38:20.2384249Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T10:38:20.2627447Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-08T10:38:20.2667652Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-08T10:38:20.3046317Z Cleaning up orphan processes
+2026-12-08T10:38:20.3399978Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

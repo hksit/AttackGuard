@@ -1,12 +1,12 @@
 # AttackGuard 0.2.0 test report
 
-**Date:** 7 December 2026 · **Tested by:** Claude (AI engineer) · **Build:** 0.2.0 (standalone PyInstaller app, Python 3.13)
+**Date:** 7 December 2026, updated 8 December 2026 · **Tested by:** Claude (AI engineer) · **Build:** 0.2.0 (standalone PyInstaller app; commit c4e3d48)
 
 ## 1. Summary
 
 | Area | Result |
 |---|---|
-| Automated unit tests (26) on Python 3.9 and 3.13 | **Pass** (26/26 on both) |
+| Automated unit tests (27) on Python 3.9 and 3.13 | **Pass** (27/27; the pipeline run in section 4.8 had 26, the 27th was added with defect 12) |
 | Static analysis (pyflakes) | **Pass** (no findings) |
 | Attack detection on sample logs from all 3 OSes (demo) | **Pass**: 137 events, 32 alerts, all expected attack types found |
 | Live attack on an installed Linux server with automatic blocking | **Pass**: attackers blocked in iptables and unblocked again |
@@ -15,7 +15,10 @@
 | Dashboard access control (key required, key file mode 600) | **Pass** (401 without key, 200 with key) |
 | ASD Essential Eight check: Linux (real machine), Windows and macOS (recorded settings) | **Pass** |
 | Hardening fixes and undo (Linux sysctl, SSH, auditd rules) | **Pass**: settings applied and fully restored |
-| Windows setup.exe and macOS .pkg on real machines | **Not run here.** Built and install-tested by the GitHub Actions pipeline once pushes are enabled; also needs manual testing (section 7). |
+| Windows setup.exe: build, ASD check, install, service running, uninstall (Windows Server 2025) | **Pass** in the GitHub Actions pipeline (section 4.8) |
+| macOS .pkg: build, install, ASD check, uninstall (macOS 15, Apple Silicon and Intel) | **Pass** in the GitHub Actions pipeline (section 4.8) |
+| Linux .deb with systemd service and dashboard login; .rpm on Rocky Linux 8 | **Pass** in the GitHub Actions pipeline (section 4.8) |
+| Windows 10/11 desktops and real Macs used by staff | **Not run yet.** Needs manual testing (section 7). |
 
 Defects found during testing were fixed before this report (section 6).
 
@@ -30,10 +33,10 @@ Defects found during testing were fixed before this report (section 6).
 
 ## 3. Automated tests
 
-26 unit tests cover log parsing for every supported format, detection rules and thresholds, the allowlist,
+27 unit tests cover log parsing for every supported format, detection rules and thresholds, the allowlist,
 the rule that private addresses are never blocked, firewall commands for all 5 firewall types, file-integrity
 detection, Windows/macOS/Linux ASD evaluation (including Windows end-of-life by edition), maturity-level
-calculation, report rendering, the fix/undo journal and dashboard login.
+calculation, report rendering, the fix/undo journal, dashboard login and reading saved settings files (UTF-8 and UTF-16).
 
 ![Unit tests](images/14-terminal-tests.png)
 
@@ -122,6 +125,33 @@ to iptables, and `attackguard unblock --all` removed them again.
 ### 4.7 Resource use
 Standalone app: 20 MB on disk; about 26 MB memory while running as a service.
 
+### 4.8 Windows, macOS and Linux build machines (GitHub Actions)
+
+Every push to the code builds the installers on real Windows, macOS and Linux machines and tests them. The
+results below come from run [48041721564](https://github.com/hksit/AttackGuard/actions/runs/48041721564)
+(8 December 2026, commit c4e3d48). The screenshots are rendered from the job logs; the full logs are in
+[docs/evidence/ci-2026-12-08/](evidence/ci-2026-12-08/).
+
+| Machine | What was tested | Result |
+|---|---|---|
+| Windows Server 2025 Datacenter | Build setup.exe; attack demo; settings collector (12 s); `attackguard harden`; silent install; service **Running**; `--version` 0.2.0; silent uninstall; service removed | **Pass** |
+| macOS 15.8 (Apple Silicon) and macOS 15.7 (Intel) | Build .pkg; attack demo; install; `attackguard harden`; uninstall removes firewall blocks and files | **Pass** |
+| Rocky Linux 8 (x86_64) and Ubuntu 24.04 (arm64) | Unit tests; build .deb/.rpm/.tar.gz; attack demo; .rpm install and remove | **Pass** |
+| Ubuntu 24.04 with systemd | .deb install; service **active**; dashboard answers **401** without its key and returns data with it; purge removes /opt/attackguard and /etc/attackguard | **Pass** |
+| Ubuntu 24.04, Python 3.9 and 3.13 | 26 unit tests | **Pass** (26/26) |
+
+![All pipeline jobs passed](images/18-ci-overview.png)
+
+![Windows: settings collector, ASD check, install and uninstall](images/19-ci-windows.png)
+
+![macOS Apple Silicon: install, ASD check, uninstall](images/20-ci-macos-15.png)
+
+![macOS Intel: install, ASD check, uninstall](images/21-ci-macos-15-intel.png)
+
+![Linux: rpm and deb install, service, dashboard login, removal](images/22-ci-linux.png)
+
+![Unit tests on Python 3.9 and 3.13](images/23-ci-unit-tests.png)
+
 ## 5. Compatibility
 
 | Item | Result |
@@ -141,14 +171,21 @@ Standalone app: 20 MB on disk; about 26 MB memory while running as a service.
 | 5 | Linux packages built on Ubuntu 24.04 would not run on older distros (glibc) | Pipeline builds on Rocky Linux 8 |
 | 6 | Timestamps like `+0000` failed on Python 3.9/3.10 | Normalised before parsing; tested on 3.9 |
 | 7 | Finished scan pointed to the old dashboard command | Now says `attackguard open` (the live-attack screenshot was taken before this fix) |
+| 8 | Pipeline: Python 3.9 not available on the newest Ubuntu build machine (26.04) | Unit tests pinned to Ubuntu 24.04, which still has 3.9 |
+| 9 | Pipeline: Linux install test called the dashboard without its access key, so it got "401" and failed | Test now checks 401 without the key **and** a correct answer with it, which also proves the login works |
+| 10 | Pipeline: the macOS 14 build machine was no longer available and the job was cancelled | Apple Silicon build moved to macOS 15 |
+| 11 | **Windows: `attackguard harden` never finished** on Windows Server. The timing trace showed it stuck in the backup check: `wbadmin get versions` can wait forever. This would also have hit customers. | wbadmin now runs with a 60-second limit and no keyboard input; shadow-copy query limited to 60 s; whole collector limited to 5 minutes with the process tree stopped; a slow collector now prints one clear message instead of a crash. Optional features read with one fast query instead of DISM. Result: collector finishes in 12 s. |
+
+| 12 | Found while writing the manual: a settings file saved with `>` in Windows PowerShell 5.1 is UTF-16, which `harden --facts` could not read | Facts files are read as UTF-16 or UTF-8; unit test added (27 tests now) |
+
+![Defects found by the pipeline, before the fixes](images/24-ci-defects-before.png)
 
 ## 7. Not yet tested (needed before release)
 
 | Item | How |
 |---|---|
-| Windows setup.exe install/uninstall, Windows service, Event Log reading, ASD check on a real PC | GitHub Actions `windows` job (automatic) + manual test on Windows 10, 11 and Server 2019/2022/2025 |
-| macOS .pkg install, LaunchDaemon, unified log reading, pf blocking | GitHub Actions `macos` jobs + manual test on an Apple Silicon and an Intel Mac |
-| systemd service start on a real Linux host | GitHub Actions `linux-deb-test` job (starts the service and calls the dashboard) |
+| Windows 10 and 11 desktops, Server 2016–2022: install, Event Log reading, ASD check | Manual test (Server 2025 passed in the pipeline) |
+| macOS 14 Sonoma and macOS 26; unified log reading and pf blocking on a real Mac | Manual test (macOS 15 install, ASD check and uninstall passed in the pipeline) |
 | Windows fixes (registry, ASR, auditpol) on a real PC | Manual: apply `--fix safe`, run `harden`, then `--undo`, on a test PC |
 | Load test (very large logs) | Planned |
 | Independent penetration test of the dashboard and installers | Recommended before sale |
