@@ -11,7 +11,7 @@ and ship products that are secure by default. This is how AttackGuard applies th
 | **Memory-safe language** | Written in Python (memory-safe); no C extensions of our own. | Done |
 | **Minimal attack surface / supply chain** | No third-party Python packages at runtime. The only bundled third-party binary (WinSW) is pinned by SHA-256 in the build. Builds run in GitHub Actions from source. | Done |
 | **Protect against web attacks on the dashboard** | Output escaped (no HTML injection from attacker-controlled log lines), Content-Security-Policy, X-Frame-Options DENY, nosniff, HttpOnly + SameSite=Strict session cookie, custom header required for changes (CSRF). | Done |
-| **No data leaves the machine** | No telemetry. Alerts go only to the email/webhook the customer configures. Secrets are read from environment variables, not the config file. | Done |
+| **No data leaves the machine** | No telemetry. The only outside lookup is DNS, to check visitors that claim to be a search engine (can be turned off). Alerts go only to the email/webhook the customer configures. Secrets are read from environment variables, not the config file. | Done |
 | **Logging of its own actions** | Blocks and hardening fixes are recorded with time and old values (`blocks` table, `hardening-undo.json`). | Done |
 | **Vulnerability disclosure** | SECURITY.md with a reporting address and response targets. | Done (set the real address before release) |
 | **SBOM** | The release pipeline produces a CycloneDX SBOM of the build environment. | Done |

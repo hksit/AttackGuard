@@ -1,0 +1,75 @@
+test_allowlist (test_attackguard.Detection.test_allowlist) ... ok
+test_below_threshold_quiet (test_attackguard.Detection.test_below_threshold_quiet) ... ok
+test_bruteforce_then_success (test_attackguard.Detection.test_bruteforce_then_success) ... ok
+test_portscan (test_attackguard.Detection.test_portscan) ... ok
+test_web (test_attackguard.Detection.test_web) ... ok
+test_change_detected (test_attackguard.Integrity.test_change_detected) ... /home/user/attackguard/tests/test_attackguard.py:106: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmphfd6122x/f.conf' mode='w' encoding='utf-8'>
+  open(p, "w").write("a")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/attackguard/tests/test_attackguard.py:110: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmphfd6122x/f.conf' mode='w' encoding='utf-8'>
+  open(p, "w").write("b")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_firewalls (test_attackguard.Parsers.test_firewalls) ... /usr/local/lib/python3.13/re/_compiler.py:309: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f6679f649a0>
+  break
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_ssh (test_attackguard.Parsers.test_ssh) ... ok
+test_web (test_attackguard.Parsers.test_web) ... ok
+test_windows_xml (test_attackguard.Parsers.test_windows_xml) ... ok
+test_year_rollover (test_attackguard.Parsers.test_year_rollover) ... ok
+test_commands_each_os (test_attackguard.Protect.test_commands_each_os) ... ok
+test_never_blocks_private_or_allowlisted (test_attackguard.Protect.test_never_blocks_private_or_allowlisted) ... ok
+test_brake (test_bots.Bans.test_brake) ... ok
+test_default_only_suggests (test_bots.Bans.test_default_only_suggests) ... ok
+test_ends_and_grows (test_bots.Bans.test_ends_and_grows) ... /home/user/attackguard/attackguard/bots.py:289: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f6679f67e20>
+  hit = next(((n, s) for n, rx, s in CRAWLERS if rx.search(agent)), None)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_failed_firewall_is_not_reported_as_banned (test_bots.Bans.test_failed_firewall_is_not_reported_as_banned) ... ok
+test_manual_unblock_and_return (test_bots.Bans.test_manual_unblock_and_return) ... ok
+test_off (test_bots.Bans.test_off) ... ok
+test_old_logs_do_not_ban (test_bots.Bans.test_old_logs_do_not_ban) ... ok
+test_private_and_allowlist (test_bots.Bans.test_private_and_allowlist) ... ok
+test_set_mode_keeps_settings (test_bots.Bans.test_set_mode_keeps_settings) ... ok
+test_ssh_guessing_gets_timed_ban (test_bots.Bans.test_ssh_guessing_gets_timed_ban) ... ok
+test_upgrades_earlier_suggestion (test_bots.Bans.test_upgrades_earlier_suggestion) ... ok
+test_fake_banned (test_bots.Crawlers.test_fake_banned) ... ok
+test_unknown_never_banned (test_bots.Crawlers.test_unknown_never_banned) ... ok
+test_verdicts (test_bots.Crawlers.test_verdicts) ... ok
+test_botnet_on_one_account (test_bots.Detect.test_botnet_on_one_account) ... ok
+test_credential_stuffing (test_bots.Detect.test_credential_stuffing) ... ok
+test_exploit_scanner (test_bots.Detect.test_exploit_scanner) ... ok
+test_few_mistyped_passwords_are_fine (test_bots.Detect.test_few_mistyped_passwords_are_fine) ... ok
+test_flood_and_normal_browsing (test_bots.Detect.test_flood_and_normal_browsing) ... ok
+test_shared_address_not_banned (test_bots.Detect.test_shared_address_not_banned) ... ok
+test_site_flood (test_bots.Detect.test_site_flood) ... ok
+test_sshd_double_line_counts_once (test_bots.Detect.test_sshd_double_line_counts_once) ... ok
+test_trap (test_bots.Detect.test_trap) ... ok
+test_web_botnet_alerts_without_ban (test_bots.Detect.test_web_botnet_alerts_without_ban) ... ok
+test_token_required (test_harden.DashboardLogin.test_token_required) ... AttackGuard dashboard: http://127.0.0.1:0/
+/usr/local/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed <socket.socket fd=4, family=2, type=1, proto=0, laddr=('127.0.0.1', 35883)>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_utf16_and_utf8 (test_harden.FactsFile.test_utf16_and_utf8) ... ok
+test_file_change_is_undone (test_harden.FixJournal.test_file_change_is_undone) ... ok
+test_levels (test_harden.Maturity.test_levels) ... ok
+test_linux_eol_and_sysctl (test_harden.OtherPlatforms.test_linux_eol_and_sysctl) ... ok
+test_macos (test_harden.OtherPlatforms.test_macos) ... /usr/local/lib/python3.13/dataclasses.py:1372: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f6679d99b70>
+  return tuple(f for f in fields.values() if f._field_type is _FIELD)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_asr_rules (test_harden.WindowsChecks.test_asr_rules) ... ok
+test_enterprise_24h2_still_supported (test_harden.WindowsChecks.test_enterprise_24h2_still_supported) ... ok
+test_eol_windows_detected (test_harden.WindowsChecks.test_eol_windows_detected) ... ok
+test_fix_ids_exist (test_harden.WindowsChecks.test_fix_ids_exist) ... ok
+test_macros_fail_without_policy_and_pass_with (test_harden.WindowsChecks.test_macros_fail_without_policy_and_pass_with) ... ok
+test_patch_age (test_harden.WindowsChecks.test_patch_age) ... ok
+test_reports_render (test_harden.WindowsChecks.test_reports_render) ... ok
+test_stale_account_and_password_policy (test_harden.WindowsChecks.test_stale_account_and_password_policy) ... ok
+
+----------------------------------------------------------------------
+Ran 51 tests in 1.083s
+
+OK

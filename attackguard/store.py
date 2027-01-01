@@ -72,4 +72,5 @@ class Store:
         self.db.commit()
 
     def stats_json(self):
-        return json.dumps({"alerts": self.alerts(1000), "blocks": list(self.blocked().values())})
+        from .bots import summary
+        return json.dumps({"alerts": self.alerts(1000), "blocks": list(self.blocked().values()), "bots": summary(self)})

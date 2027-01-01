@@ -1,0 +1,7 @@
+### 1. Default (suggest): nothing is blocked
+passwords  185.220.101.45   40 requests answered in 4.0 s, then: served (last answer HTTP 401)
+[2027-01-01 09:56:29 UTC] HIGH     Bot trying stolen passwords from 185.220.101.45 | 10 login attempts on /login in 5 min, 10 refused. Bots replay leaked passwords from other websites. Turn on MFA and
+    -> bot defence: suggested: iptables -I INPUT -s 185.220.101.45 -j DROP
+
+Read 40 security events, raised 1 alerts. Dashboard: attackguard open
+firewall DROP rules: 0
