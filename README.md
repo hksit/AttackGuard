@@ -35,6 +35,7 @@ together with these PDFs.
 | Covering tracks (critical) | Security log cleared | Event 1102 | | |
 | Risky admin commands | sudo with `curl \| bash`, `/etc/shadow`, firewall off... | | yes | yes |
 | File tampering | new / changed / deleted files in configs, startup folders, web roots (new `.php`/`.aspx` = possible web shell) | yes | yes | yes |
+| **Bots** | stolen passwords tried on websites, botnets guessing one account, request floods, exploit scanners, fake search engines; timed automatic bans with `attackguard bots auto` ([manual 5.1](docs/USER-MANUAL.md#51-bot-defence-fight-automated-attacks-automatically)) | RDP/SMB; websites on nginx / Apache | SSH; nginx / Apache | SSH; nginx / Apache |
 | Known-bad IPs | any IP from your threat list file | yes | yes | yes |
 
 \* IIS uses W3C format; nginx/Apache "combined" format is supported now, IIS parsing is planned for a later version.

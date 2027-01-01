@@ -11,6 +11,7 @@
 | Attack detection on sample logs from all 3 OSes (demo) | **Pass**: 137 events, 32 alerts, all expected attack types found |
 | Live attack on an installed Linux server with automatic blocking | **Pass**: attackers blocked in iptables and unblocked again |
 | Linux installers (.deb, .rpm, .tar.gz): install, upgrade, remove, purge | **Pass** |
+| Bot defence: password bot, flood, exploit bot and 10-address botnet attacking together (Linux, live) | **Pass**: all blocked, real visitor and user not affected (section 4.2.1) |
 | Uninstall removes firewall blocks and all files | **Pass** |
 | Dashboard access control (key required, key file mode 600) | **Pass** (401 without key, 200 with key) |
 | ASD Essential Eight check: Linux (real machine), Windows and macOS (recorded settings) | **Pass** |
@@ -73,6 +74,35 @@ Result: the SSH brute-force and the SQL injection were detected within one scan.
 to iptables, and `attackguard unblock --all` removed them again.
 
 ![Live attack](images/11-terminal-live-attack.png)
+
+### 4.2.1 Bot defence, live test (1 January 2027)
+
+Real nginx, OpenSSH and iptables on Ubuntu 24.04 in an isolated lab network without internet access. Simulated bots made
+real connections. The service ran with `attackguard bots auto`. Script: [run-evidence.sh](evidence/bots-2027-01-01/run-evidence.sh);
+raw output: [docs/evidence/bots-2027-01-01/](evidence/bots-2027-01-01/).
+
+| # | Test | Result |
+|---|---|---|
+| B1 | Default mode: password bot, 40 tries | **Pass**: reported and suggested, nothing blocked |
+| B2 | Password bot on the website login (185.220.101.45) | **Pass**: blocked after 21 tries, 5.3 s |
+| B3 | Request flood (45.155.205.33) | **Pass**: blocked after 4.9 s. 10,237 requests were answered before that. |
+| B4 | Exploit bot looking for `.env`, `.git`, phpunit... (80.94.95.10) | **Pass**: blocked after 7 requests, 6.0 s |
+| B5 | Botnet: 10 addresses, 2 SSH guesses each on account `anna` | **Pass**: all 10 banned; the normal limit (5 per address) would have missed it |
+| B6 | Before and after B2 to B5: a real visitor, and `anna` logging in from her own address | **Pass**: both worked each time |
+| B7 | Ban ends by itself (first ban set to 1 minute for the test) | **Pass**: firewall rules removed, page reachable again |
+| B8 | The same bot comes back | **Pass**: second offence, banned for 1 day |
+| B9 | `attackguard unblock --all` | **Pass**: no firewall rules left |
+| B10 | 24 unit tests: limits, allowlist, shared addresses, old logs, fake and real crawlers, ban limit, firewall failure | **Pass** (24/24) |
+
+![Live bot attack](images/70-bots-live-attack.png)
+![Service log](images/73-bots-service-log.png)
+![Ban ends and repeat offender](images/72-bots-ban-ends.png)
+![Dashboard](images/71-bots-dashboard.png)
+![Unit tests](images/74-bots-unit-tests.png)
+
+Not tested live: the fake-crawler check against real DNS (the lab has none; tested with simulated DNS answers), the site-wide
+flood alert and trap page (unit tests only), and bans on Windows Firewall, ufw, firewalld and macOS pf (the ban uses the same
+commands as the existing blocking).
 
 ### 4.3 Install, upgrade, uninstall (Linux)
 
@@ -187,5 +217,6 @@ results below come from run [48041721564](https://github.com/hksit/AttackGuard/a
 | Windows 10 and 11 desktops, Server 2016–2022: install, Event Log reading, ASD check | Manual test (Server 2025 passed in the pipeline) |
 | macOS 14 Sonoma and macOS 26; unified log reading and pf blocking on a real Mac | Manual test (macOS 15 install, ASD check and uninstall passed in the pipeline) |
 | Windows fixes (registry, ASR, auditpol) on a real PC | Manual: apply `--fix safe`, run `harden`, then `--undo`, on a test PC |
+| Bot defence on a real Windows PC and Mac, and the fake-crawler check with real DNS | Manual test |
 | Load test (very large logs) | Planned |
 | Independent penetration test of the dashboard and installers | Recommended before sale |

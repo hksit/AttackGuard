@@ -1,0 +1,38 @@
+AttackGuard 0.2.0 watching 2 sources every 30s (Ctrl+C to stop)
+AttackGuard dashboard: http://127.0.0.1:8088/
+[2027-01-01 09:56:36 UTC] MEDIUM   Web attack (sensitive file probe) from 80.94.95.10 | GET /.env -> HTTP 404.
+[2027-01-01 09:56:37 UTC] HIGH     Request flood from 45.155.205.33 | At least 240 requests in 1 minute, far more than a person can make.
+    -> bot defence: banned 45.155.205.33 for 1 minute (offence 1), until 2027-01-01 09:57 UTC
+[2027-01-01 09:56:37 UTC] HIGH     Bot trying stolen passwords from 185.220.101.45 | 10 login attempts on /login in 5 min, 10 refused. Bots replay leaked passwords from other websites. Turn on MFA and check for accounts that logged in from this address.
+    -> bot defence: banned 185.220.101.45 for 1 minute (offence 1), until 2027-01-01 09:57 UTC
+[2027-01-01 09:56:37 UTC] HIGH     Exploit bot scanning from 80.94.95.10 | Tried 4 well-known weak spots in 10 min: /.env, /.git/, /boaform/, /vendor/phpunit.
+    -> bot defence: banned 80.94.95.10 for 1 minute (offence 1), until 2027-01-01 09:57 UTC
+[2027-01-01 09:56:38 UTC] HIGH     Sustained web attack from 80.94.95.10 | 5 malicious requests in 10 min (sensitive_file_probe).
+[2027-01-01 09:56:38 UTC] HIGH     Botnet guessing the password of 'anna' | 8 failed logins from 8 different addresses in 30 min. Each address tries only a few times to stay under the normal limit. Use a strong password with MFA, or SSH keys.
+    -> bot defence: banned 45.9.20.1 for 1 minute (offence 1), until 2027-01-01 09:57 UTC
+    -> bot defence: banned 45.9.20.2 for 1 minute (offence 1), until 2027-01-01 09:57 UTC
+    -> bot defence: banned 45.9.20.3 for 1 minute (offence 1), until 2027-01-01 09:57 UTC
+    -> bot defence: banned 45.9.20.4 for 1 minute (offence 1), until 2027-01-01 09:57 UTC
+    -> bot defence: banned 45.9.20.5 for 1 minute (offence 1), until 2027-01-01 09:57 UTC
+    -> bot defence: banned 45.9.20.6 for 1 minute (offence 1), until 2027-01-01 09:57 UTC
+    -> bot defence: banned 45.9.20.7 for 1 minute (offence 1), until 2027-01-01 09:57 UTC
+    -> bot defence: banned 45.9.20.8 for 1 minute (offence 1), until 2027-01-01 09:57 UTC
+    -> bot defence: banned 45.9.20.9 for 1 minute (offence 1), until 2027-01-01 09:57 UTC
+    -> bot defence: banned 45.9.20.10 for 1 minute (offence 1), until 2027-01-01 09:57 UTC
+    -> bot defence: ban of 45.155.205.33 ended
+    -> bot defence: ban of 185.220.101.45 ended
+    -> bot defence: ban of 80.94.95.10 ended
+    -> bot defence: ban of 45.9.20.1 ended
+    -> bot defence: ban of 45.9.20.2 ended
+    -> bot defence: ban of 45.9.20.3 ended
+    -> bot defence: ban of 45.9.20.4 ended
+    -> bot defence: ban of 45.9.20.5 ended
+    -> bot defence: ban of 45.9.20.6 ended
+    -> bot defence: ban of 45.9.20.7 ended
+    -> bot defence: ban of 45.9.20.8 ended
+    -> bot defence: ban of 45.9.20.9 ended
+    -> bot defence: ban of 45.9.20.10 ended
+[2027-01-01 09:57:50 UTC] MEDIUM   Web attack (sensitive file probe) from 185.220.101.45 | GET /.env -> HTTP 404.
+[2027-01-01 09:57:51 UTC] HIGH     Exploit bot scanning from 185.220.101.45 | Tried 4 well-known weak spots in 10 min: /.env, /.git/, /boaform/, /vendor/phpunit.
+    -> bot defence: banned 185.220.101.45 for 1 day (offence 2), until 2027-01-02 09:57 UTC
+[2027-01-01 09:57:52 UTC] HIGH     Sustained web attack from 185.220.101.45 | 5 malicious requests in 10 min (sensitive_file_probe).

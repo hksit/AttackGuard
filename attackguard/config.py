@@ -25,6 +25,8 @@ COMMON = {
     },
     "response": {"mode": "suggest", "min_severity": "high", "firewall": "auto",
                  "allow_blocking_private_ips": False, "blocklist_file": "blocklist-commands.txt"},
+    # automatic defence against bots: see bots.py for every setting. mode: inherit (= response.mode), auto, suggest, off
+    "bot_defence": {"enabled": True, "mode": "inherit", "ban_minutes": [60, 1440, 10080, 43200], "trap_paths": []},
     "dashboard": {"host": "127.0.0.1", "port": 8088, "with_service": True, "require_login": True},
     "hardening": {"interval_hours": 24},
     "watch_interval_seconds": 30,

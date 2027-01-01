@@ -62,6 +62,7 @@ select,input{background:#0f1419;color:var(--text);border:1px solid var(--line);b
  <div class="card"><h2>Top attacking IPs</h2><table id="ips"></table></div>
  <div class="card"><h2>Attack types</h2><table id="rules"></table></div>
 </section>
+<section class="card"><h2>Bot defence</h2><div id="bots"></div></section>
 <section class="card"><h2>Alerts</h2>
  <div class="tools"><select id="fsev"><option value="">All severities</option><option>critical</option><option>high</option><option>medium</option><option>low</option></select>
  <input id="fq" placeholder="Filter by IP, user or text"><label class="det"><input type="checkbox" id="fdone"> show resolved</label></div>
@@ -93,6 +94,11 @@ function render(){
   ...rows.map(a=>el('tr',{class:a.status==='resolved'?'done':''},el('td',{},a.ts.slice(0,19).replace('T',' ')),el('td',{},el('span',{class:'sev '+a.severity},a.severity)),
    el('td',{},a.title,el('div',{class:'det'},a.detail),el('div',{class:'det',title:a.evidence},(a.evidence||'').slice(0,160))),el('td',{},a.ip||''),el('td',{},a.user||''),el('td',{class:'det'},a.mitre||''),
    el('td',{},a.status==='resolved'?'':el('button',{onclick:()=>resolve(a.id)},'Resolve')))));
+ const B=DATA.bots||{mode:'off',bans:[],week:{}},on=B.bans.filter(b=>b.active),T={auto:'Automatic: bots are banned for a limited time',suggest:'Suggest only: bots are reported, nothing is blocked. Turn on with: attackguard bots auto',off:'Off. Turn on with: attackguard bots auto'};
+ const wk=Object.entries(B.week).map(([r,n])=>r.slice(4).replaceAll('_',' ')+' '+n).join(', ');
+ const left=x=>{const m=Math.max(0,Math.round((new Date(x)-Date.now())/6e4));return m<120?m+' min':m<2880?Math.round(m/60)+' h':Math.round(m/1440)+' days'};
+ $('#bots').replaceChildren(el('div',{},el('b',{},T[B.mode]||B.mode)),el('div',{class:'det'},'Last 7 days: '+(wk||'no bot attacks')+'. Banned now: '+on.length+'.'),
+  ...(on.length?[el('table',{},el('tr',{},...['Banned address','Why','Offence','Ends in'].map(h=>el('th',{},h))),...on.slice(0,50).map(b=>el('tr',{},el('td',{},b.ip),el('td',{},b.rule.replaceAll('_',' ')),el('td',{},String(b.strikes)),el('td',{},left(b.expires)))))]:[]));
  $('#blocks').replaceChildren(el('tr',{},el('th',{},'IP'),el('th',{},'When'),el('th',{},'Reason'),el('th',{},'State')),
   ...DATA.blocks.map(b=>el('tr',{},el('td',{},b.ip),el('td',{},b.ts.slice(0,19).replace('T',' ')),el('td',{},b.reason),el('td',{},b.applied?'blocked':'suggested (see blocklist file)'))));
 }

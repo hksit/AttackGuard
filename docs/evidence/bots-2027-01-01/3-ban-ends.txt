@@ -1,0 +1,15 @@
+### 4. The ban ends by itself, and a repeat offender gets a longer one (first ban set to 1 minute for this test)
+firewall DROP rules after the ban time: 0
+visitor    185.220.101.45   1 requests answered in 0.0 s, then: served (last answer HTTP 200)
+the bot comes back:
+scanner    185.220.101.45   11 requests answered in 7.2 s, then: BLOCKED by the firewall
+
+$ attackguard bots
+Bot defence mode (running service): auto
+Bot attacks in the last 7 days: credential stuffing 1, distributed login 1, exploit scanner 2, http flood 1
+Banned now: 1
+  185.220.101.45                           until 2027-01-02 09:57 UTC  offence 2  bot exploit scanner
+
+$ attackguard unblock --all
+OK   185.220.101.45: firewall rule removed
+firewall DROP rules: 0

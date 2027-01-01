@@ -7,6 +7,7 @@ AttackGuard watches your computers for attacks and helps you protect them:
 - It **detects** password guessing (SSH, RDP, Windows logons), password spraying, break-ins after guessing,
   port scans, web attacks (SQL injection, XSS, path traversal, command injection, Log4Shell, web shells),
   new admin accounts, cleared security logs, risky admin commands and tampered files.
+- It **fights bots**: with one command it bans password bots, botnets, floods and exploit scanners by itself (section 5.1).
 - It **responds** by preparing (or, if you allow it, applying) a firewall block for each attacker.
 - It **hardens** the computer against the Australian Signals Directorate (ASD) **Essential Eight** and the ASD
   hardening guides. It shows your maturity level for each strategy and the exact fix, and can apply safe
@@ -101,6 +102,8 @@ After installing, AttackGuard runs in the background. It starts with the compute
 | File modified / new script in web folder | High | Confirm the change was planned. A new `.php`/`.aspx` file can be a web shell. |
 | Security setting weakened | High/Medium | A setting that passed the ASD check now fails. Fix it and find out who changed it. |
 | Port scan / web scanner / probing | Medium | Usually automated internet noise. Make sure only the needed ports are open. |
+| Bot alerts (stolen passwords, botnet, flood, exploit bot, fake crawler) | High | Automatic bot defence bans them (section 5.1). After a password attack, check which accounts logged in and turn on MFA. |
+| Website flooded by many addresses | Critical | Turn on DDoS protection at your CDN or internet provider. |
 | Login outside work hours / direct admin login | Low/Medium | Check that it was expected. |
 
 ## 5. Blocking attackers
@@ -123,6 +126,71 @@ attackguard unblock --all            # every block AttackGuard added
 ```
 
 ![Live attack blocked and unblocked](images/11-terminal-live-attack.png)
+
+### 5.1 Bot defence: fight automated attacks automatically
+
+Most attacks come from bots: programs that try thousands of passwords, pages or weak spots per minute. The bot
+defence recognises them and bans them on this computer's firewall **for a limited time**, without waiting for a
+person. It only protects your computer. It never attacks back, which would be illegal.
+
+| Bot attack | How AttackGuard recognises it | Banned automatically? |
+|---|---|---|
+| Stolen passwords tried on your website | 10 refused (or 60 total) website logins from one address in 5 min | Yes |
+| Botnet guessing one account (SSH, RDP, Windows) | 8 or more addresses fail on the same account in 30 min | Yes, each address that tried twice or more and never logged in successfully |
+| Botnet on your website's login page | 20 or more addresses are refused in 10 min | No, alert only: real customers can be among them. Turn on MFA or a CAPTCHA. |
+| Request flood from one address | 240 pages, or 1,200 requests of any kind, in 1 min | Yes |
+| Flood from many addresses (DDoS) | 6,000 requests from 50 or more addresses in 1 min | No, alert only: one computer cannot absorb it. Use your CDN or internet provider. |
+| Exploit bot | Tries 4 different well-known weak spots (`.env`, `.git`, `phpunit`...) in 10 min | Yes |
+| Fake Google, Bing or Yandex | Its DNS name does not belong to that company | Yes. The real search engines are never banned. |
+| Trap page (optional) | Opens a hidden page that people cannot see | Yes |
+| SSH/RDP password guessing, password spraying, high-severity web attacks | The normal rules in section 4 | Yes |
+
+**Turn it on**
+
+1. Open the settings file (section 8). Add your office, VPN, proxy and monitoring addresses to `allowlist`, and check
+   that your web server's access log is listed in `sources`.
+2. Run as Administrator (Windows) or with sudo (Linux, macOS):
+
+        attackguard bots auto
+
+3. Restart the service with the command it prints.
+4. Run `attackguard bots` at any time to see the mode, the attacks of the last 7 days and who is banned now. The
+   dashboard shows the same under **Bot defence**.
+
+![Four bot attacks blocked while a real visitor and a real user keep working](images/70-bots-live-attack.png)
+
+![Bot defence on the dashboard](images/71-bots-dashboard.png)
+
+**How long bans last.** First offence 1 hour, second 1 day, third 7 days, later ones 30 days. Bans end by themselves,
+because bot addresses often belong to infected home computers that are used by somebody else later. A record of
+offences is kept for 90 days.
+
+![The ban ends by itself and a repeat offender gets a longer one](images/72-bots-ban-ends.png)
+
+| I want to... | Do this |
+|---|---|
+| Only see bots, not block them (default) | `attackguard bots suggest` |
+| Let it follow `response.mode` again | `attackguard bots inherit` |
+| Switch it off | `attackguard bots off` |
+| Free an address that was banned by mistake | `attackguard unblock 203.0.113.7`, then add it to `allowlist` |
+| Change the ban times | `"bot_defence": {"ban_minutes": [60, 1440, 10080, 43200]}` in the settings file |
+| Use a trap page | Add `"trap_paths": ["/do-not-open/"]` to `bot_defence`. Put `Disallow: /do-not-open/` in your `robots.txt` and a link to it that people cannot see on your home page. |
+
+Other limits can be changed with `login_failures`, `login_attempts`, `botnet_addresses`, `web_botnet_addresses`,
+`flood_pages_per_minute`, `flood_requests_per_minute`, `site_flood_requests_per_minute`, `site_flood_addresses`,
+`scanner_probes`, `react_seconds` and `max_bans_per_hour` in `bot_defence`.
+
+**Good to know**
+
+- **Website behind Cloudflare or another CDN/proxy:** the firewall only sees the CDN's addresses, so a ban here cannot
+  stop one visitor. Add the CDN's addresses to `allowlist` and use the CDN's own bot protection for the website.
+- An address used by many different browsers (office, mobile network, proxy) is reported but not banned.
+- In automatic mode the logs are read every 5 seconds (every 30 seconds on macOS for SSH logins), so a fast bot can
+  still send requests for a few seconds before it is banned.
+- Safety limit: after 200 bans in one hour it stops adding new ones and sends a critical alert.
+- If `response.mode` is already `auto`, the normal rules keep their permanent blocks. Only the new bot rules use timed bans.
+- Website rules need an nginx or Apache access log. IIS logs cannot be read yet.
+- To check a search engine, AttackGuard looks up the visitor's address in DNS. Turn this off with `"verify_crawlers": false`.
 
 ## 6. ASD Essential Eight and hardening
 
@@ -238,6 +306,8 @@ After planned changes to watched files, run `attackguard baseline` so they are n
 | `attackguard watch` | Run continuously (the service does this) |
 | `attackguard audit` | Quick weak-settings check |
 | `attackguard baseline` | Record important files for tamper detection |
+| `attackguard bots` | Show bot attacks and current bans |
+| `attackguard bots auto` / `suggest` / `off` / `inherit` | Switch the automatic bot defence |
 | `attackguard unblock IP` / `--all` | Remove blocks AttackGuard added |
 | `attackguard demo --out DIR` | Run on built-in sample attacks |
 | `attackguard init --system` | Re-create the default settings file |
@@ -270,13 +340,14 @@ Hardening fixes stay in place, because they protect you. Run `attackguard harden
 | Dashboard says "locked" | Open it with `sudo attackguard open` or the Start menu shortcut, not by typing the address. |
 | Port 8088 already used | Change `dashboard.port` in the settings file and restart the service. |
 | A legitimate address was blocked | `attackguard unblock <ip>`, then add it to `allowlist`. |
+| A bot is reported but not banned | Check that `attackguard bots` says `auto` and that you restarted the service. Addresses on your LAN or allowlist, and addresses shared by many browsers, are never banned. |
 | Too many alerts for one IP | Alerts for the same attacker and rule are grouped for 15 minutes (`alert_cooldown_seconds`). |
 | `attackguard harden` says "collecting Windows settings took longer than 5 minutes" | Something on this PC answered too slowly (often a backup or security tool). Run it again. To see which part is slow, open PowerShell as Administrator and run `$env:ATTACKGUARD_TRACE=1; attackguard harden`: each section prints the time it started. Send that output to support. |
 | Check a Windows PC without installing AttackGuard on it | On that PC, as Administrator: `powershell -ExecutionPolicy Bypass -File windows_collect.ps1 > facts.json` (the script is `C:\Program Files\AttackGuard\_internal\attackguard\harden\windows_collect.ps1` on a PC with AttackGuard). Copy `facts.json` to a computer with AttackGuard and run `attackguard harden --facts facts.json --platform windows --html report.html`. |
 
 ## 12. Privacy and security
 
-- AttackGuard sends no data to the vendor. Alerts go only to the email address or webhook you set.
+- AttackGuard sends no data to the vendor. The bot defence asks your DNS server about visitors that claim to be a search engine. Alerts go only to the email address or webhook you set.
 - The dashboard is only reachable from the computer itself (127.0.0.1) and needs an administrator key.
 - Settings, history and the key can only be read by administrators (Windows) or root (Linux/macOS).
 - See [SECURE-BY-DESIGN.md](SECURE-BY-DESIGN.md) for how AttackGuard follows ASD's Secure by Design guidance.

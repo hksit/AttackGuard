@@ -1,0 +1,49 @@
+### 2. Turn on automatic defence
+$ attackguard bots auto
+Bot defence: AUTO. Bots are banned on this computer's firewall, for a limited time.
+First add your own office, VPN and monitoring addresses to 'allowlist' in the settings file.
+Restart the service to use it: sudo systemctl restart attackguard
+
+### 3. Four attacks at the same time, and a real visitor
+visitor    51.15.1.1        1 requests answered in 0.0 s, then: served (last answer HTTP 200)
+anna from her own address: logged in
+flood      45.155.205.33    10237 requests answered in 4.9 s, then: BLOCKED by the firewall
+passwords  185.220.101.45   21 requests answered in 5.3 s, then: BLOCKED by the firewall
+scanner    80.94.95.10      7 requests answered in 6.0 s, then: BLOCKED by the firewall
+botnet      45.9.20.1-10     10 addresses, 2 guesses each. Next try: ssh: connect to host 93.184.200.1 port 22: Connection timed out
+visitor    51.15.1.1        1 requests answered in 0.0 s, then: served (last answer HTTP 200)
+anna from her own address: logged in
+
+$ ip netns exec ag-srv iptables -S INPUT
+-P INPUT ACCEPT
+-A INPUT -s 45.9.20.10/32 -j DROP
+-A INPUT -s 45.9.20.9/32 -j DROP
+-A INPUT -s 45.9.20.8/32 -j DROP
+-A INPUT -s 45.9.20.7/32 -j DROP
+-A INPUT -s 45.9.20.6/32 -j DROP
+-A INPUT -s 45.9.20.5/32 -j DROP
+-A INPUT -s 45.9.20.4/32 -j DROP
+-A INPUT -s 45.9.20.3/32 -j DROP
+-A INPUT -s 45.9.20.2/32 -j DROP
+-A INPUT -s 45.9.20.1/32 -j DROP
+-A INPUT -s 80.94.95.10/32 -j DROP
+-A INPUT -s 185.220.101.45/32 -j DROP
+-A INPUT -s 45.155.205.33/32 -j DROP
+
+$ attackguard bots
+Bot defence mode (running service): auto
+Bot attacks in the last 7 days: credential stuffing 1, distributed login 1, exploit scanner 1, http flood 1
+Banned now: 13
+  45.9.20.10                               until 2027-01-01 09:57 UTC  offence 1  bot distributed login
+  45.9.20.9                                until 2027-01-01 09:57 UTC  offence 1  bot distributed login
+  45.9.20.8                                until 2027-01-01 09:57 UTC  offence 1  bot distributed login
+  45.9.20.7                                until 2027-01-01 09:57 UTC  offence 1  bot distributed login
+  45.9.20.6                                until 2027-01-01 09:57 UTC  offence 1  bot distributed login
+  45.9.20.5                                until 2027-01-01 09:57 UTC  offence 1  bot distributed login
+  45.9.20.4                                until 2027-01-01 09:57 UTC  offence 1  bot distributed login
+  45.9.20.3                                until 2027-01-01 09:57 UTC  offence 1  bot distributed login
+  45.9.20.2                                until 2027-01-01 09:57 UTC  offence 1  bot distributed login
+  45.9.20.1                                until 2027-01-01 09:57 UTC  offence 1  bot distributed login
+  80.94.95.10                              until 2027-01-01 09:57 UTC  offence 1  bot exploit scanner
+  185.220.101.45                           until 2027-01-01 09:57 UTC  offence 1  bot credential stuffing
+  45.155.205.33                            until 2027-01-01 09:57 UTC  offence 1  bot http flood

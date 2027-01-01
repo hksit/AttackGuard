@@ -7,6 +7,7 @@
     python -m attackguard audit       check this machine for weak security settings
     python -m attackguard dashboard   open the local web dashboard
     python -m attackguard demo        run against the bundled sample attack logs
+    python -m attackguard bots        show or switch the automatic defence against bots
     python -m attackguard unblock     remove firewall blocks AttackGuard added (one IP or --all)
 """
 from __future__ import annotations
@@ -20,6 +21,7 @@ import tempfile
 import time
 
 from . import __version__, audit, fim
+from .bots import BotGuard
 from .config import default_config, find_config, load, system_paths
 from .detectors import Engine
 from .notify import Notifier
@@ -70,6 +72,8 @@ class Runner:
         self.notify.quiet = quiet
         self.respond = Responder(cfg, self.store)
         self.sources = build_sources(cfg, self.store)
+        self.bots = BotGuard(cfg, self.store, self.engine, self.respond)
+        self.bots.quiet = quiet
         self.warned = set()
         self.count = 0
 
@@ -77,6 +81,9 @@ class Runner:
         self.store.add_alert(a)
         self.notify.send(a)
         self.count += 1
+        if self.bots.wants(a):
+            self.bots.ban(a)
+            return
         note = self.respond.handle(a)
         if note and not self.notify.quiet:
             print(f"    -> protect: {note}")
@@ -98,9 +105,11 @@ class Runner:
                          "title": f"Security setting weakened: {c['title']}", "detail": f"Now {c['status']}: {c['evidence']}",
                          "mitre": "T1562 Impair Defenses", "source": "hardening", "evidence": c["id"]})
 
-    def cycle(self):
+    def read_logs(self, quick=False):
         events = []
         for s in self.sources:
+            if quick and not s.quick:
+                continue
             evs, err = s.read()
             if err and err not in self.warned:
                 print(f"[attackguard] {s.name}: {err}", file=sys.stderr)
@@ -108,14 +117,29 @@ class Runner:
             events.extend(evs)
         events.sort(key=lambda e: e["ts"])
         for ev in events:
-            for a in self.engine.process(ev):
+            for a in self.engine.process(ev) + self.bots.process(ev):
                 self.handle(a)
+        for a in self.bots.tick():
+            self.handle(a)
+        return len(events)
+
+    def wait(self, seconds):
+        """Sleep until the next full cycle. With automatic bot defence on, keep reading the logs every few
+        seconds meanwhile, because bots are fast."""
+        end = time.monotonic() + seconds
+        while (left := end - time.monotonic()) > 0:
+            time.sleep(min(left, max(1, self.bots.c["react_seconds"])) if self.bots.active else left)
+            if self.bots.active and end - time.monotonic() > 1:
+                self.read_logs(quick=True)
+
+    def cycle(self):
+        count = self.read_logs()
         self._hardening()
         fi = self.cfg.get("file_integrity") or {}
         if fi.get("paths") and self.store.fim_all():
             for a in fim.check(self.store, fi["paths"], fi.get("exclude", [])):
                 self.handle(a)
-        return len(events)
+        return count
 
 
 def cmd_init(args):
@@ -150,6 +174,37 @@ def cmd_unblock(args):
         sys.exit(1)
 
 
+def cmd_bots(args):
+    from . import bots
+    if args.mode:
+        if not os.path.exists(args.config):
+            sys.exit(f"No settings file {args.config}. Create one with: attackguard init")
+        try:
+            bots.set_mode(args.config, args.mode)
+        except PermissionError:
+            sys.exit("Permission denied: run as Administrator (Windows) or with sudo (Linux/macOS).")
+        print({"auto": "Bot defence: AUTO. Bots are banned on this computer's firewall, for a limited time.\n"
+                       "First add your own office, VPN and monitoring addresses to 'allowlist' in the settings file.",
+               "suggest": "Bot defence: SUGGEST. Bots are reported, nothing is blocked.",
+               "off": "Bot defence: OFF.",
+               "inherit": "Bot defence: same as response.mode."}[args.mode])
+        restart = {"win32": "Restart-Service AttackGuard",
+                   "darwin": "sudo launchctl kickstart -k system/com.attackguard.agent"}.get(
+                       sys.platform, "sudo systemctl restart attackguard")
+        print(f"Restart the service to use it: {restart}")
+        return
+    cfg = load(args.config)
+    s = bots.summary(Store(cfg["database"]))
+    active = [b for b in s["bans"] if b["active"]]
+    print(f"Bot defence mode (running service): {s['mode']}")
+    print("Bot attacks in the last 7 days: " + (", ".join(f"{k[4:].replace('_', ' ')} {n}" for k, n in s["week"].items())
+                                               or "none"))
+    print(f"Banned now: {len(active)}")
+    for b in active:
+        print(f"  {b['ip']:40} until {b['expires'][:16].replace('T', ' ')} UTC  offence {b['strikes']}  "
+              f"{b['rule'].replace('_', ' ')}")
+
+
 def cmd_scan(args):
     r = Runner(load(args.config))
     n = r.cycle()
@@ -173,7 +228,7 @@ def cmd_watch(args):
     try:
         while True:
             r.cycle()
-            time.sleep(every)
+            r.wait(every)
     except KeyboardInterrupt:
         print("stopped")
 
@@ -340,6 +395,9 @@ def main(argv=None):
     s.set_defaults(fn=cmd_init)
     s = sub.add_parser("unblock"); s.add_argument("ip", nargs="*"); s.add_argument("--all", action="store_true")
     s.set_defaults(fn=cmd_unblock)
+    s = sub.add_parser("bots", help="show the bot defence, or switch it: auto, suggest, off, inherit")
+    s.add_argument("mode", nargs="?", choices=["auto", "suggest", "off", "inherit"])
+    s.set_defaults(fn=cmd_bots)
     sub.add_parser("scan").set_defaults(fn=cmd_scan)
     s = sub.add_parser("watch"); s.add_argument("--interval", type=int)
     s.add_argument("--no-dashboard", action="store_true", help="do not serve the dashboard from this process")

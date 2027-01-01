@@ -12,6 +12,8 @@ from .parsers import PARSERS, WIN_EVENT_IDS, windows_xml_to_event
 
 
 class FileSource:
+    quick = True  # cheap enough to read every few seconds
+
     def __init__(self, name, path, parser, store, from_start=True):
         self.name, self.path, self.store = name, path, store
         self.parse = PARSERS[parser]
@@ -44,6 +46,7 @@ class FileSource:
 
 class WindowsEventSource:
     """Reads the Windows Security log with the built-in wevtutil tool. Needs an Administrator shell."""
+    quick = True
 
     def __init__(self, name, store, lookback_hours=24, channel="Security"):
         self.name, self.store, self.channel = name, store, channel
@@ -82,6 +85,7 @@ class WindowsEventSource:
 
 class MacUnifiedLogSource:
     """Reads sshd, sudo and Application Firewall messages from the macOS unified log (`log show`)."""
+    quick = False  # `log show` is slow: only once per cycle
 
     PREDICATE = ('process == "sshd" OR process == "sshd-session" OR process == "sudo" '
                  'OR process == "socketfilterfw" OR process == "useradd" OR process == "dscl"')
